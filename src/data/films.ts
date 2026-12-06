@@ -30,7 +30,7 @@ const ARTIST = { en: 'Lighting Artist', fr: 'Graphiste lighting' };
 export const films: Film[] = [
   // Sing: Dance Off retiré le 2026-12-06 (NDA : pas encore annoncé par Universal). À remettre le jour de l'annonce :
   // { slug: 'sing-dance-off', en: 'Sing: Dance Off', fr: 'Sing: Dance Off', year: '—', kind: { en: 'Short', fr: 'Court métrage' }, role: SUP },
-  { slug: 'minions-and-monsters', en: 'Minions & Monsters', fr: 'Minions & Monsters', year: '2026', role: SUP, directors: 'Pierre Coffin', trailer: { en: 'ZSdOwt-G49w', fr: '9iLgsjeFq6s' } },
+  { slug: 'minions-and-monsters', en: 'Minions & Monsters', fr: 'Des Minions et des monstres', year: '2026', role: SUP, directors: 'Pierre Coffin', trailer: { en: 'ZSdOwt-G49w', fr: '9iLgsjeFq6s' } },
   { slug: 'sing-thriller', en: 'Sing: Thriller', fr: 'Tous en scène : Thriller', year: '2024', kind: { en: 'Short', fr: 'Court métrage' }, role: SUP, directors: 'Garth Jennings', trailer: { en: 'RiRiTEhiyP4' } },
   { slug: 'despicable-me-4', en: 'Despicable Me 4', fr: 'Moi, moche et méchant 4', year: '2024', role: SUP, directors: 'Chris Renaud', trailer: { en: 'qQlr9-rF32A', fr: '5HgS6G0xhLY' } },
   { slug: 'sing-2', en: 'Sing 2', fr: 'Tous en scène 2', year: '2021', role: COSUP, directors: 'Garth Jennings', trailer: { en: 'EPZu5MA2uqI', fr: 'y1evSLqGzcY' } },
