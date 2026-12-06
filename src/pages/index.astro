@@ -3,13 +3,15 @@ import Base from '@/layouts/Base.astro';
 import Poster from '@/components/Poster.astro';
 import Banniere from '@/components/Banniere.astro';
 import T from '@/components/T.astro';
+import { Image } from 'astro:assets';
 import { films } from '@/data/films';
+import { media } from '@/lib/media';
 
 const chapters = [
-  { href: '/filmographie/', en: 'Films & career', fr: 'Films & parcours', den: 'Nine Illumination films and my career, from pipeline to supervision.', dfr: "Neuf films Illumination et mon parcours, du pipeline à la supervision.", go: { en: 'See the films', fr: 'Voir les films' } },
-  { href: '/ressources/', en: 'Resources', fr: 'Ressources', den: 'Rendering masterclasses and the references I recommend.', dfr: 'Masterclass de rendu et références recommandées.', go: { en: '8 masterclasses', fr: '8 masterclass' } },
-  { href: '/projets/', en: 'Projects', fr: 'Projets', den: 'Alpha Lyca, Antoine VIT, AM and what comes next.', dfr: 'Alpha Lyca, Antoine VIT, AM et la suite.', go: { en: 'See the projects', fr: 'Voir les projets' } },
-  { href: '/photos/', en: 'Photos', fr: 'Photos', den: 'Light, outside of the render farm.', dfr: 'La lumière, hors de la render farm.', go: { en: 'See the photos', fr: 'Voir les photos' } },
+  { href: '/filmographie/', en: 'Films & career', fr: 'Films & parcours', den: 'Nine Illumination films and my career, from pipeline to supervision.', dfr: "Neuf films Illumination et mon parcours, du pipeline à la supervision.", go: { en: 'See the films', fr: 'Voir les films' }, img: media('bannieres/filmographie.jpg') },
+  { href: '/ressources/', en: 'Resources', fr: 'Ressources', den: 'Rendering masterclasses and the references I recommend.', dfr: 'Masterclass de rendu et références recommandées.', go: { en: '8 masterclasses', fr: '8 masterclass' }, src: '/masterclass/global-illumination/vignette-1.webp' },
+  { href: '/projets/', en: 'Projects', fr: 'Projets', den: 'Alpha Lyca, Antoine VIT, AM and what comes next.', dfr: 'Alpha Lyca, Antoine VIT, AM et la suite.', go: { en: 'See the projects', fr: 'Voir les projets' }, img: media('bannieres/projets.jpg'), pos: 'center top' },
+  { href: '/photos/', en: 'Photos', fr: 'Photos', den: 'Light, outside of the render farm.', dfr: 'La lumière, hors de la render farm.', go: { en: 'See the photos', fr: 'Voir les photos' }, img: media('bannieres/photos.jpg') },
 ];
 ---
 <Base>
@@ -28,9 +30,13 @@ const chapters = [
       {chapters.map((c) => (
         <li>
           <a class="tuile" href={c.href}>
-            <b><T en={c.en} fr={c.fr} /></b>
-            <p><T en={c.den} fr={c.dfr} /></p>
-            <em><T {...c.go} /> →</em>
+            {c.img ? <Image src={c.img} alt="" widths={[400, 640, 960]} sizes="(max-width: 720px) 100vw, 50vw" style={c.pos ? `object-position:${c.pos}` : undefined} loading="lazy" />
+                   : <img src={c.src} alt="" loading="lazy" decoding="async" />}
+            <span class="texte">
+              <b><T en={c.en} fr={c.fr} /></b>
+              <p><T en={c.den} fr={c.dfr} /></p>
+              <em><T {...c.go} /> →</em>
+            </span>
           </a>
         </li>
       ))}
@@ -42,17 +48,19 @@ const chapters = [
   .films { padding-block: clamp(28px, 5vw, 56px) clamp(40px, 6vw, 72px); }
 
   .portes { padding-bottom: clamp(48px, 7vw, 88px); }
-  .tuiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; counter-reset: tuile; }
-  .tuiles li { counter-increment: tuile; display: grid; }
-  .tuile { display: grid; grid-template-rows: auto 1fr auto; gap: 10px; padding: 20px; border-radius: 22px; background: var(--encre-2); border: 1px solid var(--trait); color: var(--texte); text-decoration: none; transition: transform .15s ease, border-color .15s ease; }
-  .tuile:hover { border-color: var(--or); transform: translateY(-2px); }
-  .tuile b { font: 800 22px/1.15 var(--f-display); }
-  .tuile b::before { content: '0' counter(tuile); display: block; margin-bottom: 8px; color: var(--or); font: 700 13px/1 var(--f-mono); letter-spacing: .14em; }
-  .tuile p { margin: 0; color: var(--sourd); font-size: 16px; line-height: 1.45; }
+  .tuiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .tuiles li { display: grid; }
+  .tuile { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 22px; border: 1px solid var(--trait); background: var(--encre-2); color: var(--texte); text-decoration: none; transition: border-color .15s ease; }
+  .tuile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+  .tuile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(8, 9, 20, .92) 0%, rgba(8, 9, 20, .55) 38%, rgba(8, 9, 20, 0) 70%); }
+  .tuile:hover { border-color: var(--or); }
+  .tuile:hover img { transform: scale(1.04); }
+  .texte { position: absolute; inset: auto 0 0 0; z-index: 1; display: grid; gap: 6px; padding: clamp(16px, 2.4vw, 26px); }
+  .tuile b { font: 800 clamp(22px, 2.6vw, 30px)/1.1 var(--f-display); }
+  .tuile p { margin: 0; color: var(--sourd); font-size: 16px; line-height: 1.4; max-width: 44ch; }
   .tuile em { font: normal 700 13px/1.3 var(--f-mono); color: var(--ciel); }
-  @media (max-width: 1060px) { .tuiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 720px) { .tuiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 460px) { .tuiles { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 720px) { .tuiles { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .tuile img { transition: none; } }
 
   .affiches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px 16px; }
   .affiches a { color: inherit; text-decoration: none; border-radius: 14px; transition: transform .15s ease; }
