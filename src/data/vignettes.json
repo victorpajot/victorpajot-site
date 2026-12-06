@@ -1,86 +1,235 @@
 {
-  "_doc": "Vignette de chaque masterclass sur la page Ressources. Soit {slide, crop} (crop = fractions x0, y0, x1, y1 du slide), soit {pile: [...]} : images empilées, chacune {anim, frame} (image d'un GIF du lecteur, frame -1 = dernière) ou {slide}, avec son crop. Relancer : python3 scripts/make_vignettes.py",
-  "sampling": {
-    "slide": 9,
-    "crop": [
-      0.11,
-      0.23,
-      0.84,
-      0.93
-    ]
-  },
-  "global-illumination": {
-    "pile": [
-      {
-        "anim": "anim-fc7ae6a60b.webp",
-        "frame": 0,
-        "crop": [
-          0,
-          0.19,
-          1,
-          0.64
-        ]
-      },
-      {
-        "anim": "anim-fc7ae6a60b.webp",
-        "frame": -1,
-        "crop": [
-          0,
-          0.19,
-          1,
-          0.64
-        ]
-      }
-    ]
-  },
-  "color-management": {
-    "slide": 4,
-    "crop": [
-      0.2,
-      0.13,
-      0.8,
-      0.87
-    ]
-  },
-  "sources-lumineuses": {
-    "pile": [
-      {
-        "anim": "anim-441ca94944.webp",
-        "frame": -1,
-        "crop": [
-          0,
-          0,
-          1,
-          1
-        ]
-      }
-    ]
-  },
-  "shading": {
-    "slide": 7,
-    "crop": [
-      0.0,
-      0.29,
-      0.98,
-      0.62
-    ]
-  },
-  "volumetrics": {
-    "slide": 14,
-    "crop": [
-      0.48,
-      0.29,
-      0.99,
-      0.85
-    ]
-  },
-  "hair": {
-    "slide": 7,
-    "crop": [
-      0.18,
-      0.38,
-      0.73,
-      0.88
-    ]
-  }
+  "_doc": "Images de chaque tuile de la page Ressources, dans l'ordre du fondu. Voir scripts/make_vignettes.py pour le format.",
+  "sampling": [
+    {
+      "slide": 9,
+      "crop": [
+        0.11,
+        0.23,
+        0.84,
+        0.93
+      ]
+    },
+    {
+      "pptx": 46,
+      "frame": -1,
+      "crop": [
+        0,
+        0,
+        1,
+        0.87
+      ]
+    },
+    {
+      "pptx": 37
+    },
+    {
+      "pptx": 53,
+      "frame": -1,
+      "crop": [
+        0,
+        0,
+        1,
+        0.87
+      ]
+    }
+  ],
+  "global-illumination": [
+    {
+      "pile": [
+        {
+          "anim": "anim-fc7ae6a60b.webp",
+          "frame": 0,
+          "crop": [
+            0,
+            0.19,
+            1,
+            0.64
+          ]
+        },
+        {
+          "anim": "anim-fc7ae6a60b.webp",
+          "frame": -1,
+          "crop": [
+            0,
+            0.19,
+            1,
+            0.64
+          ]
+        }
+      ]
+    },
+    {
+      "pptx": 7
+    },
+    {
+      "pptx": 13,
+      "frame": -1,
+      "crop": [
+        0,
+        0,
+        1,
+        0.87
+      ]
+    },
+    {
+      "pptx": 8,
+      "frame": -1
+    }
+  ],
+  "color-management": [
+    {
+      "slide": 4,
+      "crop": [
+        0.2,
+        0.13,
+        0.8,
+        0.87
+      ]
+    },
+    {
+      "pptx": 13
+    },
+    {
+      "pptx": 27,
+      "frame": -1,
+      "crop": [
+        0,
+        0,
+        1,
+        0.87
+      ]
+    }
+  ],
+  "sources-lumineuses": [
+    {
+      "anim": "anim-441ca94944.webp",
+      "frame": -1,
+      "crop": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "pptx": 11,
+      "frame": -1,
+      "crop": [
+        0,
+        0,
+        1,
+        0.87
+      ]
+    },
+    {
+      "pptx": 37,
+      "frame": -1,
+      "crop": [
+        0,
+        0,
+        1,
+        0.87
+      ]
+    },
+    {
+      "pptx": 50,
+      "frame": -1,
+      "crop": [
+        0,
+        0,
+        1,
+        0.87
+      ]
+    }
+  ],
+  "shading": [
+    {
+      "slide": 7,
+      "crop": [
+        0.0,
+        0.29,
+        0.98,
+        0.62
+      ]
+    },
+    {
+      "pptx": 17
+    },
+    {
+      "pptx": 32
+    },
+    {
+      "pptx": 35
+    }
+  ],
+  "volumetrics": [
+    {
+      "slide": 14,
+      "crop": [
+        0.48,
+        0.29,
+        0.99,
+        0.85
+      ]
+    },
+    {
+      "pptx": 10,
+      "frame": -1,
+      "crop": [
+        0,
+        0,
+        1,
+        0.87
+      ]
+    },
+    {
+      "pptx": 17
+    },
+    {
+      "pptx": 18
+    }
+  ],
+  "hair": [
+    {
+      "pptx": 7,
+      "frame": -1,
+      "crop": [
+        0,
+        0,
+        1,
+        0.85
+      ]
+    },
+    {
+      "pptx": 11,
+      "frame": -1,
+      "crop": [
+        0,
+        0,
+        1,
+        0.85
+      ]
+    },
+    {
+      "pptx": 16,
+      "frame": -1,
+      "crop": [
+        0,
+        0,
+        1,
+        0.85
+      ]
+    },
+    {
+      "pptx": 20,
+      "frame": -1,
+      "crop": [
+        0,
+        0,
+        1,
+        0.85
+      ]
+    }
+  ]
 }

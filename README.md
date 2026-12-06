@@ -49,3 +49,4 @@ Site personnel de Victor Pajot, superviseur lighting. Site statique généré av
 Tableau de bord Cloudflare : Workers & Pages, Créer, Importer un dépôt, choisir `victorpajot-site`. Commande de compilation : `npm run build`. Commande de déploiement : `npx wrangler deploy`. Chaque push sur `main` republie le site ; chaque autre branche reçoit une adresse de prévisualisation.
 
 Nom de domaine : une fois `victorpajot.com` acheté chez Cloudflare (même compte), décommenter `routes` dans `wrangler.jsonc`. Cloudflare crée l'enregistrement DNS et le certificat au déploiement.
+| Images des tuiles Ressources (fondu toutes les 3 s) | liste par masterclass dans `src/data/vignettes.json`, puis `python3 scripts/make_vignettes.py <slug>=<fichier.pptx> …` (les PPTX d'origine servent aux images en pleine définition) |

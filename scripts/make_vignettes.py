@@ -1,45 +1,76 @@
-"""Vignettes 16:9 des masterclass (page Ressources), d'après src/data/vignettes.json.
-Source : public/masterclass/<slug>/NN.webp (produit par make_masterclass.py).
-Sortie : public/masterclass/<slug>/vignette.webp (960x540) et vignette-480.webp."""
+"""Vignettes 16:9 des masterclass (page Ressources), qui passent en fondu sur chaque tuile.
+Configuration : src/data/vignettes.json, une liste d'images par masterclass, dans l'ordre :
+  {"slide": N, "crop": [x0, y0, x1, y1]}        un slide du lecteur, recadré (fractions)
+  {"anim": "anim-xxx.webp", "frame": -1}         une image d'un GIF du lecteur (-1 = dernière)
+  {"pptx": N, "pic": 0, "frame": -1}             la plus grande image (pic 0) du slide N du PPTX
+                                                 d'origine, en pleine définition (--pptx requis)
+  {"pile": [ … ]}                                plusieurs des précédentes empilées
+  "crop" est possible partout.
+Usage : python3 scripts/make_vignettes.py [--pptx <slug>=<fichier.pptx> …]
+Sortie : public/masterclass/<slug>/vignette-<i>.webp (960x540) et vignette-<i>-480.webp."""
+import io
 import json
+import sys
 from pathlib import Path
-from PIL import Image, ImageSequence
+from PIL import Image, ImageOps, ImageSequence
 
 ROOT = Path(__file__).resolve().parent.parent
-def source(d, p):
-    if 'anim' in p:
-        frames = [f.convert('RGB').copy() for f in ImageSequence.Iterator(Image.open(d / p['anim']))]
-        return frames[p.get('frame', 0)]
-    return Image.open(d / f"{p['slide']:02d}.webp").convert('RGB')
-
-
-def cut(im, c):
-    W, H = im.size
-    return im.crop((int(c[0] * W), int(c[1] * H), int(c[2] * W), int(c[3] * H)))
-
-
 cfg = json.loads((ROOT / 'src/data/vignettes.json').read_text())
-for slug, v in cfg.items():
+pptx = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
+
+
+def frame_of(im, n):
+    frames = [f.convert('RGB').copy() for f in ImageSequence.Iterator(im)]
+    return frames[n]
+
+
+def pictures(path, slide):
+    from pptx import Presentation
+    from pptx.enum.shapes import MSO_SHAPE_TYPE
+
+    def walk(shapes):
+        for s in shapes:
+            if s.shape_type == MSO_SHAPE_TYPE.GROUP:
+                yield from walk(s.shapes)
+            elif s.shape_type == MSO_SHAPE_TYPE.PICTURE:
+                yield s
+    sl = Presentation(path).slides[slide - 1]
+    return sorted(walk(sl.shapes), key=lambda s: -(s.width * s.height))
+
+
+def source(d, slug, p):
+    if 'pile' in p:
+        parts = [source(d, slug, q) for q in p['pile']]
+        w = min(q.width for q in parts)
+        parts = [q.resize((w, round(q.height * w / q.width)), Image.LANCZOS) for q in parts]
+        im = Image.new('RGB', (w, sum(q.height for q in parts) + 6 * (len(parts) - 1)), (12, 14, 26))
+        y = 0
+        for q in parts:
+            im.paste(q, (0, y)); y += q.height + 6
+    elif 'anim' in p:
+        im = frame_of(Image.open(d / p['anim']), p.get('frame', 0))
+    elif 'pptx' in p:
+        pic = pictures(pptx[slug], p['pptx'])[p.get('pic', 0)]
+        im = frame_of(Image.open(io.BytesIO(pic.image.blob)), p.get('frame', 0))
+    else:
+        im = Image.open(d / f"{p['slide']:02d}.webp").convert('RGB')
+    if 'crop' in p:
+        W, H = im.size
+        c = p['crop']
+        im = im.crop((int(c[0] * W), int(c[1] * H), int(c[2] * W), int(c[3] * H)))
+    return im
+
+
+for slug, items in cfg.items():
     if slug.startswith('_'):
         continue
     d = ROOT / 'public/masterclass' / slug
-    if 'pile' in v:
-        parts = [cut(source(d, p), p['crop']) for p in v['pile']]
-        w = min(p.width for p in parts)
-        parts = [p.resize((w, round(p.height * w / p.width)), Image.LANCZOS) for p in parts]
-        G = 6
-        im = Image.new('RGB', (w, sum(p.height for p in parts) + G * (len(parts) - 1)), (12, 14, 26))
-        y = 0
-        for p in parts:
-            im.paste(p, (0, y)); y += p.height + G
-    else:
-        im = cut(source(d, v), v['crop'])
-    # recadrage « cover » en 16:9 autour du centre
-    w, h = im.size
-    if w / h > 16 / 9:
-        nw = int(h * 16 / 9); im = im.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
-    else:
-        nh = int(w * 9 / 16); im = im.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
-    im.resize((960, 540), Image.LANCZOS).save(d / 'vignette.webp', quality=84)
-    im.resize((480, 270), Image.LANCZOS).save(d / 'vignette-480.webp', quality=82)
-    print(slug, 'ok')
+    for old in d.glob('vignette*.webp'):
+        old.unlink()
+    for i, p in enumerate(items, 1):
+        if 'pptx' in p and slug not in pptx:
+            sys.exit(f'{slug} : --pptx {slug}=<fichier> requis')
+        im = ImageOps.fit(source(d, slug, p), (960, 540), Image.LANCZOS)
+        im.save(d / f'vignette-{i}.webp', quality=84)
+        im.resize((480, 270), Image.LANCZOS).save(d / f'vignette-{i}-480.webp', quality=82)
+    print(slug, len(items))

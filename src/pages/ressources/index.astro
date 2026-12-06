@@ -18,9 +18,10 @@ const items = masterclasses.map((m) => {
   // Lecteur de slides : présent si scripts/make_masterclass.py a produit src/data/slides/<slug>.json.
   const lecteur = fs.existsSync(path.resolve(`src/data/slides/${m.slug}.json`)) ? `/ressources/${m.slug}/` : null;
   // Vignette : scripts/make_vignettes.py (cadrages dans src/data/vignettes.json).
-  const vignette = fs.existsSync(path.resolve(`public/masterclass/${m.slug}/vignette.webp`)) ? `/masterclass/${m.slug}/vignette` : null;
+  const vignettes: string[] = [];
+  for (let n = 1; fs.existsSync(path.resolve(`public/masterclass/${m.slug}/vignette-${n}.webp`)); n++) vignettes.push(`/masterclass/${m.slug}/vignette-${n}`);
   const quiz = quizzes[`/src/data/quiz/${m.slug}.json`]?.default.questions.length ?? 0;
-  return { ...m, pdf: exists ? `/files/masterclass/${m.slug}.pdf` : null, size, lecteur, vignette, quiz };
+  return { ...m, pdf: exists ? `/files/masterclass/${m.slug}.pdf` : null, size, lecteur, vignettes, quiz };
 });
 ---
 <Base title="Ressources" section="ressources">
@@ -35,9 +36,13 @@ const items = masterclasses.map((m) => {
     <div class="grid">
       {items.map((m, i) => (
         <article class="card mc">
-          {m.vignette && (
-            <div class="vignette">
-              <img src={`${m.vignette}.webp`} srcset={`${m.vignette}-480.webp 480w, ${m.vignette}.webp 960w`} sizes="(max-width: 760px) 100vw, 380px" width="960" height="540" alt="" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
+          {m.vignettes.length > 0 && (
+            <div class="vignette" data-fondu={m.vignettes.length > 1 ? '' : undefined}>
+              {m.vignettes.map((v, k) => k === 0 ? (
+                <img class="on" src={`${v}.webp`} srcset={`${v}-480.webp 480w, ${v}.webp 960w`} sizes="(max-width: 760px) 100vw, 380px" width="960" height="540" alt="" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
+              ) : (
+                <img data-src={`${v}.webp`} data-srcset={`${v}-480.webp 480w, ${v}.webp 960w`} sizes="(max-width: 760px) 100vw, 380px" width="960" height="540" alt="" decoding="async" />
+              ))}
               <span class="num">{String(i + 1).padStart(2, '0')}</span>
             </div>
           )}
@@ -75,12 +80,44 @@ const items = masterclasses.map((m) => {
   </section>
 </Base>
 
+<script>
+  // Fondu entre les vignettes d'une tuile, toutes les 3 s, décalé d'une tuile à l'autre.
+  // Images suivantes chargées après la page, seulement quand la tuile est visible.
+  // Rien ne bouge si l'utilisateur a demandé moins d'animations.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const tuiles = [...document.querySelectorAll<HTMLElement>('[data-fondu]')];
+    const visibles = new Set<HTMLElement>();
+    const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? visibles.add(e.target as HTMLElement) : visibles.delete(e.target as HTMLElement))));
+    const demarrer = () => {
+      tuiles.forEach((t, n) => {
+        for (const img of t.querySelectorAll<HTMLImageElement>('img[data-src]')) {
+          img.srcset = img.dataset.srcset!;
+          img.src = img.dataset.src!;
+          img.removeAttribute('data-src');
+        }
+        io.observe(t);
+        setTimeout(() => setInterval(() => {
+          if (!visibles.has(t) || document.hidden) return;
+          const imgs = [...t.querySelectorAll<HTMLImageElement>('img')];
+          const k = imgs.findIndex((x) => x.classList.contains('on'));
+          const suiv = imgs[(k + 1) % imgs.length];
+          if (!suiv.complete) return;
+          imgs[k].classList.remove('on');
+          suiv.classList.add('on');
+        }, 3000), (n % 3) * 1000);
+      });
+    };
+    if (document.readyState === 'complete') demarrer(); else addEventListener('load', demarrer, { once: true });
+  }
+</script>
+
 <style>
   .mc { position: relative; padding: 0; overflow: hidden; }
   .mc:has(.ouvrir):hover { border-color: var(--or); transform: translateY(-2px); }
   .mc:has(.ouvrir:focus-visible) { outline: 2px solid var(--or); outline-offset: 2px; }
   .vignette { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
-  .vignette img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+  .vignette img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease, transform .5s ease; }
+  .vignette img.on { opacity: 1; }
   .mc:hover .vignette img { transform: scale(1.04); }
   .vignette .num { position: absolute; left: 12px; top: 10px; padding: 3px 7px; border-radius: 4px; background: rgba(0, 0, 0, .6); }
   .corps { display: flex; flex-direction: column; flex: 1; padding: 20px 22px 22px; }
