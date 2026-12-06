@@ -21,4 +21,11 @@ export const links = [
     fr: "Des centaines de milliers de plans de films, indexés par éclairage, couleur et cadrage.",
     en: 'Hundreds of thousands of film stills, searchable by lighting, color and framing.',
   },
+  {
+    name: 'Break Your Crayons',
+    by: 'Marc Whitelaw',
+    href: 'https://www.breakyourcrayons.com/',
+    fr: "Le site de Marc Whitelaw, lead artist chez ILM : ses images, ses cours sur les nuages dans Houdini et ses packs de nuages VDB.",
+    en: "Marc Whitelaw's site, lead artist at ILM: his artwork, his Houdini cloud courses and his VDB cloud packs.",
+  },
 ];
