@@ -100,9 +100,9 @@ const rendreRessources = async (nom, cols, W, H, t, liste = ressources) => {
   await p.screenshot({ path: `src/assets/bannieres/${nom}.jpg`, type: 'jpeg', quality: 88 });
   console.log(`src/assets/bannieres/${nom}.jpg`);
 };
-await rendreRessources('ressources-paysage', 4, 2400, 1580, 56);
+await rendreRessources('ressources-paysage', 4, 2400, 1430, 56);
 await rendreRessources('ressources-portrait', 2, 1200, 1640, 50);
-await rendreRessources('ressources-2-paysage', 4, 2400, 1580, 56, ressources2);
+await rendreRessources('ressources-2-paysage', 4, 2400, 1430, 56, ressources2);
 await rendreRessources('ressources-2-portrait', 2, 1200, 1640, 50, ressources2);
 const rendreProjets = async (nom, cartes, cols, W, H, t) => {
   await p.setViewportSize({ width: W, height: H });
@@ -113,8 +113,8 @@ const rendreProjets = async (nom, cartes, cols, W, H, t) => {
   await p.screenshot({ path: `src/assets/bannieres/${nom}.jpg`, type: 'jpeg', quality: 88 });
   console.log(`src/assets/bannieres/${nom}.jpg`);
 };
-await rendreProjets('projets-paysage', projets, 2, 2400, 1580, 62);
+await rendreProjets('projets-paysage', projets, 2, 2400, 1430, 62);
 await rendreProjets('projets-portrait', projets.slice(0, 2), 1, 1200, 1640, 54);
-await rendreProjets('projets-2-paysage', projets2, 2, 2400, 1580, 62);
+await rendreProjets('projets-2-paysage', projets2, 2, 2400, 1430, 62);
 await rendreProjets('projets-2-portrait', projets2.slice(0, 2), 1, 1200, 1640, 54);
 await b.close();

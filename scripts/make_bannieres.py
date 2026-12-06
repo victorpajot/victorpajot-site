@@ -1,7 +1,7 @@
 """Bannières de l'accueil, en deux formats : paysage (ordinateur) et portrait (téléphone).
 Usage : python3 scripts/make_bannieres.py
 Chaque rubrique a deux looks (<rubrique> et <rubrique>-2), affichés l'un après l'autre.
-Sortie : src/assets/bannieres/<rubrique>-paysage.jpg (2400 x 1700) et -portrait.jpg (1200 x 2000).
+Sortie : src/assets/bannieres/<rubrique>-paysage.jpg (2400 x 1430) et -portrait.jpg (1200 x 2000).
 Mosaïques en colonnes décalées, sur le principe du mur d'affiches."""
 import glob
 from pathlib import Path
@@ -10,7 +10,8 @@ from PIL import Image, ImageDraw, ImageOps
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'src/assets/bannieres'
 FOND = (12, 14, 26)
-PAYSAGE, PORTRAIT = (2400, 1700), (1200, 2000)
+# Le cadre paysage du site a exactement ce format (voir Banniere.astro) : rien n'est recadré.
+PAYSAGE, PORTRAIT = (2400, 1430), (1200, 2000)
 
 
 def charger(f):
@@ -78,9 +79,16 @@ ecrire('filmographie-2', grille(longs + ['mac-guff-ligne'], 5, 2400, 1), grille(
 
 # Ressources et Projets : cartes titrées, voir scripts/make_bannieres_cartes.mjs.
 
-# Photos : Mafate en paysage, une photo verticale en portrait.
-ecrire('photos', ImageOps.fit(charger(ROOT / 'src/assets/photos/mafate.jpg'), PAYSAGE, Image.LANCZOS, centering=(0.5, 0.45)),
-       ImageOps.fit(charger(ROOT / 'src/assets/photos/heure-bleue.jpg'), PORTRAIT, Image.LANCZOS))
-# Second look : une autre photo.
-ecrire('photos-2', ImageOps.fit(charger(ROOT / 'src/assets/photos/tortue.jpg'), PAYSAGE, Image.LANCZOS),
-       ImageOps.fit(charger(ROOT / 'src/assets/photos/coucher-soleil-filaos.jpg'), PORTRAIT, Image.LANCZOS))
+# Photos : uniquement des photos verticales. Paysage : triptyque de trois photos ; portrait : une seule.
+def triptyque(noms, taille=PAYSAGE, gap=16):
+    W, H = taille
+    w = (W - 2 * gap) // 3
+    out = Image.new('RGB', taille, (21, 26, 48))
+    for k, n in enumerate(noms):
+        out.paste(ImageOps.fit(charger(ROOT / f'src/assets/photos/{n}.jpg'), (w if k < 2 else W - 2 * (w + gap), H), Image.LANCZOS), (k * (w + gap), 0))
+    return out
+
+
+seule = lambda n: ImageOps.fit(charger(ROOT / f'src/assets/photos/{n}.jpg'), PORTRAIT, Image.LANCZOS)
+ecrire('photos', triptyque(['heure-bleue', 'tempete', 'coucher-soleil-nuages']), seule('heure-bleue'))
+ecrire('photos-2', triptyque(['gecko', 'coucher-soleil-02', 'araignee']), seule('tempete'))

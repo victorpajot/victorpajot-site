@@ -51,7 +51,7 @@ const list = bannieres.filter((b) => !current.startsWith(b.href)).map((b) => ({ 
   .cartes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .cartes a[hidden] { display: none; }
   .cartes a { display: grid; gap: 10px; color: var(--texte); text-decoration: none; }
-  .cadre { display: block; aspect-ratio: 5 / 2; border-radius: var(--r); overflow: hidden; border: 1px solid var(--trait); background: var(--encre-2); transition: border-color .15s, transform .15s; }
+  .cadre { display: block; aspect-ratio: 2400 / 1430; border-radius: var(--r); overflow: hidden; border: 1px solid var(--trait); background: var(--encre-2); transition: border-color .15s, transform .15s; }
   .cadre :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
   .provisoire { height: 100%; display: grid; place-items: center; background: radial-gradient(120% 140% at 50% 0%, var(--encre-3), var(--encre) 70%); }
   .provisoire b { font: 800 clamp(24px, 3.4vw, 36px)/1 var(--f-display); }
