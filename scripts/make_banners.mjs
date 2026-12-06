@@ -3,19 +3,23 @@
 // décalées, fondues dans le fond sur les bords. À relancer après l'ajout d'une affiche :  node scripts/make_banners.mjs
 // (La bannière « Projets » est une capture de l'accueil d'alphalyca.com, faite à la main.)
 import sharp from 'sharp';
-import { readdirSync } from 'node:fs';
+import { readdirSync, existsSync } from 'node:fs';
 
 const W = 2400, H = 960;           // 5:2
-const ordre = ['minions-and-monsters', 'despicable-me-4', 'sing-thriller', 'sing-2', 'the-grinch', 'sing', 'minions', 'despicable-me-2', 'the-lorax'];
-const dispo = readdirSync('src/assets/films').map((f) => f.replace(/\.\w+$/, ''));
+const ordre = ['despicable-me-4', 'sing-thriller', 'sing-2', 'the-grinch', 'minions-and-monsters', 'sing', 'minions', 'despicable-me-2', 'the-lorax'];
+const dispo = readdirSync('src/assets/films').filter((f) => /\.jpg$/.test(f)).map((f) => f.replace(/\.\w+$/, ''));
 const films = ordre.filter((s) => dispo.includes(s));
 
 // Deux rangées décalées (mur d'affiches) : la seconde reprend les films dans un autre ordre.
 const gap = 16, m = 32, ph = Math.round((H - 3 * m) / 2), pw = Math.round(ph * 2 / 3);
 const rangee = films.length * pw + (films.length - 1) * gap;
+// Pas de doublon : la première rangée montre les affiches principales, la seconde une
+// autre version de chaque film (src/assets/films/variantes/<slug>-1.jpg), dans un autre ordre.
+const variante = (s) => (existsSync(`src/assets/films/variantes/${s}-1.jpg`) ? `variantes/${s}-1` : null);
+const second = [...films.slice(4), ...films.slice(0, 4)].map(variante).filter(Boolean);
 const rangs = [
   { liste: films, x: Math.round((W - rangee) / 2) - Math.round(pw / 4), y: m },
-  { liste: [...films.slice(4), ...films.slice(0, 4)], x: Math.round((W - rangee) / 2) + Math.round(pw / 4), y: 2 * m + ph },
+  { liste: second, x: Math.round((W - (second.length * pw + (second.length - 1) * gap)) / 2) + Math.round(pw / 4), y: 2 * m + ph },
 ];
 const masque = Buffer.from(`<svg width="${pw}" height="${ph}"><rect width="100%" height="100%" rx="16" fill="#fff"/></svg>`);
 const tiles = (await Promise.all(rangs.flatMap((r) => r.liste.map(async (s, i) => ({
