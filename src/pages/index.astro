@@ -1,0 +1,83 @@
+---
+import Base from '@/layouts/Base.astro';
+import Lens from '@/components/Lens.astro';
+import Poster from '@/components/Poster.astro';
+import T from '@/components/T.astro';
+import { films } from '@/data/films';
+
+const chapters = [
+  { n: '01', href: '/parcours/', en: 'Career', fr: 'Parcours', den: 'From pipeline to supervision, since 2009.', dfr: "Du pipeline à la supervision, depuis 2009." },
+  { n: '02', href: '/filmographie/', en: 'Filmography', fr: 'Filmographie', den: 'Nine Illumination films, from The Lorax to today.', dfr: "Neuf films Illumination, du Lorax à aujourd'hui." },
+  { n: '03', href: '/ressources/', en: 'Resources', fr: 'Ressources', den: 'Rendering masterclasses and recommended references.', dfr: 'Masterclass de rendu et références recommandées.' },
+  { n: '04', href: '/projets/', en: 'Projects', fr: 'Projets', den: 'Alpha Lyca, Antoine VIT, AM and what comes next.', dfr: 'Alpha Lyca, Antoine VIT, AM et la suite.' },
+  { n: '05', href: '/photos/', en: 'Photos', fr: 'Photos', den: 'Light, outside of the render farm.', dfr: 'La lumière, hors de la render farm.' },
+];
+---
+<Base>
+  <section class="hero">
+    <Lens />
+    <div class="wrap hero-inner">
+      <span class="kicker"><T en="Lighting Supervisor · Illumination Studio Paris" fr="Superviseur lighting · Illumination Studio Paris" /></span>
+      <h1 class="title">Victor<br /><em>Pajot</em></h1>
+      <p class="lead">
+        <T
+          en="Since 2009, I have been lighting animated films: building pipelines, leading teams, and understanding the science behind the images."
+          fr="Depuis 2009, j'éclaire des films d'animation : construire des pipelines, guider des équipes, et comprendre la science derrière les images."
+        />
+      </p>
+      <a class="scroll" href="#chapitres" aria-label="Défiler – Scroll"><span></span></a>
+    </div>
+  </section>
+
+  <section id="chapitres" class="wrap section">
+    <ol class="chapters">
+      {chapters.map((c) => (
+        <li>
+          <a href={c.href}>
+            <span class="n">{c.n}</span>
+            <span class="h"><T en={c.en} fr={c.fr} /></span>
+            <span class="d"><T en={c.den} fr={c.dfr} /></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap section strip-section">
+    <span class="kicker"><T en="Filmography" fr="Filmographie" /></span>
+    <div class="strip">
+      {films.slice(1, 7).map((f) => <a href="/filmographie/"><Poster film={f} /></a>)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { position: relative; min-height: 100svh; display: flex; align-items: center; overflow: hidden; }
+  .hero-inner { position: relative; z-index: 1; padding-top: 6rem; padding-bottom: 6rem; }
+  .title { font-size: clamp(4rem, 15vw, 11rem); line-height: .88; letter-spacing: -.01em; margin-bottom: 2rem; }
+  .title em { font-style: italic; color: var(--warm); text-shadow: 0 0 40px rgba(240, 180, 90, .35); }
+  .scroll { position: absolute; left: var(--gutter); bottom: -3rem; width: 1px; height: 3.5rem; background: var(--line); overflow: hidden; }
+  .scroll span { position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--warm); animation: drip 2.4s ease-in-out infinite; }
+  @keyframes drip { to { top: 110%; } }
+
+  .chapters { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .chapters li { border-bottom: 1px solid var(--line); }
+  .chapters a { display: grid; grid-template-columns: 4rem 1fr 1.4fr 2rem; align-items: baseline; gap: 1rem; padding: clamp(1.2rem, 3vw, 2rem) 0; position: relative; }
+  .chapters a::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(240, 180, 90, .07), transparent 70%); opacity: 0; transition: opacity .3s; }
+  .chapters a:hover::before { opacity: 1; }
+  .n { font: 400 .75rem/1 var(--font-mono); color: var(--warm); letter-spacing: .1em; }
+  .h { font: 300 clamp(1.8rem, 4vw, 2.8rem)/1 var(--font-title); }
+  .d { color: var(--soft); font-size: .95rem; }
+  .arrow { color: var(--dim); transition: transform .3s, color .3s; }
+  .chapters a:hover .arrow { transform: translateX(6px); color: var(--warm); }
+  @media (max-width: 720px) {
+    .chapters a { grid-template-columns: 3rem 1fr 1.5rem; }
+    .d { grid-column: 2 / 3; }
+    .arrow { grid-row: 1; grid-column: 3; }
+  }
+
+  .strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; }
+  .strip a { color: inherit; }
+  @media (max-width: 900px) { .strip { grid-template-columns: repeat(3, 1fr); } }
+</style>

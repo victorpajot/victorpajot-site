@@ -1,0 +1,36 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import T from '@/components/T.astro';
+import { projects } from '@/data/projects';
+---
+<Base title="Projets" section="projets">
+  <PageHead kicker={{ en: 'Personal projects', fr: 'Projets personnels' }} title={{ en: 'After hours', fr: 'Hors studio' }}>
+    <p data-lang="fr">Ce que je construis à côté : un jeu, des sites, des outils de pipeline.</p>
+    <p data-lang="en" lang="en">What I build on the side: a game, websites, pipeline tools.</p>
+  </PageHead>
+  <section class="wrap section">
+    <div class="grid projects">
+      {projects.map((p) => {
+        const Tag = p.href ? 'a' : 'article';
+        return (
+          <Tag class:list={['card', 'project', { soon: !p.href }]} href={p.href} target={p.href ? '_blank' : undefined} rel={p.href ? 'noopener' : undefined}>
+            <span class="kicker"><T {...p.tag} /></span>
+            <h2>{p.name}</h2>
+            <p class="muted"><T en={p.en} fr={p.fr} /></p>
+            {p.href && <span class="url">{p.href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')} ↗</span>}
+          </Tag>
+        );
+      })}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .projects { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+  .project { min-height: 18rem; color: var(--ink); }
+  .project h2 { font-size: clamp(2.2rem, 4vw, 3rem); }
+  .url { margin-top: auto; padding-top: 1.2rem; font: 400 .75rem/1 var(--font-mono); color: var(--warm); letter-spacing: .06em; }
+  .soon { border-style: dashed; }
+  .soon:hover { transform: none; }
+</style>

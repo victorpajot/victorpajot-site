@@ -1,0 +1,18 @@
+// Déploiement Cloudflare (Workers, fichiers statiques) : publie le dossier dist/ produit par `npm run build`.
+{
+  "name": "victorpajot-site",
+  "compatibility_date": "2026-11-01",
+  // Adresse publique en .workers.dev et adresses de prévisualisation par branche.
+  "workers_dev": true,
+  "preview_urls": true,
+  // Nom de domaine : à décommenter une fois victorpajot.com acheté chez Cloudflare, sur le même compte.
+  // Cloudflare crée alors l'enregistrement DNS et le certificat au déploiement.
+  // "routes": [
+  //   { "pattern": "victorpajot.com", "custom_domain": true },
+  //   { "pattern": "www.victorpajot.com", "custom_domain": true }
+  // ],
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

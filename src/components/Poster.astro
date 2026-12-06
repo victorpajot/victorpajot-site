@@ -1,0 +1,46 @@
+---
+// Affiche d'un film (src/assets/films/<slug>.*) ou, à défaut, un carton titre.
+import { Image } from 'astro:assets';
+import T from '@/components/T.astro';
+import { mediaAny } from '@/lib/media';
+import type { Film } from '@/data/films';
+interface Props { film: Film; eager?: boolean }
+const { film, eager = false } = Astro.props;
+const img = mediaAny(`films/${film.slug}`);
+---
+<figure class="poster aberration-host" tabindex="0">
+  <div class="frame aberration">
+    {img ? (
+      <Image src={img} alt={`${film.fr} (${film.en})`} widths={[240, 400, 600]} width={600} sizes="(max-width: 640px) 45vw, 260px" format="webp" quality={82} loading={eager ? 'eager' : 'lazy'} />
+    ) : (
+      <div class="card-title" role="img" aria-label={film.fr}>
+        <span class="studio">Illumination</span>
+        <span class="t"><T en={film.en} fr={film.fr} /></span>
+        <span class="y">{film.year}</span>
+      </div>
+    )}
+  </div>
+  <figcaption>
+    <span class="name"><T en={film.en} fr={film.fr} /></span>
+    <span class="meta">{film.year}{film.kind && <> · <T {...film.kind} /></>}</span>
+    <span class="role"><T {...film.role} /></span>
+  </figcaption>
+</figure>
+
+<style>
+  .poster { margin: 0; outline: none; }
+  .frame { aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: var(--bg-2); border: 1px solid var(--line); }
+  .frame :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .card-title {
+    height: 100%; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
+    padding: 1.4rem 1rem; position: relative;
+    background: radial-gradient(ellipse at 50% 30%, rgba(240, 180, 90, .18), transparent 60%), linear-gradient(180deg, #141620, #07080c);
+  }
+  .card-title::before { content: ''; position: absolute; left: 0; right: 0; top: 30%; height: 1px; background: linear-gradient(90deg, transparent, rgba(140, 198, 255, .8), transparent); }
+  .studio, .y { font: 400 .62rem/1 var(--font-mono); letter-spacing: .3em; text-transform: uppercase; color: var(--soft); }
+  .t { font: 300 clamp(1.3rem, 2.4vw, 1.8rem)/1.1 var(--font-title); }
+  figcaption { display: flex; flex-direction: column; gap: .15rem; padding-top: .8rem; }
+  .name { font: 400 1.25rem/1.2 var(--font-title); }
+  .meta { font: 400 .7rem/1.4 var(--font-mono); color: var(--dim); letter-spacing: .08em; }
+  .role { font-size: .82rem; color: var(--warm); }
+</style>

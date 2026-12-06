@@ -1,0 +1,23 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import Poster from '@/components/Poster.astro';
+import { films } from '@/data/films';
+---
+<Base title="Filmographie" section="films">
+  <PageHead kicker={{ en: 'Filmography', fr: 'Filmographie' }} title={{ en: 'On screen', fr: "À l'écran" }}>
+    <p data-lang="fr">Les films Illumination sur lesquels j'ai travaillé au lighting, de graphiste à superviseur.</p>
+    <p data-lang="en" lang="en">The Illumination films I lit, from lighting artist to supervisor.</p>
+  </PageHead>
+  <section class="wrap section">
+    <div class="posters">
+      {films.map((f, i) => <Poster film={f} eager={i < 4} />)}
+    </div>
+    <p class="credits">Affiches © Universal Pictures / Illumination Entertainment. Posters © Universal Pictures / Illumination Entertainment.</p>
+  </section>
+</Base>
+
+<style>
+  .posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(45%, 220px), 1fr)); gap: clamp(1.2rem, 3vw, 2.2rem); }
+  .credits { margin-top: 3rem; font-size: .72rem; color: var(--dim); }
+</style>

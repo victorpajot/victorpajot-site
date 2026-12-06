@@ -1,0 +1,58 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import T from '@/components/T.astro';
+import { media } from '@/lib/media';
+import photos from '@/data/photos.json';
+
+// Chaque photo : src/assets/<file>, listée dans src/data/photos.json (l'ordre du fichier est l'ordre de la page).
+interface Photo { file: string; fr?: string; en?: string }
+const items = (
+  await Promise.all(
+    (photos as Photo[]).map(async (p) => {
+      const meta = media(p.file);
+      if (!meta) throw new Error(`Photo introuvable : src/assets/${p.file}`);
+      const thumb = await getImage({ src: meta, width: Math.min(800, meta.width), format: 'webp', quality: 80 });
+      const fullW = Math.min(2000, meta.width);
+      const full = await getImage({ src: meta, width: fullW, format: 'webp', quality: 86 });
+      return { ...p, meta, thumb: thumb.src, full: full.src, w: fullW, h: Math.round((meta.height * fullW) / meta.width) };
+    }),
+  )
+);
+---
+<Base title="Photos" section="photos">
+  <PageHead kicker={{ en: 'Photos', fr: 'Photos' }} title={{ en: 'Found light', fr: 'Lumières trouvées' }}>
+    <p data-lang="fr">La lumière en dehors des plans : ce que je photographie quand je ne rends rien.</p>
+    <p data-lang="en" lang="en">Light outside the shot: what I photograph when I’m not rendering anything.</p>
+  </PageHead>
+  <section class="wrap section">
+    {items.length === 0 ? (
+      <p class="empty"><T en="A selection is being prepared." fr="Sélection en cours." /></p>
+    ) : (
+      <div class="masonry" id="photos">
+        {items.map((p, i) => (
+          <a class="aberration-host" href={p.full} data-pswp-width={p.w} data-pswp-height={p.h} data-cropped="false">
+            <img class="aberration" src={p.thumb} width={p.meta.width} height={p.meta.height} alt={p.fr || p.en || ''} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
+</Base>
+
+<script>
+  import 'photoswipe/style.css';
+  import PhotoSwipeLightbox from 'photoswipe/lightbox';
+  if (document.getElementById('photos')) {
+    const lightbox = new PhotoSwipeLightbox({ gallery: '#photos', children: 'a', bgOpacity: 0.96, pswpModule: () => import('photoswipe') });
+    lightbox.init();
+  }
+</script>
+
+<style>
+  .masonry { columns: 3 280px; column-gap: 1rem; }
+  .masonry a { display: block; margin-bottom: 1rem; break-inside: avoid; border-radius: 8px; overflow: hidden; }
+  .masonry img { width: 100%; }
+  .empty { font: 400 .8rem/1 var(--font-mono); color: var(--dim); letter-spacing: .1em; text-align: center; padding: 4rem 0; }
+</style>

@@ -1,0 +1,70 @@
+---
+import T from '@/components/T.astro';
+import { nav, site } from '@/data/site';
+interface Props { section?: string }
+const { section } = Astro.props;
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="logo" href="/" aria-label={`${site.name} – accueil`}>Victor <span>Pajot</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="sr-only">Menu</span><span class="bars" aria-hidden="true"></span>
+    </button>
+    <nav id="menu" class="menu" aria-label="Menu">
+      <ul>
+        {nav.map((item) => (
+          <li><a href={item.href} aria-current={item.section === section ? 'page' : undefined}><T en={item.en} fr={item.fr} /></a></li>
+        ))}
+      </ul>
+      <span class="langs" role="group" aria-label="Langue – Language">
+        <button type="button" data-set-lang="fr" lang="fr">FR</button><span aria-hidden="true">/</span><button type="button" data-set-lang="en" lang="en">EN</button>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector('.site-header');
+  const btn = header?.querySelector<HTMLButtonElement>('.menu-toggle');
+  const setOpen = (open: boolean) => { btn?.setAttribute('aria-expanded', String(open)); header?.classList.toggle('open', open); };
+  btn?.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  // En-tête transparent en haut de page, voilé dès qu'on défile.
+  const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 24);
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+</script>
+
+<style>
+  .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 40; transition: background .3s, backdrop-filter .3s; }
+  .site-header.scrolled, .site-header.open { background: rgba(7, 8, 12, .78); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 2rem; height: 72px; }
+  .logo { font: 400 .8rem/1 var(--font-mono); letter-spacing: .32em; text-transform: uppercase; white-space: nowrap; }
+  .logo span { color: var(--warm); }
+  .menu { display: flex; align-items: center; gap: clamp(1rem, 2.5vw, 2.4rem); }
+  .menu ul { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(1rem, 2.5vw, 2.2rem); }
+  .menu a { font: 400 .82rem/1 var(--font-body); letter-spacing: .08em; color: var(--soft); padding: .6rem 0; display: block; position: relative; }
+  .menu a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--warm), transparent); transform: scaleX(0); transition: transform .35s; }
+  .menu a:hover, .menu a[aria-current='page'] { color: var(--ink); }
+  .menu a:hover::after, .menu a[aria-current='page']::after { transform: scaleX(1); }
+  .langs { font: 400 .72rem/1 var(--font-mono); color: var(--dim); white-space: nowrap; }
+  .langs button { font: inherit; color: inherit; background: none; border: 0; padding: .6em .35em; cursor: pointer; letter-spacing: .1em; }
+  .langs button[aria-pressed='true'] { color: var(--warm); }
+  .menu-toggle { display: none; }
+
+  @media (max-width: 860px) {
+    .menu-toggle { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; background: none; border: 0; cursor: pointer; }
+    .bars, .bars::before, .bars::after { display: block; width: 22px; height: 1px; background: var(--ink); position: relative; transition: transform .25s, background .25s; }
+    .bars::before, .bars::after { content: ''; position: absolute; left: 0; }
+    .bars::before { top: -7px; } .bars::after { top: 7px; }
+    .open .bars { background: transparent; }
+    .open .bars::before { transform: translateY(7px) rotate(45deg); }
+    .open .bars::after { transform: translateY(-7px) rotate(-45deg); }
+    .menu { display: none; position: absolute; top: 72px; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; background: rgba(7, 8, 12, .96); border-bottom: 1px solid var(--line); padding: .5rem var(--gutter) 1.5rem; }
+    .open .menu { display: flex; }
+    .menu ul { flex-direction: column; gap: 0; }
+    .menu li + li { border-top: 1px solid var(--line); }
+    .menu a { font: 300 1.6rem/1 var(--font-title); letter-spacing: .02em; padding: 1rem 0; }
+    .menu a::after { display: none; }
+    .langs { padding-top: 1rem; }
+  }
+</style>

@@ -1,0 +1,87 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import T from '@/components/T.astro';
+import { masterclasses } from '@/data/masterclass';
+import { links } from '@/data/links';
+
+// Un PDF n'est proposé que s'il existe dans public/files/masterclass/.
+const pdfDir = path.resolve('public/files/masterclass');
+const items = masterclasses.map((m) => {
+  const file = path.join(pdfDir, `${m.slug}.pdf`);
+  const exists = fs.existsSync(file);
+  const size = exists ? `${(fs.statSync(file).size / 1e6).toFixed(1)} Mo` : '';
+  return { ...m, pdf: exists ? `/files/masterclass/${m.slug}.pdf` : null, size };
+});
+---
+<Base title="Ressources" section="ressources">
+  <PageHead kicker={{ en: 'Resources', fr: 'Ressources' }} title={{ en: 'Rendering masterclasses', fr: 'Masterclass de rendu' }}>
+    <p data-lang="fr">Les cours que j'ai écrits à partir de 2017 et donnés en 2018-2019 à l'ATI (Arts et Technologies de l'Image, Université Paris 8). Ils s'adressent aux graphistes : comprendre ce que fait le moteur de rendu pour mieux le régler. Les supports sont en français.</p>
+    <p data-lang="en" lang="en">Courses I wrote from 2017 on and taught in 2018-2019 at ATI (Arts et Technologies de l'Image, Université Paris 8). They are aimed at artists: understand what the renderer does to tune it better. The slides are in French.</p>
+  </PageHead>
+
+  <section class="wrap section">
+    <div class="grid">
+      {items.map((m, i) => (
+        <article class="card mc">
+          <span class="num">{String(i + 1).padStart(2, '0')}</span>
+          <h2>{m.title}</h2>
+          <p class="date"><T {...m.date} /></p>
+          <p class="muted"><T en={m.en} fr={m.fr} /></p>
+          <ul class="tags">{m.topics.map((t) => <li>{t}</li>)}</ul>
+          <div class="foot">
+            {m.pdf ? (
+              <a class="dl" href={m.pdf} download><T en="Download PDF" fr="Télécharger le PDF" /> <span>{m.size}</span></a>
+            ) : (
+              <span class="soon"><T en="PDF coming soon" fr="PDF bientôt disponible" /></span>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="liens" class="wrap section links">
+    <span class="kicker"><T en="Links" fr="Liens" /></span>
+    <h2><T en="References I recommend" fr="Les références que je recommande" /></h2>
+    <ul class="link-list">
+      {links.map((l) => (
+        <li>
+          <a href={l.href} target="_blank" rel="noopener">
+            <span class="ln">{l.name}</span>
+            <span class="by">{l.by}</span>
+            <span class="ld"><T en={l.en} fr={l.fr} /></span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .mc h2 { font-size: 2rem; margin-bottom: .1rem; }
+  .num { font: 400 .7rem/1 var(--font-mono); color: var(--warm); letter-spacing: .15em; margin-bottom: 1.2rem; }
+  .date { font: 400 .72rem/1 var(--font-mono); color: var(--dim); letter-spacing: .08em; margin-bottom: 1rem; }
+  .foot { margin-top: auto; padding-top: 1.4rem; }
+  .dl { display: inline-flex; gap: .6rem; align-items: baseline; font-size: .85rem; color: var(--warm); border-bottom: 1px solid currentColor; padding-bottom: .15rem; }
+  .dl span { font: 400 .68rem var(--font-mono); color: var(--dim); }
+  .soon { font: 400 .7rem/1 var(--font-mono); color: var(--dim); letter-spacing: .06em; }
+
+  .links { border-top: 1px solid var(--line); }
+  .link-list { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .link-list li { border-bottom: 1px solid var(--line); }
+  .link-list a { display: grid; grid-template-columns: minmax(10rem, 1fr) 10rem 2fr 1.5rem; gap: 1rem; align-items: baseline; padding: 1.4rem 0; }
+  .ln { font: 300 1.7rem/1.1 var(--font-title); }
+  .by { font: 400 .72rem/1 var(--font-mono); color: var(--dim); letter-spacing: .06em; }
+  .ld { color: var(--soft); font-size: .92rem; }
+  .arrow { color: var(--dim); transition: transform .3s, color .3s; }
+  .link-list a:hover .arrow { color: var(--warm); transform: translate(3px, -3px); }
+  @media (max-width: 760px) {
+    .link-list a { grid-template-columns: 1fr 1.5rem; }
+    .by, .ld { grid-column: 1; }
+    .arrow { grid-row: 1; grid-column: 2; }
+  }
+</style>

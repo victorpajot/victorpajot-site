@@ -1,0 +1,35 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import { site } from '@/data/site';
+---
+<Base title="Mentions légales">
+  <PageHead kicker={{ en: 'Legal', fr: 'Légal' }} title={{ en: 'Legal notice & privacy', fr: 'Mentions légales & confidentialité' }} />
+  <section class="wrap section narrow prose">
+    <div data-lang="fr">
+      <h2>Éditeur</h2>
+      <p>Victor Pajot, à titre personnel. Contact : <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+      <h2>Hébergement</h2>
+      <p>Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis.</p>
+      <h2>Confidentialité</h2>
+      <p>Ce site ne dépose aucun cookie, n'utilise aucun outil de mesure d'audience et ne collecte aucune donnée personnelle. Le choix de langue est gardé dans votre navigateur (stockage local) et n'est envoyé nulle part.</p>
+      <h2>Droits</h2>
+      <p>Les affiches des films restent la propriété de leurs ayants droit (Universal Pictures, Illumination Entertainment) et sont reproduites à titre d'illustration de la filmographie. Les textes, photos et supports de cours sont © Victor Pajot, sauf mention contraire.</p>
+    </div>
+    <div data-lang="en" lang="en">
+      <h2>Publisher</h2>
+      <p>Victor Pajot, personal website. Contact: <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+      <h2>Hosting</h2>
+      <p>Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA.</p>
+      <h2>Privacy</h2>
+      <p>This site sets no cookies, uses no analytics and collects no personal data. Your language choice is kept in your browser (local storage) and is never sent anywhere.</p>
+      <h2>Rights</h2>
+      <p>Film posters belong to their rights holders (Universal Pictures, Illumination Entertainment) and are shown to illustrate the filmography. Texts, photos and course material are © Victor Pajot unless stated otherwise.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .prose h2 { font-size: 1.7rem; margin-top: 2rem; }
+  .prose p { color: var(--soft); }
+</style>
