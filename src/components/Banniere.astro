@@ -1,6 +1,6 @@
 ---
 // Bannière de l'accueil (src/data/bannieres.ts) : une rubrique à la fois, image 5:2,
-// nom de la rubrique sous l'image entre deux flèches. Défilement automatique (3 s par look,
+// nom de la rubrique sous l'image entre deux flèches. Défilement automatique (2,1 s par look,
 // fondu enchaîné), en pause quand la souris est dessus, quand l'onglet est caché ou
 // quand le visiteur a demandé moins d'animations. Balayage au doigt sur mobile.
 import { Image, getImage } from 'astro:assets';
@@ -67,7 +67,7 @@ const list = await Promise.all(looks.map(async (b) => {
     const arm = () => {
       clearTimeout(timer);
       if (reduce || hover || document.hidden) return;
-      timer = window.setTimeout(() => show(cur + 1), 3000);
+      timer = window.setTimeout(() => show(cur + 1), 2100);
     };
     // Flèches et balayage : on change de rubrique (premier look de la rubrique voisine),
     // le second look d'une rubrique ne vient que par le défilement automatique.
@@ -95,8 +95,8 @@ const list = await Promise.all(looks.map(async (b) => {
 <style>
   .banniere { padding-top: clamp(8px, 2vw, 20px); }
   .scene { display: grid; border-radius: var(--r); overflow: hidden; background: var(--encre-2); border: 1px solid var(--trait); isolation: isolate; }
-  .diapo { grid-area: 1 / 1; display: block; opacity: 0; visibility: hidden; transition: opacity 1s cubic-bezier(.37, 0, .63, 1), visibility 0s 1s; color: var(--texte); text-decoration: none; }
-  .diapo.on { opacity: 1; visibility: visible; transition: opacity 1s cubic-bezier(.37, 0, .63, 1), visibility 0s; z-index: 1; }
+  .diapo { grid-area: 1 / 1; display: block; opacity: 0; visibility: hidden; transition: opacity .7s cubic-bezier(.37, 0, .63, 1), visibility 0s .7s; color: var(--texte); text-decoration: none; }
+  .diapo.on { opacity: 1; visibility: visible; transition: opacity .7s cubic-bezier(.37, 0, .63, 1), visibility 0s; z-index: 1; }
   /* Plein écran : la bannière occupe la hauteur de la fenêtre, moins l'en-tête et le nom de la rubrique. */
   .cadre { display: block; height: max(320px, calc(100svh - var(--haut-banniere, 190px))); }
   .cadre picture { display: contents; }
