@@ -1,0 +1,8 @@
+---
+// Texte court en deux langues : seul celui de la langue du visiteur s'affiche
+// (langue du navigateur, ou choix FR / EN mémorisé). Pour un paragraphe entier,
+// poser data-lang="fr" / data-lang="en" sur deux blocs voisins.
+interface Props { en: string; fr: string }
+const { en, fr } = Astro.props;
+---
+<span data-lang="fr">{fr}</span><span data-lang="en" lang="en">{en}</span>

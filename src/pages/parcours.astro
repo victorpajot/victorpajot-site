@@ -1,0 +1,116 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import T from '@/components/T.astro';
+import { site } from '@/data/site';
+
+const jobs = [
+  {
+    from: '2018', to: { en: 'today', fr: "aujourd'hui" }, company: 'Illumination Studio Paris',
+    role: { en: 'Lighting Supervisor', fr: 'Superviseur lighting' },
+    films: 'Untitled project · Sing: Thriller · Despicable Me 4 · Sing 2',
+    fr: ["Former et guider une équipe pour produire des images à la hauteur d'Illumination.", 'Concevoir et optimiser les méthodes de travail pour tenir des délais et des budgets serrés.', 'Jurys d’écoles et recrutement de jeunes talents.'],
+    en: ['Training and guiding a team to deliver high-quality visuals for Illumination.', 'Designing and optimizing workflows to meet strict deadlines and budgets.', 'School juries and recruiting junior talent.'],
+  },
+  {
+    from: '2018', to: { en: '2019', fr: '2019' }, company: 'Université Paris 8 · ATI',
+    role: { en: 'Lighting Instructor', fr: 'Intervenant lighting' },
+    fr: ['Masterclass « Rendu » : sampling, color management, sources lumineuses, shading, volumétriques, hair, layering.'],
+    en: ['“Rendering” masterclass: sampling, color management, light sources, shading, volumetrics, hair, layering.'],
+  },
+  {
+    from: '2013', to: { en: '2018', fr: '2018' }, company: 'Illumination Mac Guff',
+    role: { en: 'Lighting Lead', fr: 'Lead lighting' },
+    films: 'The Grinch · Sing · Minions',
+    fr: ['Encadrer une équipe et livrer à temps.', 'Créer les master lightings et suivre leur déclinaison.', 'Préproduction avec la R&D : look dev de la neige, des volumétriques et des shaders de cheveux.'],
+    en: ['Managing a team and delivering on time.', 'Creating master lighting setups and overseeing their rollout.', 'Pre-production with R&D: look development for snow, volumetrics and hair shaders.'],
+  },
+  {
+    from: '2011', to: { en: '2013', fr: '2013' }, company: 'Illumination Mac Guff',
+    role: { en: 'Lighting Artist', fr: 'Graphiste lighting' },
+    films: 'Despicable Me 2 · The Lorax',
+    fr: ['Simplifier et optimiser le pipeline lighting.', "Développer et déployer des outils d'illumination globale."],
+    en: ['Simplifying and optimizing the lighting pipeline.', 'Developing and rolling out global illumination tools.'],
+  },
+  {
+    from: '2009', to: { en: '2010', fr: '2010' }, company: 'Mac Guff Ligne',
+    role: { en: 'Pipeline & Lighting', fr: 'Pipeline & lighting' },
+    films: 'La Vache qui rit · McDonald’s Happy Meal · Brad & Gary',
+    fr: ['Monter un pipeline CG inspiré du long métrage, plus réactif pour la publicité.'],
+    en: ['Building a CG pipeline inspired by feature-film workflows, tuned for the pace of commercials.'],
+  },
+  {
+    from: '2008', to: { en: '', fr: '' }, company: 'Sparx Animation',
+    role: { en: 'Modeling & Texturing (internship)', fr: 'Modélisation & texturing (stage)' },
+    films: 'Fairy Tale Fight',
+    fr: [], en: [],
+  },
+];
+
+const tools = ['Houdini', 'Maya', 'USD', 'Arnold', 'RenderMan', 'Nuke', 'Python', 'PySide / Qt', 'ShotGrid', 'OpenEXR', 'LPE', 'OCIO', 'Farm / PBS'];
+---
+<Base title="Parcours" section="parcours">
+  <PageHead kicker={{ en: 'Career', fr: 'Parcours' }} title={{ en: 'Seventeen years of light', fr: 'Dix-sept ans de lumière' }}>
+    <p data-lang="fr">Passionné de cinéma d'animation, j'ai appris le pipeline de rendu de bout en bout avant de former et de diriger des équipes. Ce qui m'anime toujours : comprendre les principes scientifiques derrière les outils qui fabriquent les images, et aligner le travail de l'équipe sur la vision de la réalisation.</p>
+    <p data-lang="en" lang="en">Passionate about animated film, I learned the rendering pipeline end to end before training and leading teams. What still drives me: understanding the science behind the tools that make images, and aligning the team’s work with the director’s vision.</p>
+  </PageHead>
+
+  <section class="wrap section">
+    <ol class="timeline">
+      {jobs.map((j) => (
+        <li>
+          <div class="when"><span>{j.from}</span>{(j.to.fr || j.to.en) && <span class="to">→ <T {...j.to} /></span>}</div>
+          <div class="what">
+            <h2><T {...j.role} /></h2>
+            <p class="company">{j.company}</p>
+            {j.films && <p class="films">{j.films}</p>}
+            {j.fr.length > 0 && <ul data-lang="fr">{j.fr.map((x) => <li>{x}</li>)}</ul>}
+            {j.en.length > 0 && <ul data-lang="en" lang="en">{j.en.map((x) => <li>{x}</li>)}</ul>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap section two">
+    <div>
+      <span class="kicker"><T en="Education" fr="Formation" /></span>
+      <h3>ESRA Bretagne, Rennes</h3>
+      <p class="muted"><T en="Animation & VFX production" fr="Production animation & VFX" /></p>
+    </div>
+    <div>
+      <span class="kicker"><T en="Tools" fr="Outils" /></span>
+      <ul class="tags">{tools.map((t) => <li>{t}</li>)}</ul>
+    </div>
+    <div>
+      <span class="kicker"><T en="Full CV" fr="CV complet" /></span>
+      <p class="muted"><T en="Available on request." fr="Sur demande." /></p>
+      <a class="lien" href={`mailto:${site.email}?subject=CV`}>{site.email}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .timeline { list-style: none; margin: 0; padding: 0; position: relative; }
+  .timeline::before { content: ''; position: absolute; left: 9rem; top: 0; bottom: 0; width: 1px; background: linear-gradient(180deg, var(--warm), var(--line) 30%, var(--line) 80%, transparent); }
+  .timeline > li { display: grid; grid-template-columns: 9rem 1fr; gap: 0 2.5rem; padding-bottom: clamp(2.2rem, 5vw, 3.2rem); position: relative; }
+  .timeline > li::before { content: ''; position: absolute; left: calc(9rem - 4px); top: .55rem; width: 9px; height: 9px; border-radius: 50%; background: var(--warm); box-shadow: 0 0 12px 3px rgba(240, 180, 90, .45); }
+  .when { font: 400 .8rem/1.6 var(--font-mono); color: var(--soft); display: flex; flex-direction: column; padding-right: 1rem; }
+  .to { color: var(--dim); }
+  .what { padding-left: 1.5rem; }
+  .what h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); margin-bottom: .2rem; }
+  .company { color: var(--warm); margin-bottom: .3rem; font-size: .95rem; }
+  .films { font: 400 .75rem/1.6 var(--font-mono); color: var(--dim); letter-spacing: .03em; }
+  .what ul { margin: .6rem 0 0; padding-left: 1.1rem; color: var(--soft); }
+  .what li { margin-bottom: .25rem; }
+  .what li::marker { color: var(--warm); }
+  @media (max-width: 640px) {
+    .timeline::before { left: 4px; }
+    .timeline > li { grid-template-columns: 1fr; padding-left: 1.6rem; }
+    .timeline > li::before { left: 0; }
+    .when { flex-direction: row; gap: .5rem; }
+    .what { padding-left: 0; }
+  }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2.5rem; border-top: 1px solid var(--line); }
+  .two h3 { margin-bottom: .2rem; }
+</style>

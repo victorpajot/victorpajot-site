@@ -1,0 +1,21 @@
+---
+import Base from '@/layouts/Base.astro';
+import Lens from '@/components/Lens.astro';
+import T from '@/components/T.astro';
+---
+<Base title="Page introuvable">
+  <section class="nf">
+    <Lens intensity={0.8} />
+    <div class="wrap inner">
+      <span class="kicker">404</span>
+      <h1><T en="Out of frame" fr="Hors champ" /></h1>
+      <p class="lead"><T en="This page doesn’t exist, or no longer does." fr="Cette page n'existe pas, ou plus." /></p>
+      <a class="lien" href="/"><T en="Back to home" fr="Retour à l'accueil" /></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { position: relative; min-height: 80svh; display: flex; align-items: center; overflow: hidden; }
+  .inner { position: relative; z-index: 1; }
+</style>

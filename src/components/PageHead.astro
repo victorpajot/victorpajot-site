@@ -1,0 +1,20 @@
+---
+// En-tête de page : sur-titre, titre, chapeau, sur un flare discret.
+import Lens from '@/components/Lens.astro';
+import T from '@/components/T.astro';
+interface Props { kicker: { en: string; fr: string }; title: { en: string; fr: string } }
+const { kicker, title } = Astro.props;
+---
+<section class="head">
+  <Lens intensity={0.55} />
+  <div class="wrap page-head inner">
+    <span class="kicker"><T {...kicker} /></span>
+    <h1><T {...title} /></h1>
+    <div class="lead"><slot /></div>
+  </div>
+</section>
+
+<style>
+  .head { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .inner { position: relative; z-index: 1; }
+</style>
