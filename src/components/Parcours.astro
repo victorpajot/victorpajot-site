@@ -1,7 +1,9 @@
 ---
 // Parcours façon CV, affiché sous la grille de la Filmographie (ancienne page /parcours/).
 // Contenu : src/data/parcours.ts.
+import { Image } from 'astro:assets';
 import T from '@/components/T.astro';
+import { media } from '@/lib/media';
 import { site } from '@/data/site';
 import { films } from '@/data/films';
 import { jobs, tools } from '@/data/parcours';
@@ -10,8 +12,11 @@ const lien = (titre: string) => {
   const f = films.find((x) => x.en === titre || x.fr === titre);
   return f ? `/filmographie/${f.slug}/` : null;
 };
+// Portrait (celui du CV) : src/assets/portrait/victor-pajot.jpg. Sans fichier, l'intro reste en texte seul.
+const portrait = media('portrait/victor-pajot.jpg');
 ---
-<section class="wrap section intro-parcours" id="parcours">
+<section class:list={['wrap', 'section', 'intro-parcours', { 'avec-portrait': portrait }]} id="parcours">
+  {portrait && <Image class="portrait" src={portrait} alt="Victor Pajot" widths={[200, 400, 640]} sizes="(max-width: 640px) 132px, 240px" width={640} height={800} fit="cover" position="top" />}
   <span class="kicker"><T en="Career" fr="Parcours" /></span>
   <h2 class="titre"><T en="Seventeen years of light" fr="Dix-sept ans de lumière" /></h2>
   <p data-lang="fr">Passionné de cinéma d'animation, j'ai appris le pipeline de rendu de bout en bout avant de former et de diriger des équipes. Ce qui m'anime toujours : comprendre les principes scientifiques derrière les outils qui fabriquent les images, et aligner le travail de l'équipe sur la vision de la réalisation. J'aime avancer avec toute l'équipe, dans un climat serein : les bonnes idées viennent rarement d'une seule personne.</p>
@@ -59,6 +64,14 @@ const lien = (titre: string) => {
   .intro-parcours { border-top: 1px solid var(--trait); padding-bottom: 0; }
   .intro-parcours .titre { font-size: clamp(2rem, 5vw, 3.4rem); margin: .4rem 0 1rem; }
   .intro-parcours p { max-width: 62ch; color: var(--sourd); }
+  /* Portrait à droite du texte sur ordinateur, au-dessus du titre sur téléphone. */
+  .avec-portrait { display: grid; grid-template-columns: minmax(0, 1fr) 240px; column-gap: clamp(24px, 5vw, 64px); align-items: start; justify-items: start; }
+  .avec-portrait > * { grid-column: 1; }
+  .avec-portrait :global(.portrait) { grid-column: 2; grid-row: 1 / span 4; width: 240px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r); border: 1px solid var(--trait); }
+  @media (max-width: 640px) {
+    .avec-portrait { grid-template-columns: minmax(0, 1fr); }
+    .avec-portrait :global(.portrait) { grid-column: 1; grid-row: auto; width: 132px; margin-bottom: 18px; }
+  }
   .films a { color: inherit; border-bottom: 1px solid var(--trait); text-decoration: none; }
   .films a:hover { color: var(--or); border-color: var(--or); }
   .timeline { list-style: none; margin: 0; padding: 0; position: relative; }

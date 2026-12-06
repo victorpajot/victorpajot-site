@@ -3,7 +3,9 @@ import '@/styles/global.css';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import Decouvrir from '@/components/Decouvrir.astro';
+import { getImage } from 'astro:assets';
 import T from '@/components/T.astro';
+import { media } from '@/lib/media';
 import { site } from '@/data/site';
 
 interface Props {
@@ -19,6 +21,8 @@ const fullTitle = title ? `${title} | ${site.name}` : `${site.name} – ${site.t
 const canonical = new URL(Astro.url.pathname, site.origin);
 const shareUrl = new URL('/partage.jpg', site.origin).href;
 // Données structurées (accueil seulement) : qui est l'auteur du site, pour les moteurs de recherche.
+const srcPortrait = Astro.url.pathname === '/' ? media('portrait/victor-pajot.jpg') : undefined;
+const portrait = srcPortrait ? await getImage({ src: srcPortrait, width: 800, format: 'jpeg' }) : undefined;
 const personne = Astro.url.pathname === '/' ? JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -26,6 +30,7 @@ const personne = Astro.url.pathname === '/' ? JSON.stringify({
   jobTitle: site.taglineEn,
   worksFor: { '@type': 'Organization', name: 'Illumination Studio Paris' },
   url: site.origin + '/',
+  ...(portrait ? { image: new URL(portrait.src, site.origin).href } : {}),
   ...(site.linkedin ? { sameAs: [site.linkedin] } : {}),
 }) : undefined;
 ---

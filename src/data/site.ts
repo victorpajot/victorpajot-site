@@ -7,7 +7,7 @@ export const site = {
     "Victor Pajot, superviseur lighting chez Illumination Studio Paris depuis 2018. Filmographie, parcours, masterclass de rendu et projets personnels. Lighting supervisor at Illumination Studio Paris.",
   email: 'victorpajot@gmail.com',
   // Profil LinkedIn (vide = lien masqué).
-  linkedin: '',
+  linkedin: 'https://www.linkedin.com/in/victorpajot',
   origin: 'https://victorpajot.com',
 };
 
