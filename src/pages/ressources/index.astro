@@ -7,6 +7,8 @@ import T from '@/components/T.astro';
 import { masterclasses } from '@/data/masterclass';
 import { links } from '@/data/links';
 
+const quizzes = import.meta.glob<{ default: { questions: unknown[] } }>('/src/data/quiz/*.json', { eager: true });
+
 // Un PDF n'est proposé que s'il existe dans public/files/masterclass/.
 const pdfDir = path.resolve('public/files/masterclass');
 const items = masterclasses.map((m) => {
@@ -15,35 +17,40 @@ const items = masterclasses.map((m) => {
   const size = exists ? `${(fs.statSync(file).size / 1e6).toFixed(1)} Mo` : '';
   // Lecteur de slides : présent si scripts/make_masterclass.py a produit src/data/slides/<slug>.json.
   const lecteur = fs.existsSync(path.resolve(`src/data/slides/${m.slug}.json`)) ? `/ressources/${m.slug}/` : null;
-  return { ...m, pdf: exists ? `/files/masterclass/${m.slug}.pdf` : null, size, lecteur };
+  // Vignette : scripts/make_vignettes.py (cadrages dans src/data/vignettes.json).
+  const vignette = fs.existsSync(path.resolve(`public/masterclass/${m.slug}/vignette.webp`)) ? `/masterclass/${m.slug}/vignette` : null;
+  const quiz = quizzes[`/src/data/quiz/${m.slug}.json`]?.default.questions.length ?? 0;
+  return { ...m, pdf: exists ? `/files/masterclass/${m.slug}.pdf` : null, size, lecteur, vignette, quiz };
 });
 ---
 <Base title="Ressources" section="ressources">
   <PageHead kicker={{ en: 'Resources', fr: 'Ressources' }} title={{ en: 'Rendering masterclasses', fr: 'Masterclass de rendu' }}>
-    <p data-lang="fr">Les slides que j'ai réalisées pour l'ATI (Arts et Technologies de l'Image, Université Paris 8) entre 2017 et 2019. Elles s'adressent aux graphistes : comprendre ce que fait le moteur de rendu pour mieux le régler. Attention, elles datent de cette époque : les principes restent valables, mais les interfaces, les versions de moteurs et certaines pratiques ont évolué depuis. Les supports sont en français.</p>
-    <p data-lang="en" lang="en">Slides I made for ATI (Arts et Technologies de l'Image, Université Paris 8) between 2017 and 2019. They are aimed at artists: understand what the renderer does to tune it better. Note that they date from that time: the principles still hold, but interfaces, renderer versions and some practices have moved on since. The slides are in French.</p>
+    <p data-lang="fr">Les masterclass de rendu que j'ai données à l'ATI (Université Paris 8) entre 2017 et 2019, pour comprendre ce que fait le moteur de rendu et mieux le régler. Chacune se termine par un <strong>quiz</strong> corrigé directement dans le navigateur.</p>
+    <p data-lang="fr" class="note">Supports en français, datés de cette époque : les principes restent valables, les interfaces et versions de moteurs ont évolué.</p>
+    <p data-lang="en" lang="en">The rendering masterclasses I taught at ATI (Université Paris 8) between 2017 and 2019, to understand what the renderer does and tune it better. Each one ends with a <strong>quiz</strong>, graded right in your browser.</p>
+    <p data-lang="en" lang="en" class="note">Slides in French, dating from that time: the principles still hold, interfaces and renderer versions have moved on.</p>
   </PageHead>
 
   <section class="wrap section">
     <div class="grid">
       {items.map((m, i) => (
         <article class="card mc">
-          <span class="num">{String(i + 1).padStart(2, '0')}</span>
-          <h2>{m.title}</h2>
-          <p class="date"><T {...m.date} /></p>
-          <p class="muted"><T en={m.en} fr={m.fr} /></p>
-          <ul class="tags">{m.topics.map((t) => <li>{t}</li>)}</ul>
-          <div class="foot">
-            {m.lecteur ? (
-              <div class="actions">
-                <a class="voir" href={m.lecteur}><T en="View the masterclass" fr="Voir la masterclass" /> →</a>
-                {m.pdf && <a class="dl" href={m.pdf} target="_blank" rel="noopener">PDF <span>{m.size}</span></a>}
-              </div>
-            ) : m.pdf ? (
-              <a class="dl" href={m.pdf} target="_blank" rel="noopener"><T en="Read the slides" fr="Lire les slides" /> <span>PDF · {m.size}</span></a>
-            ) : (
-              <span class="soon"><T en="PDF coming soon" fr="PDF bientôt disponible" /></span>
-            )}
+          {m.vignette && (
+            <div class="vignette">
+              <img src={`${m.vignette}.webp`} srcset={`${m.vignette}-480.webp 480w, ${m.vignette}.webp 960w`} sizes="(max-width: 760px) 100vw, 380px" width="960" height="540" alt="" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
+              <span class="num">{String(i + 1).padStart(2, '0')}</span>
+            </div>
+          )}
+          <div class="corps">
+            <h2>{m.lecteur ? <a class="ouvrir" href={m.lecteur}>{m.title}</a> : m.title}</h2>
+            <p class="date"><T {...m.date} /></p>
+            <p class="muted"><T en={m.en} fr={m.fr} /></p>
+            <ul class="tags">{m.topics.map((t) => <li>{t}</li>)}</ul>
+            <div class="foot">
+              {m.quiz > 0 && <span class="badge-quiz">Quiz · {m.quiz} questions</span>}
+              {m.pdf ? <a class="dl" href={m.pdf} target="_blank" rel="noopener">PDF <span>{m.size}</span></a> : !m.lecteur && <span class="soon"><T en="PDF coming soon" fr="PDF bientôt disponible" /></span>}
+              {m.lecteur && <span class="go" aria-hidden="true"><T en="Open" fr="Ouvrir" /> →</span>}
+            </div>
           </div>
         </article>
       ))}
@@ -69,15 +76,27 @@ const items = masterclasses.map((m) => {
 </Base>
 
 <style>
+  .mc { position: relative; padding: 0; overflow: hidden; }
+  .mc:has(.ouvrir):hover { border-color: var(--or); transform: translateY(-2px); }
+  .mc:has(.ouvrir:focus-visible) { outline: 2px solid var(--or); outline-offset: 2px; }
+  .vignette { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+  .vignette img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+  .mc:hover .vignette img { transform: scale(1.04); }
+  .vignette .num { position: absolute; left: 12px; top: 10px; padding: 3px 7px; border-radius: 4px; background: rgba(0, 0, 0, .6); }
+  .corps { display: flex; flex-direction: column; flex: 1; padding: 20px 22px 22px; }
   .mc h2 { font-size: 2rem; margin-bottom: .1rem; }
-  .num { font: 700 .7rem/1 var(--f-mono); color: var(--or); letter-spacing: .15em; margin-bottom: 1.2rem; }
+  .ouvrir { color: inherit; text-decoration: none; outline: none; }
+  .ouvrir::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+  .num { font: 700 .7rem/1 var(--f-mono); color: var(--or); letter-spacing: .15em; }
+  .foot { margin-top: auto; padding-top: 1.4rem; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+  .badge-quiz { padding: .3rem .65rem; border-radius: 999px; border: 1px solid var(--or); color: var(--or); font: 700 .7rem/1 var(--f-mono); letter-spacing: .06em; }
+  .go { margin-left: auto; font: 700 .9rem/1 var(--f-display); color: var(--or); }
+  .dl { position: relative; z-index: 2; }
+  :global(.page-head) .note, .note { font-size: .9rem; color: var(--pale); }
   .date { font: 700 .72rem/1 var(--f-mono); color: var(--pale); letter-spacing: .08em; margin-bottom: 1rem; }
   .foot { margin-top: auto; padding-top: 1.4rem; }
   .dl { display: inline-flex; gap: .6rem; align-items: baseline; font-size: .85rem; color: var(--or); border-bottom: 1px solid currentColor; padding-bottom: .15rem; }
   .dl span { font: 700 .68rem var(--f-mono); color: var(--pale); }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; }
-  .voir { display: inline-block; padding: .55rem 1.1rem; border-radius: 999px; background: var(--or); color: var(--encre); font: 700 .9rem/1.2 var(--f-display); text-decoration: none; }
-  .voir:hover { background: #ffd866; }
   .soon { font: 700 .7rem/1 var(--f-mono); color: var(--pale); letter-spacing: .06em; }
 
   .links { border-top: 1px solid var(--trait); }

@@ -1,0 +1,66 @@
+{
+  "_doc": "Vignette de chaque masterclass sur la page Ressources : numéro du slide et cadrage (fractions x0, y0, x1, y1 du slide). Relancer : python3 scripts/make_vignettes.py",
+  "sampling": {
+    "slide": 46,
+    "crop": [
+      0.13,
+      0.2,
+      0.87,
+      0.9
+    ]
+  },
+  "global-illumination": {
+    "slide": 2,
+    "crop": [
+      0.5,
+      0.32,
+      1.0,
+      0.81
+    ]
+  },
+  "color-management": {
+    "slide": 4,
+    "crop": [
+      0.2,
+      0.13,
+      0.8,
+      0.87
+    ]
+  },
+  "sources-lumineuses": {
+    "slide": 11,
+    "crop": [
+      0.14,
+      0.19,
+      0.76,
+      0.82
+    ]
+  },
+  "shading": {
+    "slide": 7,
+    "crop": [
+      0.0,
+      0.29,
+      0.98,
+      0.62
+    ]
+  },
+  "volumetrics": {
+    "slide": 14,
+    "crop": [
+      0.48,
+      0.29,
+      0.99,
+      0.85
+    ]
+  },
+  "hair": {
+    "slide": 7,
+    "crop": [
+      0.18,
+      0.38,
+      0.73,
+      0.88
+    ]
+  }
+}
