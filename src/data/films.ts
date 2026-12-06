@@ -18,7 +18,7 @@ export interface Film {
   /** Résumé affiché sur la page (projets regroupés sur une seule tuile). */
   resume?: { en: string; fr: string };
   /** Liste des projets regroupés sur la tuile. */
-  projets?: { en: string; fr: string }[];
+  projets?: { en: string; fr: string; href?: string }[];
 }
 
 const SUP = { en: 'Lighting Supervisor', fr: 'Superviseur lighting' };
@@ -42,7 +42,7 @@ export const films: Film[] = [
   // Débuts chez Mac Guff Ligne : pubs et court métrage regroupés sur une tuile.
   // Mosaïque : déposer src/assets/films/mac-guff-ligne.jpg (sinon carton titre).
   {
-    slug: 'mac-guff-ligne', en: 'Commercials & short film', fr: 'Pubs & court métrage', year: '2009–2010',
+    slug: 'mac-guff-ligne', en: 'Commercials & short film', fr: 'Pubs & court métrage', year: '2009–2011',
     kind: { en: 'Mac Guff Ligne', fr: 'Mac Guff Ligne' },
     role: { en: 'Pipeline, then lighting & shading', fr: 'Pipeline, puis lighting & shading' },
     studio: 'Mac Guff Ligne',
@@ -53,7 +53,7 @@ export const films: Film[] = [
     projets: [
       { fr: 'McDonald’s Happy Meal : publicités', en: 'McDonald’s Happy Meal: commercials' },
       { fr: 'La Vache qui rit : publicités', en: 'The Laughing Cow: commercials' },
-      { fr: 'Brad & Gary : court métrage', en: 'Brad & Gary: short film' },
+      { fr: 'Brad & Gary : court métrage de Pierre Coffin (2011, 4 min)', en: 'Brad & Gary: short film by Pierre Coffin (2011, 4 min)', href: 'https://www.imdb.com/title/tt2244747/' },
     ],
   },
 ];

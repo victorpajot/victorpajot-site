@@ -48,7 +48,7 @@ const yt = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
         {film.resume && <p class="resume"><T {...film.resume} /></p>}
         {film.projets && (
-          <ul class="projets">{film.projets.map((p) => <li><T {...p} /></li>)}</ul>
+          <ul class="projets">{film.projets.map((p) => <li>{p.href ? <a href={p.href} target="_blank" rel="noopener"><T en={p.en} fr={p.fr} /> ↗</a> : <T en={p.en} fr={p.fr} />}</li>)}</ul>
         )}
 
         {(fr || en) && (
@@ -95,6 +95,8 @@ const yt = (id: string) => `https://www.youtube.com/watch?v=${id}`;
   .resume { color: var(--sourd); max-width: 62ch; margin-top: 18px; }
   .projets { padding-left: 1.1em; color: var(--texte); }
   .projets li::marker { color: var(--or); }
+  .projets a { color: inherit; border-bottom: 1px solid var(--trait); }
+  .projets a:hover { color: var(--or); }
   .travail { margin-top: clamp(32px, 5vw, 48px); padding-top: 28px; border-top: 1px solid var(--trait); }
   .travail h2 { margin: 0 0 14px; font-size: clamp(22px, 2.6vw, 28px); }
   .travail :global(p) { color: var(--sourd); max-width: 62ch; }
