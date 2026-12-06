@@ -23,11 +23,4 @@ export const projects = [
     fr: "Gestionnaire d'assets USD versionnés en Python. Les layers ne contiennent que des identifiants stables ; la version vue dépend du contexte de résolution. Commits, flags, pins pour la farm, transactions et undo. Code ouvert prochainement.",
     en: 'A versioned USD asset manager in Python. Layers only hold stable identifiers; the version you see depends on the resolution context. Commits, flags, farm pins, transactions and undo. Open source soon.',
   },
-  {
-    slug: 'a-venir',
-    name: '…',
-    tag: { en: 'Coming soon', fr: 'À venir' },
-    fr: 'Nouveau showreel et autres projets en préparation.',
-    en: 'A new showreel and other projects in the works.',
-  },
 ];
