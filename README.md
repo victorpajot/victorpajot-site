@@ -18,6 +18,7 @@ Site personnel de Victor Pajot, superviseur lighting. Site statique généré av
 | changer le menu, l'e-mail, la description        | `src/data/site.ts`                              |
 | ajouter / corriger un film                       | `src/data/films.ts`                             |
 | ajouter l'affiche d'un film                      | `src/assets/films/<slug>.jpg` (le `slug` du film dans `films.ts`) ; sans fichier, un carton titre s'affiche |
+| ajouter / retirer une autre version d'affiche (fondu) | `src/assets/films/variantes/<slug>-1.jpg`, `-2.jpg`… (numérotation sans trou) |
 | changer une image de la bannière de l'accueil | `src/data/bannieres.ts` + fichier dans `src/assets/bannieres/` (sans image : fond provisoire) ; après une nouvelle affiche, `node scripts/make_banners.mjs` refait la bannière Filmographie |
 | changer le texte d'une masterclass               | `src/data/masterclass.ts`                       |
 | publier le PDF d'une masterclass                 | `public/files/masterclass/<slug>.pdf` ; le lien de téléchargement apparaît tout seul |

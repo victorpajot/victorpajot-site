@@ -1,15 +1,24 @@
 ---
 // Affiche d'un film (src/assets/films/<slug>.*) ou, à défaut, un carton titre.
-import { Image } from 'astro:assets';
+// Autres versions de l'affiche : src/assets/films/variantes/<slug>-1.jpg, -2.jpg…
+// Elles passent les unes après les autres en fondu (une toutes les ~5 s, décalées
+// d'une tuile à l'autre), chargées seulement après la page et quand la tuile est visible.
+import { Image, getImage } from 'astro:assets';
 import T from '@/components/T.astro';
 import { mediaAny } from '@/lib/media';
 import type { Film } from '@/data/films';
 interface Props { film: Film; eager?: boolean; compact?: boolean }
 const { film, eager = false, compact = false } = Astro.props;
 const img = mediaAny(`films/${film.slug}`);
+const variantes = [];
+for (let i = 1; img; i++) {
+  const v = mediaAny(`films/variantes/${film.slug}-${i}`);
+  if (!v) break;
+  variantes.push(await getImage({ src: v, widths: [240, 400, 600], width: 600, format: 'webp', quality: 82 }));
+}
 ---
 <figure class:list={['poster', { compact }]}>
-  <div class="frame">
+  <div class="frame" data-variantes={variantes.length ? '' : undefined}>
     {img ? (
       <Image src={img} alt={`${film.fr} (${film.en})`} widths={[240, 400, 600]} width={600} sizes="(max-width: 640px) 45vw, 260px" format="webp" quality={82} loading={eager ? 'eager' : 'lazy'} />
     ) : (
@@ -18,6 +27,9 @@ const img = mediaAny(`films/${film.slug}`);
         {film.year !== '—' && <span class="y">{film.year}</span>}
       </div>
     )}
+    {variantes.map((v) => (
+      <img class="variante" data-src={v.src} data-srcset={v.srcSet.attribute} sizes="(max-width: 640px) 45vw, 260px" width={v.attributes.width} height={v.attributes.height} alt="" aria-hidden="true" decoding="async" />
+    ))}
   </div>
   {!compact && (
     <figcaption>
@@ -28,10 +40,54 @@ const img = mediaAny(`films/${film.slug}`);
   )}
 </figure>
 
+<script>
+  // Fondu enchaîné entre les versions de l'affiche. Rien ne bouge si le visiteur a demandé
+  // moins d'animations ; chaque tuile s'arrête quand elle sort de l'écran ou que l'onglet est caché.
+  const frames = [...document.querySelectorAll<HTMLElement>('[data-variantes]')];
+  if (frames.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const start = () => {
+      const visible = new Set<HTMLElement>();
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        const f = e.target as HTMLElement;
+        if (e.isIntersecting) {
+          visible.add(f);
+          f.querySelectorAll<HTMLImageElement>('img.variante:not([src])').forEach((img) => { img.srcset = img.dataset.srcset!; img.src = img.dataset.src!; });
+        } else visible.delete(f);
+      }), { rootMargin: '200px' });
+      frames.forEach((f) => {
+        io.observe(f);
+        const layers = [...f.querySelectorAll<HTMLImageElement>('img')];
+        let cur = 0;
+        const tick = () => {
+          const next = (cur + 1) % layers.length;
+          const img = layers[next];
+          if (visible.has(f) && !document.hidden && img.complete && img.naturalWidth) {
+            // La suivante (posée au-dessus) apparaît ; la précédente ne s'efface qu'après,
+            // pour ne pas laisser revoir l'affiche principale pendant le fondu.
+            if (next === 0) layers.forEach((l) => l.classList.remove('on'));
+            else {
+              img.classList.add('on');
+              const prev = layers[cur];
+              setTimeout(() => { if (cur === next) prev.classList.remove('on'); }, 1300);
+            }
+            cur = next;
+          }
+          setTimeout(tick, 4500 + Math.random() * 2000);
+        };
+        setTimeout(tick, 2500 + Math.random() * 4500);
+      });
+    };
+    if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+  }
+</script>
+
 <style>
   .poster { margin: 0; display: grid; gap: 12px; align-content: start; }
-  .frame { aspect-ratio: 2 / 3; border-radius: 14px; overflow: hidden; background: var(--encre-2); border: 1px solid var(--trait); }
+  .frame { position: relative; aspect-ratio: 2 / 3; border-radius: 14px; overflow: hidden; background: var(--encre-2); border: 1px solid var(--trait); }
   .frame :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  /* Les autres versions sont posées sur l'affiche principale et apparaissent en fondu (1,2 s). */
+  .variante { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s cubic-bezier(.37, 0, .63, 1); }
+  .variante.on { opacity: 1; }
   .carton { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 18px; background: linear-gradient(180deg, var(--encre-3), var(--encre-2)); }
   .t { font: 800 clamp(20px, 2.2vw, 26px)/1.08 var(--f-display); letter-spacing: -.01em; }
   .y { font: 700 12px/1 var(--f-mono); letter-spacing: .14em; color: var(--or); }
