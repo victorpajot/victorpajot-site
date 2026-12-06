@@ -49,3 +49,4 @@ Site personnel de Victor Pajot, superviseur lighting. Site statique généré av
 Tableau de bord Cloudflare : Workers & Pages, Créer, Importer un dépôt, choisir `victorpajot-site`. Commande de compilation : `npm run build`. Commande de déploiement : `npx wrangler deploy`. Chaque push sur `main` republie le site ; chaque autre branche reçoit une adresse de prévisualisation.
 
 Nom de domaine : une fois `victorpajot.com` acheté chez Cloudflare (même compte), décommenter `routes` dans `wrangler.jsonc`. Cloudflare crée l'enregistrement DNS et le certificat au déploiement.
+| Tuile Mac Guff Ligne (pubs & court) | entrée `mac-guff-ligne` dans `src/data/films.ts` ; mosaïque : `python3 scripts/make_mosaique.py mac-guff-ligne img1 img2 [img3 img4]` |
