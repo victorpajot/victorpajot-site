@@ -7,7 +7,9 @@ Configuration : src/data/vignettes.json, une liste d'images par masterclass, dan
   {"pile": [ … ]}                                plusieurs des précédentes empilées
   "crop" est possible partout.
 Usage : python3 scripts/make_vignettes.py [--pptx <slug>=<fichier.pptx> …]
-Sortie : public/masterclass/<slug>/vignette-<i>.webp (960x540) et vignette-<i>-480.webp."""
+Sortie : public/masterclass/<slug>/vignette-<i>.webp (960x540) et vignette-<i>-480.webp,
+plus scripts/sources/vignettes/<slug>-<i>.webp en haute définition (jusqu'à 1920x1080, jamais agrandie),
+qui sert aux bannières de l'accueil (scripts/make_bannieres_cartes.mjs) et n'est pas publiée."""
 import io
 import json
 import sys
@@ -15,6 +17,8 @@ from pathlib import Path
 from PIL import Image, ImageOps, ImageSequence
 
 ROOT = Path(__file__).resolve().parent.parent
+HD = ROOT / 'scripts/sources/vignettes'
+HD.mkdir(parents=True, exist_ok=True)
 cfg = json.loads((ROOT / 'src/data/vignettes.json').read_text())
 pptx = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
 
@@ -70,7 +74,10 @@ for slug, items in cfg.items():
     for i, p in enumerate(items, 1):
         if 'pptx' in p and slug not in pptx:
             sys.exit(f'{slug} : --pptx {slug}=<fichier> requis')
-        im = ImageOps.fit(source(d, slug, p), (960, 540), Image.LANCZOS)
+        src = source(d, slug, p)
+        w = min(1920, src.width, src.height * 16 // 9)
+        ImageOps.fit(src, (w, w * 9 // 16), Image.LANCZOS).save(HD / f'{slug}-{i}.webp', quality=90)
+        im = ImageOps.fit(src, (960, 540), Image.LANCZOS)
         im.save(d / f'vignette-{i}.webp', quality=84)
         im.resize((480, 270), Image.LANCZOS).save(d / f'vignette-{i}-480.webp', quality=82)
     print(slug, len(items))

@@ -1,30 +1,42 @@
 ---
-// Bannière de l'accueil (src/data/bannieres.ts) : une rubrique à la fois, image 5:2,
-// nom de la rubrique sous l'image entre deux flèches. Défilement automatique (2,1 s par look,
-// fondu enchaîné), en pause quand la souris est dessus, quand l'onglet est caché ou
-// quand le visiteur a demandé moins d'animations. Balayage au doigt sur mobile.
-import { Image, getImage } from 'astro:assets';
+// Bannière de l'accueil (src/data/bannieres.ts) : une rubrique à la fois, en plein écran,
+// nom de la rubrique sous l'image entre deux flèches.
+// Chaque rubrique a plusieurs versions (« looks »). À chaque passage sur une rubrique, deux looks
+// tirés au hasard se suivent en fondu (2,1 s chacun) ; le nom de la rubrique, lui, ne bouge pas.
+// La première image à l'ouverture du site est tirée au hasard. Aucun stockage : simple tirage.
+// Les images ne sont chargées qu'au moment de servir (data-src / data-srcset).
+// Défilement en pause quand la souris est dessus, quand l'onglet est caché ou quand le visiteur
+// a demandé moins d'animations. Flèches et balayage au doigt : rubrique voisine.
+import { getImage } from 'astro:assets';
 import T from '@/components/T.astro';
 import { bannieres } from '@/data/bannieres';
 import { media } from '@/lib/media';
 
-// Chaque rubrique peut avoir deux looks : deux diapos de suite, même titre et même lien.
-const looks = bannieres.flatMap((b, theme) => (b.image2 ? [{ ...b, theme }, { ...b, theme, image: b.image2, portrait: b.portrait2 }] : [{ ...b, theme }]));
-const list = await Promise.all(looks.map(async (b) => {
-  const p = b.portrait ? media(b.portrait) : undefined;
-  const portrait = p ? await getImage({ src: p, widths: [600, 900, 1200], width: 1200, format: 'webp' }) : undefined;
-  return { ...b, meta: b.image ? media(b.image) : undefined, portrait };
+const list = await Promise.all(bannieres.flatMap((b, theme) => {
+  const bases: (string | undefined)[] = b.looks?.length ? b.looks : [b.image?.replace(/-paysage\.\w+$/, '')];
+  return bases.map(async (base) => {
+    const src = base ? media(`${base}-paysage.jpg`) : undefined;
+    const p = base ? media(`${base}-portrait.jpg`) : undefined;
+    return {
+      ...b, theme,
+      paysage: src ? await getImage({ src, widths: [640, 960, 1440, 2400, 3840], format: 'webp' }) : undefined,
+      portrait: p ? await getImage({ src: p, widths: [600, 900, 1200, 1500], format: 'webp' }) : undefined,
+      w: src?.width, h: src?.height,
+    };
+  });
 }));
+const style = (b: (typeof list)[number]) => [b.position && `object-position:${b.position}`, b.ajuste === 'contain' && 'object-fit:contain'].filter(Boolean).join(';') || undefined;
+const premier = list[0];
 ---
 <div class="banniere wrap">
   <div class="scene" data-bannieres>
-    {list.map((b, i) => (
-      <a class:list={['diapo', { on: i === 0 }]} data-theme={b.theme} href={b.href} aria-hidden={i === 0 ? undefined : 'true'} tabindex={i === 0 ? undefined : -1}>
+    {list.map((b) => (
+      <a class="diapo" data-theme={b.theme} href={b.href} aria-hidden="true" tabindex="-1">
         <span class="cadre">
-          {b.meta ? (
+          {b.paysage ? (
             <picture>
-            {b.portrait && <source media="(orientation: portrait)" srcset={b.portrait.srcSet.attribute} sizes="100vw" type="image/webp" />}
-            <Image src={b.meta} alt="" widths={[640, 960, 1440, 2400]} sizes="min(100vw, 150vh)" style={[b.position && `object-position:${b.position}`, b.ajuste === 'contain' && 'object-fit:contain'].filter(Boolean).join(';') || undefined} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />
+              {b.portrait && <source media="(orientation: portrait)" data-srcset={b.portrait.srcSet.attribute} sizes="100vw" type="image/webp" />}
+              <img data-src={b.paysage.src} data-srcset={b.paysage.srcSet.attribute} sizes="min(100vw, calc((100vh - 190px) * 1.68))" width={b.w} height={b.h} alt="" decoding="async" style={style(b)} />
             </picture>
           ) : (
             <span class="provisoire">
@@ -35,11 +47,42 @@ const list = await Promise.all(looks.map(async (b) => {
         </span>
       </a>
     ))}
+    {premier?.paysage && (
+      <noscript>
+        <a class="diapo on" href={premier.href}>
+          <span class="cadre">
+            <picture>
+              {premier.portrait && <source media="(orientation: portrait)" srcset={premier.portrait.srcSet.attribute} sizes="100vw" type="image/webp" />}
+              <img src={premier.paysage.src} srcset={premier.paysage.srcSet.attribute} sizes="min(100vw, calc((100vh - 190px) * 1.68))" width={premier.w} height={premier.h} alt="" style={style(premier)} />
+            </picture>
+          </span>
+        </a>
+      </noscript>
+    )}
   </div>
+  <!-- Tout de suite après la scène : un look de la première rubrique tiré au hasard, chargé sans attendre. -->
+  <script is:inline>
+    (() => {
+      const scene = document.currentScript.previousElementSibling;
+      const looks = scene.querySelectorAll('.diapo[data-theme="0"]');
+      const d = looks[Math.floor(Math.random() * looks.length)];
+      if (!d) return;
+      const img = d.querySelector('img');
+      if (img) {
+        img.fetchPriority = 'high';
+        d.querySelectorAll('[data-srcset]').forEach((n) => { n.srcset = n.dataset.srcset; });
+        img.src = img.dataset.src;
+        d.dataset.pret = '1';
+      }
+      d.classList.add('on');
+      d.removeAttribute('aria-hidden');
+      d.removeAttribute('tabindex');
+    })();
+  </script>
   <div class="legende">
     <button type="button" data-dir="-1"><span class="sr-only"><T en="Previous" fr="Précédente" /></span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
     <span class="titres" aria-live="polite">
-      {list.map((b, i) => (
+      {bannieres.map((b, i) => (
         <a class:list={['titre', { on: i === 0 }]} href={b.href} tabindex={i === 0 ? undefined : -1} aria-hidden={i === 0 ? undefined : 'true'}><T en={b.en} fr={b.fr} /></a>
       ))}
     </span>
@@ -50,30 +93,86 @@ const list = await Promise.all(looks.map(async (b) => {
 <script>
   const root = document.querySelector('.banniere');
   if (root) {
+    const DUREE = 2100;      // temps d'affichage d'un look
+    const PAR_PASSAGE = 2;   // looks montrés à chaque passage sur une rubrique
     const diapos = [...root.querySelectorAll<HTMLElement>('.diapo')];
     const titres = [...root.querySelectorAll<HTMLElement>('.titre')];
+    const nb = titres.length;
+    const parTheme = titres.map((_, t) => diapos.filter((d) => Number(d.dataset.theme) === t));
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let cur = 0, timer = 0, hover = false;
-    const show = (i: number) => {
-      cur = (i + diapos.length) % diapos.length;
-      [diapos, titres].forEach((els) => els.forEach((el, j) => {
-        const on = j === cur;
-        el.classList.toggle('on', on);
-        if (on) { el.removeAttribute('aria-hidden'); el.removeAttribute('tabindex'); }
-        else { el.setAttribute('aria-hidden', 'true'); el.tabIndex = -1; }
-      }));
-      arm();
+
+    // Chargement d'un look au moment de servir ; la promesse est tenue quand l'image est prête.
+    const charge = (d: HTMLElement) => {
+      const img = d.querySelector('img');
+      if (!img) return Promise.resolve();
+      if (!d.dataset.pret) {
+        d.dataset.pret = '1';
+        d.querySelectorAll<HTMLImageElement | HTMLSourceElement>('[data-srcset]').forEach((n) => { n.srcset = n.dataset.srcset!; });
+        img.src = img.dataset.src!;
+      }
+      return img.decode().catch(() => {});
+    };
+
+    // Tirage sans remise : chaque rubrique a un sac de looks mélangés, vidé deux par deux.
+    // On voit donc tous les looks avant d'en revoir un, et jamais le même deux fois de suite.
+    const sacs: HTMLElement[][] = parTheme.map(() => []);
+    const derniers: (HTMLElement | undefined)[] = [];
+    const melange = (t: number) => {
+      const m = [...parTheme[t]];
+      for (let i = m.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [m[i], m[j]] = [m[j], m[i]]; }
+      if (m.length > 1 && m[0] === derniers[t]) m.push(m.shift()!);
+      return m;
+    };
+    const pioche = (t: number) => {
+      if (!sacs[t].length) sacs[t] = melange(t);
+      return (derniers[t] = sacs[t].shift()!);
+    };
+
+    let cur = diapos.find((d) => d.classList.contains('on'));
+    let theme = 0, vus = 1, timer = 0, hover = false, jeton = 0;
+    let prochain: { d: HTMLElement; t: number; debut: boolean };
+
+    // Le look suivant est tiré et chargé d'avance, pour que le fondu parte à l'heure.
+    const prevoir = () => {
+      const debut = vus >= Math.min(PAR_PASSAGE, parTheme[theme].length);
+      const t = debut ? (theme + 1) % nb : theme;
+      prochain = { d: pioche(t), t, debut };
+      charge(prochain.d);
     };
     const arm = () => {
       clearTimeout(timer);
       if (reduce || hover || document.hidden) return;
-      timer = window.setTimeout(() => show(cur + 1), 2100);
+      timer = window.setTimeout(() => affiche(prochain.d, prochain.t, prochain.debut), DUREE);
     };
-    // Flèches et balayage : on change de rubrique (premier look de la rubrique voisine),
-    // le second look d'une rubrique ne vient que par le défilement automatique.
-    const themes = diapos.map((d) => Number(d.dataset.theme));
-    const nb = Math.max(...themes) + 1;
-    const rubrique = (dir: number) => show(themes.indexOf((themes[cur] + dir + nb) % nb));
+    const affiche = async (d: HTMLElement, t: number, debut: boolean) => {
+      const j = ++jeton;
+      clearTimeout(timer);
+      await Promise.race([charge(d), new Promise((r) => setTimeout(r, 1500))]);
+      if (j !== jeton) return;
+      vus = debut ? 1 : vus + 1;
+      theme = t; cur = d;
+      // Le titre ne change que si la rubrique change : il reste en place entre deux looks.
+      [[diapos, d], [titres, titres[t]]].forEach(([els, actif]) => (els as HTMLElement[]).forEach((el) => {
+        const on = el === actif;
+        el.classList.toggle('on', on);
+        if (on) { el.removeAttribute('aria-hidden'); el.removeAttribute('tabindex'); }
+        else { el.setAttribute('aria-hidden', 'true'); el.tabIndex = -1; }
+      }));
+      prevoir();
+      arm();
+    };
+    // Flèches et balayage : rubrique voisine, avec un nouveau tirage.
+    const rubrique = (dir: number) => {
+      sacs[prochain.t].unshift(prochain.d);   // look prévu mais pas montré : il reste à voir
+      const t = (theme + dir + nb) % nb;
+      affiche(pioche(t), t, true);
+    };
+
+    if (!cur) { cur = pioche(0); charge(cur); cur.classList.add('on'); }
+    derniers[0] = cur;
+    sacs[0] = melange(0).filter((d) => d !== cur);
+    prevoir();
+
     root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach((b) => b.addEventListener('click', () => rubrique(Number(b.dataset.dir))));
     if (matchMedia('(hover: hover)').matches) {
       root.addEventListener('mouseenter', () => { hover = true; arm(); });
@@ -94,8 +193,10 @@ const list = await Promise.all(looks.map(async (b) => {
 
 <style>
   .banniere { padding-top: clamp(8px, 2vw, 20px); }
-  .scene { display: grid; border-radius: var(--r); overflow: hidden; background: var(--encre-2); border: 1px solid var(--trait); isolation: isolate; }
-  .diapo { grid-area: 1 / 1; display: block; opacity: 0; visibility: hidden; transition: opacity .7s cubic-bezier(.37, 0, .63, 1), visibility 0s .7s; color: var(--texte); text-decoration: none; }
+  .scene { display: grid; grid-template-columns: minmax(0, 1fr); border-radius: var(--r); overflow: hidden; background: var(--encre-2); border: 1px solid var(--trait); isolation: isolate; }
+  /* Fondu enchaîné : le nouveau look apparaît par-dessus l'ancien, qui reste opaque jusqu'à la fin
+     du fondu (pas de passage par le fond entre deux images). */
+  .diapo { grid-area: 1 / 1; display: block; background: var(--encre-2); opacity: 0; visibility: hidden; transition: opacity 0s .7s, visibility 0s .7s; color: var(--texte); text-decoration: none; }
   .diapo.on { opacity: 1; visibility: visible; transition: opacity .7s cubic-bezier(.37, 0, .63, 1), visibility 0s; z-index: 1; }
   /* Plein écran : la bannière occupe la hauteur de la fenêtre, moins l'en-tête et le nom de la rubrique. */
   .cadre { display: block; height: max(320px, calc(100svh - var(--haut-banniere, 190px))); }

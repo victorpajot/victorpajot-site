@@ -1,7 +1,7 @@
 """Bannières de l'accueil, en deux formats : paysage (ordinateur) et portrait (téléphone).
 Usage : python3 scripts/make_bannieres.py
-Chaque rubrique a deux looks (<rubrique> et <rubrique>-2), affichés l'un après l'autre.
-Sortie : src/assets/bannieres/<rubrique>-paysage.jpg (2400 x 1430) et -portrait.jpg (1200 x 2000).
+Chaque rubrique a quatre looks (<rubrique>, <rubrique>-2, -3, -4) ; le site en tire deux au hasard à chaque passage.
+Sortie : src/assets/bannieres/<rubrique>-paysage.jpg (3840 x 2288) et -portrait.jpg (1500 x 2500).
 Mosaïques en colonnes décalées, sur le principe du mur d'affiches."""
 import glob
 from pathlib import Path
@@ -10,8 +10,9 @@ from PIL import Image, ImageDraw, ImageOps
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'src/assets/bannieres'
 FOND = (12, 14, 26)
-# Le cadre paysage du site a exactement ce format (voir Banniere.astro) : rien n'est recadré.
-PAYSAGE, PORTRAIT = (2400, 1430), (1200, 2000)
+# Le cadre paysage du site a exactement ce format (2400 x 1430, voir Banniere.astro) : rien n'est recadré.
+# Haute définition pour les grands écrans : 3840 px de large, à la limite des affiches sources (780 px).
+PAYSAGE, PORTRAIT = (3840, 2288), (1500, 2500)
 
 
 def charger(f):
@@ -53,14 +54,18 @@ import re
 # Lignes commentées de films.ts ignorées (films retirés du site), ainsi que les films sans affiche.
 actives = [l for l in (ROOT / 'src/data/films.ts').read_text().splitlines() if not l.lstrip().startswith('//')]
 slugs = [s for s in re.findall(r"slug: '([^']+)'", '\n'.join(actives)) if (ROOT / f'src/assets/films/{s}.jpg').exists()]
-def affiche(s, variante=0):
-    """Affiche principale, ou sa variante N (src/assets/films/variantes/<slug>-N.jpg) si elle existe."""
-    v = ROOT / f'src/assets/films/variantes/{s}-{variante}.jpg'
-    return charger(v if variante and v.exists() else ROOT / f'src/assets/films/{s}.jpg')
+def affiche(s, look=0):
+    """Affiche du film pour le look donné : l'affiche principale puis ses variantes
+    (src/assets/films/variantes/<slug>-N.jpg), en boucle si le film en a moins que de looks."""
+    choix = [ROOT / f'src/assets/films/{s}.jpg'] + sorted((ROOT / 'src/assets/films/variantes').glob(f'{s}-[0-9].jpg'))
+    return charger(choix[look % len(choix)])
+
+
 longs = [s for s in slugs if s != 'mac-guff-ligne']
 
 
-def grille(liste, cols, largeur, variante=0, gap=20, marge=24):
+def grille(liste, cols, largeur, variante=0):
+    gap, marge = round(largeur * 20 / 2400 * (1 if cols > 3 else 2)), round(largeur * 24 / 2400 * (1 if cols > 3 else 2))
     w = (largeur - 2 * marge - (cols - 1) * gap) // cols
     h = w * 3 // 2
     rangs = -(-len(liste) // cols)
@@ -73,14 +78,16 @@ def grille(liste, cols, largeur, variante=0, gap=20, marge=24):
     return out
 
 
-ecrire('filmographie', grille(longs + ['mac-guff-ligne'], 5, 2400), grille(longs, 3, 1200))
-# Second look : les mêmes films avec leur autre affiche.
-ecrire('filmographie-2', grille(longs + ['mac-guff-ligne'], 5, 2400, 1), grille(longs, 3, 1200, 1))
+# Quatre looks : les mêmes films, avec leurs affiches successives.
+LOOKS = 4
+nom = lambda base, k: base if k == 0 else f'{base}-{k + 1}'
+for k in range(LOOKS):
+    ecrire(nom('filmographie', k), grille(longs + ['mac-guff-ligne'], 5, PAYSAGE[0], k), grille(longs, 3, PORTRAIT[0], k))
 
 # Masterclass et Projets : cartes titrées, voir scripts/make_bannieres_cartes.mjs.
 
 # Photos : uniquement des photos verticales. Paysage : triptyque de trois photos ; portrait : une seule.
-def triptyque(noms, taille=PAYSAGE, gap=16):
+def triptyque(noms, taille=PAYSAGE, gap=26):
     W, H = taille
     w = (W - 2 * gap) // 3
     out = Image.new('RGB', taille, (21, 26, 48))
@@ -90,5 +97,11 @@ def triptyque(noms, taille=PAYSAGE, gap=16):
 
 
 seule = lambda n: ImageOps.fit(charger(ROOT / f'src/assets/photos/{n}.jpg'), PORTRAIT, Image.LANCZOS)
-ecrire('photos', triptyque(['heure-bleue', 'tempete', 'coucher-soleil-nuages']), seule('heure-bleue'))
-ecrire('photos-2', triptyque(['gecko', 'coucher-soleil-02', 'araignee']), seule('tempete'))
+PHOTOS = [
+    (['heure-bleue', 'tempete', 'coucher-soleil-nuages'], 'heure-bleue'),
+    (['gecko', 'coucher-soleil-02', 'araignee'], 'tempete'),
+    (['coucher-soleil-01', 'araignee', 'coucher-soleil-filaos'], 'coucher-soleil-nuages'),
+    (['tempete', 'gecko', 'heure-bleue'], 'gecko'),
+]
+for k, (trois, une) in enumerate(PHOTOS):
+    ecrire(nom('photos', k), triptyque(trois), seule(une))

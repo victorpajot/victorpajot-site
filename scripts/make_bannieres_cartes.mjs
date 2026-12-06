@@ -1,7 +1,10 @@
 // Bannières de l'accueil pour Masterclass et Projets : grilles plein cadre de grandes cases titrées,
 // lisibles sur téléphone. Rendu HTML imprimé en JPEG par Playwright, aux polices du site.
 // Usage : node scripts/make_bannieres_cartes.mjs
-// Sortie : src/assets/bannieres/{ressources,projets}-{paysage,portrait}.jpg
+// Sortie : src/assets/bannieres/{ressources,projets}[-2..-4]-{paysage,portrait}.jpg, en haute définition
+// (paysage 3840 x 2288, portrait 1500 x 2050 : mise en page en 2400 et 1200 px, rendue à l'échelle 1,6 et 1,25).
+// Images sources en haute définition dans scripts/sources/ (vignettes : scripts/make_vignettes.py ;
+// projets : captures 1920 x 1080 des deux sites).
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -16,27 +19,21 @@ const FOND = '#151A30';
 // Masterclass (fichiers « ressources-* », ancien nom de la rubrique) : les masterclass qui ont un lecteur, avec le nombre de questions de leur quiz
 // (lu dans src/data/quiz/<slug>.json), plus une carte de synthèse. La grille remplit tout le cadre.
 const quiz = (slug) => JSON.parse(fs.readFileSync(`src/data/quiz/${slug}.json`, 'utf8')).questions.length;
-const mc = (slug, titre, n, annee) => ({ img: `public/masterclass/${slug}/vignette-${n}.webp`, titre, annee, quiz: quiz(slug) });
-const ressources = [
-  mc('sampling', 'Sampling', 3, 2018),
-  mc('global-illumination', 'Global Illumination', 3, 2017),
-  mc('color-management', 'Color Management', 3, 2019),
-  mc('sources-lumineuses', 'Sources lumineuses', 1, 2017),
-  mc('shading', 'Shading', 1, 2017),
-  mc('volumetrics', 'Volumetrics', 1, 2018),
-  mc('hair', 'Hair', 1, 2018),
+const mc = (slug, titre, n, annee) => ({ img: `scripts/sources/vignettes/${slug}-${n}.webp`, titre, annee, quiz: quiz(slug) });
+// Quatre looks : les mêmes masterclass, avec une image différente à chaque fois (numéros de vignette).
+const MC = [
+  ['sampling', 'Sampling', 2018, [3, 1, 5, 6]],
+  ['global-illumination', 'Global Illumination', 2017, [3, 6, 4, 5]],
+  ['color-management', 'Color Management', 2019, [3, 1, 2, 3]],
+  ['sources-lumineuses', 'Sources lumineuses', 2017, [1, 3, 5, 9]],
+  ['shading', 'Shading', 2017, [1, 2, 3, 2]],
+  ['volumetrics', 'Volumetrics', 2018, [1, 3, 4, 6]],
+  ['hair', 'Hair', 2018, [1, 3, 5, 4]],
 ];
-const totalQuiz = ressources.reduce((n, m) => n + m.quiz, 0);
-// Second look : les mêmes masterclass avec une autre image.
-const ressources2 = [
-  mc('sampling', 'Sampling', 1, 2018),
-  mc('global-illumination', 'Global Illumination', 6, 2017),
-  mc('color-management', 'Color Management', 1, 2019),
-  mc('sources-lumineuses', 'Sources lumineuses', 3, 2017),
-  mc('shading', 'Shading', 2, 2017),
-  mc('volumetrics', 'Volumetrics', 3, 2018),
-  mc('hair', 'Hair', 3, 2018),
-];
+const LOOKS = 4;
+const nom = (base, k) => (k === 0 ? base : `${base}-${k + 1}`);
+const looksRessources = Array.from({ length: LOOKS }, (_, k) => MC.map(([slug, titre, annee, v]) => mc(slug, titre, v[k], annee)));
+const totalQuiz = looksRessources[0].reduce((n, m) => n + m.quiz, 0);
 const pageRessources = (cols, W, H, t, ressources) => `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face { font-family: B; font-weight: 500 800; src: url(${url('public/fonts/bricolage-grotesque-500-800.woff2')}); }
 @font-face { font-family: M; font-weight: 500 700; src: url(${url('public/fonts/jetbrains-mono-500-700.woff2')}); }
@@ -59,16 +56,15 @@ html, body { margin: 0; width: ${W}px; height: ${H}px; background: ${FOND}; }
 <div class="c s"><i>${ressources.length + 1}</i><span>masterclass</span><i>${totalQuiz}</i><span>questions de quiz</span></div></div></body></html>`;
 
 // Projets : même principe, plein cadre. Une case par capture, plus une case texte pour AM (pas de visuel).
-const pr = (dir, n, titre, genre, lien) => ({ img: `public/projets/${dir}/${n}.webp`, titre, genre, lien });
-const projets = [
-  pr('alphalyca', 1, 'Alpha Lyca', 'Jeu', 'alphalyca.com'),
-  pr('antoine-vit', 3, 'Antoine VIT', 'Site web', 'antoine-vit.com'),
-  pr('alphalyca', 6, 'Alpha Lyca', 'Jeu', 'alphalyca.com'),
-];
-const projets2 = [
-  pr('antoine-vit', 2, 'Antoine VIT', 'Site web', 'antoine-vit.com'),
-  pr('alphalyca', 3, 'Alpha Lyca', 'Jeu', 'alphalyca.com'),
-  pr('antoine-vit', 1, 'Antoine VIT', 'Site web', 'antoine-vit.com'),
+const pr = (dir, n, titre, genre, lien) => ({ img: `scripts/sources/projets/${dir}/${n}.webp`, titre, genre, lien });
+const AL = (n) => pr('alphalyca', n, 'Alpha Lyca', 'Jeu', 'alphalyca.com');
+const AV = (n) => pr('antoine-vit', n, 'Antoine VIT', 'Site web', 'antoine-vit.com');
+// Quatre looks (les deux premières cases servent aussi à la version téléphone).
+const looksProjets = [
+  [AL(1), AV(3), AL(6)],
+  [AV(2), AL(3), AV(1)],
+  [AL(2), AV(1), AL(5)],
+  [AV(3), AL(4), AV(2)],
 ];
 const pageProjets = (cartes, cols, W, H, t) => `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face { font-family: B; font-weight: 500 800; src: url(${url('public/fonts/bricolage-grotesque-500-800.woff2')}); }
@@ -90,31 +86,34 @@ html, body { margin: 0; width: ${W}px; height: ${H}px; background: ${FOND}; }
 <div class="c s"><i>AM</i><b>Gestionnaire d'assets USD versionnés</b><span>Pipeline USD · Python · code ouvert prochainement</span></div></div></body></html>`;
 
 const b = await chromium.launch();
-const p = await b.newPage();
-const rendreRessources = async (nom, cols, W, H, t, liste = ressources) => {
+// Une page par format : mise en page identique, rendue plus finement (deviceScaleFactor).
+const pages = { paysage: await b.newPage({ deviceScaleFactor: 1.6 }), portrait: await b.newPage({ deviceScaleFactor: 1.25 }) };
+const rendreRessources = async (nom, cols, W, H, t, liste) => {
+  const p = pages[nom.split('-').pop()];
   await p.setViewportSize({ width: W, height: H });
   const tmp = path.join(os.tmpdir(), `banniere-${nom}.html`);
   fs.writeFileSync(tmp, pageRessources(cols, W, H, t, liste));
   await p.goto(pathToFileURL(tmp).href, { waitUntil: 'load' });
   await p.evaluate(() => document.fonts.ready);
-  await p.screenshot({ path: `src/assets/bannieres/${nom}.jpg`, type: 'jpeg', quality: 88 });
+  await p.screenshot({ path: `src/assets/bannieres/${nom}.jpg`, type: 'jpeg', quality: 90 });
   console.log(`src/assets/bannieres/${nom}.jpg`);
 };
-await rendreRessources('ressources-paysage', 4, 2400, 1430, 56);
-await rendreRessources('ressources-portrait', 2, 1200, 1640, 50);
-await rendreRessources('ressources-2-paysage', 4, 2400, 1430, 56, ressources2);
-await rendreRessources('ressources-2-portrait', 2, 1200, 1640, 50, ressources2);
+for (let k = 0; k < LOOKS; k++) {
+  await rendreRessources(`${nom('ressources', k)}-paysage`, 4, 2400, 1430, 56, looksRessources[k]);
+  await rendreRessources(`${nom('ressources', k)}-portrait`, 2, 1200, 1640, 50, looksRessources[k]);
+}
 const rendreProjets = async (nom, cartes, cols, W, H, t) => {
+  const p = pages[nom.split('-').pop()];
   await p.setViewportSize({ width: W, height: H });
   const tmp = path.join(os.tmpdir(), `banniere-${nom}.html`);
   fs.writeFileSync(tmp, pageProjets(cartes, cols, W, H, t));
   await p.goto(pathToFileURL(tmp).href, { waitUntil: 'load' });
   await p.evaluate(() => document.fonts.ready);
-  await p.screenshot({ path: `src/assets/bannieres/${nom}.jpg`, type: 'jpeg', quality: 88 });
+  await p.screenshot({ path: `src/assets/bannieres/${nom}.jpg`, type: 'jpeg', quality: 90 });
   console.log(`src/assets/bannieres/${nom}.jpg`);
 };
-await rendreProjets('projets-paysage', projets, 2, 2400, 1430, 62);
-await rendreProjets('projets-portrait', projets.slice(0, 2), 1, 1200, 1640, 54);
-await rendreProjets('projets-2-paysage', projets2, 2, 2400, 1430, 62);
-await rendreProjets('projets-2-portrait', projets2.slice(0, 2), 1, 1200, 1640, 54);
+for (let k = 0; k < LOOKS; k++) {
+  await rendreProjets(`${nom('projets', k)}-paysage`, looksProjets[k], 2, 2400, 1430, 62);
+  await rendreProjets(`${nom('projets', k)}-portrait`, looksProjets[k].slice(0, 2), 1, 1200, 1640, 54);
+}
 await b.close();
