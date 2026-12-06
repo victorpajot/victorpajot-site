@@ -1,0 +1,454 @@
+{
+ "questions": [
+  {
+   "t": "unique",
+   "q": "Que contient un pixel ?",
+   "o": [
+    "Difficile à dire, il peut stocker un nombre infini d'informations",
+    "Des couleurs (Rouge Vert Bleu)",
+    "Des couleurs (Rouge Vert Bleu) et un alpha"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "On cherche à classer les formats selon le nombre d'informations qu'ils peuvent contenir, cochez la bonne réponse :",
+   "o": [
+    "EXR < EXR2 < TGA < JPEG",
+    "JPEG < EXR < EXR2 < TGA",
+    "JPEG < TGA < EXR < EXR2",
+    "JPEG < TGA < EXR2 < EXR"
+   ],
+   "ok": [
+    2
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Quelles étapes de rendu se déroulent avant le raytracing ?",
+   "o": [
+    "Anti-Aliasing",
+    "Génération des dynamiques",
+    "Lights Rays",
+    "Prepass",
+    "Lecture de la scène",
+    "Pathtracing",
+    "Hiérarchisation de la scène",
+    "Shadow Raytrace"
+   ],
+   "ok": [
+    1,
+    3,
+    4,
+    6
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Un moteur de rendu raytrace, c'est comme :",
+   "o": [
+    "Un Appareil Photo",
+    "Un Radar"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "court",
+   "q": "Donnez deux autres noms aux Primary Rays :",
+   "ans": [
+    "Rayons Camera",
+    "Rayons d'anti-aliasing"
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Quelle est la fonction principale des primary rays ?",
+   "o": [
+    "Améliorer le grain de l'image",
+    "Intersecter tous les objets dans le champ de la caméra"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "court",
+   "q": "Donnez une bonne méthode pour savoir si on a lancé assez de primary rays :",
+   "ans": [
+    "Regarder la passe de Normales",
+    "Regarder l'alpha"
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Dans la majorité des moteurs de rendus, le nombre de rayons envoyés est-il exactement celui que l'on définit ?",
+   "o": [
+    "Oui",
+    "Non"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "court",
+   "q": "Si non, pourquoi ?",
+   "ans": [
+    "Car le nombre de rayons est passé au carré"
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Le nombre de rayons envoyés par la caméra vers la scène est-il forcément le même pour tous les pixels ?",
+   "o": [
+    "Oui",
+    "Non"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Quelles méthodes définissent la pattern d'AA :",
+   "o": [
+    "Grid",
+    "Lambert",
+    "Phong",
+    "MonteCarlo",
+    "Quasi-MonteCarlo",
+    "Closest"
+   ],
+   "ok": [
+    0,
+    3,
+    4
+   ]
+  },
+  {
+   "t": "court",
+   "q": "Pourquoi animer la pattern d'AA :",
+   "ans": [
+    "Pour éviter d'avoir un grain fixe"
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Les filtres d'Anti-Aliasing servent à :",
+   "o": [
+    "Animer la pattern d'AA",
+    "Flouter l'image pour la rendre plus lisse",
+    "Rendre l'image plus nette"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Clamper une image induit :",
+   "o": [
+    "Moins d'effet d'optique comme le moirage",
+    "Un biais dans le look du rendu et dans les hautes valeurs",
+    "Moins de fireflies",
+    "Plus de grain"
+   ],
+   "ok": [
+    1,
+    2
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Quels paramètres sont évalués à l'intersection du primary ray",
+   "o": [
+    "le shader",
+    "le moteur de rendu",
+    "le niveau d'anti-aliasing",
+    "les attributs de l'objet",
+    "la normale du triangle intersecté",
+    "l'angle d'incidence du primary ray"
+   ],
+   "ok": [
+    0,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Qu'est-ce que le BSDF",
+   "o": [
+    "un shader de chrome",
+    "Une méthode d'ambient occlusion",
+    "Un objet qui va pondérer l'influence des samples d'illumination selon la direction des rayons",
+    "Une méthode de programmation haut niveau"
+   ],
+   "ok": [
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Les lights rays :",
+   "o": [
+    "partent de l'intersection du primary ray vers la caméra",
+    "partent de la lumière vers la caméra",
+    "partent de l'intersection du primary ray vers l'angle de réflexion défini par le BSDF",
+    "partent de l'intersection du primary ray vers la géométrie des lumières"
+   ],
+   "ok": [
+    3
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Pour connaître l'apport lumineux d'un light sample, on prend en compte :",
+   "o": [
+    "la distance entre l'objet et la caméra",
+    "La distance entre le triangle et la lumière (intensité / (distance*distance) )",
+    "L'intensité et la couleur de la source lumineuse",
+    "Le BSDF",
+    "la focale de la caméra"
+   ],
+   "ok": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "On augmente les lights samples :",
+   "o": [
+    "pour réduire le grain des shadows",
+    "pour augmenter le grain des shadows",
+    "si on augmente l'anti-aliasing (pour un grain équivalent)",
+    "si on baisse l'anti-aliasing (pour un grain équivalent)",
+    "si la source de lumière est grande (pour un grain équivalent)",
+    "si la source de lumière est petite (pour un grain équivalent)"
+   ],
+   "ok": [
+    0,
+    3,
+    4
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Les lights samples sont efficaces pour le calcul :",
+   "o": [
+    "de la réflexion diffuse",
+    "de la réflexion spéculaire"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Quel est le risque si on sous-sample une lumière :",
+   "o": [
+    "Le rendu va changer lorsque l'on corrigera ce problème",
+    "Le caractère physique du shader sera biaisé"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Les BSDF rays sont efficaces pour le calcul :",
+   "o": [
+    "de la réflexion diffuse",
+    "de la réflexion spéculaire"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Les BSDF rays :",
+   "o": [
+    "partent du triangle intersecté par le primary ray vers la lumière",
+    "partent du triangle intersecté par le primary ray vers l'angle de réflexion du shader",
+    "partent du triangle intersecté par le primary ray vers la caméra"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Qu'est-ce que le MIS",
+   "o": [
+    "La même chose que le BSDF",
+    "une méthode qui permet de sampler intelligemment une source de lumière",
+    "une méthode qui permet de mieux anti-aliaser une image"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Pour une image sans grain, si on augmente l'anti-aliasing",
+   "o": [
+    "Il faut baisser les lights samples",
+    "il faut augmenter les lights samples",
+    "il n'y a rien à faire"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Dans quel ordre se déroulent les étapes de rendu :",
+   "o": [
+    "Light Rays - BSDF Rays - Primary Rays - BSDF Evaluation",
+    "Primary Rays - BSDF Evaluation - Light Rays - BSDF Rays",
+    "BSDF Evaluation - Primary Rays - Light Rays - BSDF Rays",
+    "BSDF Evaluation - Light Rays - BSDF Rays - Primary Rays"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Qu'est-ce qu'un surface shader ? (par défaut dans Maya)",
+   "o": [
+    "Un shader physique",
+    "Un shader basique qui renvoie simplement une couleur et un alpha",
+    "Ça n'existe pas."
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Quel rayon va demander le plus de calculs au moteur de rendu ?",
+   "aide": "Pour calculer le temps de calcul du rayon on compte son lancer de rayon et ses dépendances",
+   "o": [
+    "Light Ray",
+    "Path Tracing Ray",
+    "Camera Ray",
+    "BSDF Ray"
+   ],
+   "ok": [
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Pourquoi faire de l'Anti-Aliasing adaptatif ?",
+   "o": [
+    "Pour augmenter les samples uniquement là où c'est nécessaire et donc optimiser les temps de rendu",
+    "Pour animer la pattern d'anti-aliasing"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Comment réduire le moirage sur une image ?",
+   "o": [
+    "Augmenter l'anti-aliasing",
+    "Envoyer plus de lights samples",
+    "Animer la pattern d'anti-aliasing",
+    "Augmenter le rayon du filtre d'anti-aliasing"
+   ],
+   "ok": [
+    3
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Si on augmente le nombre de rayons d'anti-aliasing,",
+   "o": [
+    "c'est pour rendre le rendu plus rapide",
+    "c'est pour ne rater aucun objet de la scène",
+    "il faut baisser les lights samples si possible (pour avoir un grain équivalent)",
+    "il faut augmenter les lights samples (pour avoir un grain équivalent)"
+   ],
+   "ok": [
+    1,
+    2
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Si vous avez une pattern fixe sur votre image :",
+   "o": [
+    "Il faut rendre fixe la pattern du sampler",
+    "Il faut baisser l'anti-aliasing",
+    "Il faut animer la pattern du sampler",
+    "Il faut augmenter l'anti-aliasing"
+   ],
+   "ok": [
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Existe-t-il un lien entre les rayons primaires (d'anti-aliasing) et les rayons secondaires (lights rays, path tracing rays) ?",
+   "o": [
+    "Oui, si on augmente les rayons primaires on peut baisser les secondaires et inversement",
+    "Non, ils sont totalement indépendants"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Pour vous 16 rayons d'antialiasing (au carré) :",
+   "o": [
+    "C'est assez peu",
+    "C'est beaucoup",
+    "Ça va coûter 16 fois plus cher qu'une image avec seulement 1 rayon d'AA",
+    "Ça va coûter 256 fois plus cher qu'une image avec seulement 1 rayon d'AA"
+   ],
+   "ok": [
+    1,
+    3
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Si vous avez des fireflies, vous pouvez essayer :",
+   "o": [
+    "d'augmenter le filtre de l'anti-aliasing",
+    "de clamper l'image",
+    "de rendre en progressif",
+    "d'animer la pattern d'AA"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Le bsdf est lié avec :",
+   "o": [
+    "les valeurs d'anti-aliasing",
+    "le clamp de l'image",
+    "les paramètres du shader",
+    "la pattern d'AA"
+   ],
+   "ok": [
+    2
+   ]
+  }
+ ],
+ "reflexion": []
+}

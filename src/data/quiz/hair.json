@@ -1,0 +1,266 @@
+{
+ "questions": [
+  {
+   "t": "unique",
+   "q": "En moyenne un humain a sur le crâne entre :",
+   "o": [
+    "1000 et 1500 cheveux",
+    "10 000 et 15 000 cheveux",
+    "100 000 et 150 000 cheveux",
+    "1 000 000 et 1 500 000 cheveux"
+   ],
+   "ok": [
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Rangez par ordre croissant de pilosité/cm2 :",
+   "o": [
+    "Visage Humain < Corps Humain < Chien < Chat",
+    "Visage Humain < Corps Humain < Chat < Chien",
+    "Chat < Chien < Visage Humain < Corps Humain",
+    "Corps Humain < Visage Humain < Chat < Chien",
+    "Corps Humain < Visage Humain < Chien < Chat"
+   ],
+   "ok": [
+    4
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Sur quels logiciels/plugins peut-on faire du grooming ?",
+   "o": [
+    "XGen",
+    "Yeti",
+    "Houdini",
+    "Ornatrix",
+    "Arnold",
+    "RealFlow"
+   ],
+   "ok": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Existe-t-il un format open source, comme le vdb, pour transférer un grooming d'un soft vers un autre ?",
+   "o": [
+    "Oui",
+    "Non"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Les guides :",
+   "o": [
+    "permettent de faire des simulations CFX",
+    "permettent de modifier la densité des hair sans recommencer la coiffure",
+    "permettent d'orienter les hair 1 par 1"
+   ],
+   "ok": [
+    0,
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Les CV :",
+   "o": [
+    "définissent la width des hair",
+    "définissent si le hair est plus fin à son extrémité",
+    "subdivisent les splines"
+   ],
+   "ok": [
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Les clumps :",
+   "o": [
+    "permettent de faire des mèches procédurales",
+    "créent un effet de noise procédural",
+    "donnent un look bouclé"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Pour le moteur de rendu :",
+   "o": [
+    "les hairs sont des polygones",
+    "les hairs sont des curves"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Cochez les méthodes qui peuvent optimiser le nombre de hair :",
+   "o": [
+    "Culling",
+    "LOD",
+    "MIS",
+    "Min Pixel Width",
+    "Step Size"
+   ],
+   "ok": [
+    0,
+    1,
+    3
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Quels looks peut-on donner aux hair :",
+   "o": [
+    "Thick / Tubes",
+    "Ribbon / Blades",
+    "Cortex/Medulla"
+   ],
+   "ok": [
+    0,
+    1
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Quels termes désignent une partie d'un cheveu :",
+   "aide": "Cochez 3 réponses",
+   "o": [
+    "Medulla",
+    "Medusa",
+    "Minus",
+    "Cortex",
+    "Cuticule",
+    "Cœur"
+   ],
+   "ok": [
+    0,
+    3,
+    4
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "D’après le modèle de Marschner, R =",
+   "o": [
+    "Refraction",
+    "Transmission",
+    "Diffuse",
+    "Specular",
+    "Secondary Specular"
+   ],
+   "ok": [
+    3
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "D’après le modèle de Marschner, TRT =",
+   "o": [
+    "Refraction",
+    "Transmission",
+    "Diffuse",
+    "Specular",
+    "Secondary Specular"
+   ],
+   "ok": [
+    4
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "D’après le modèle de Marschner, TT =",
+   "o": [
+    "Refraction",
+    "Transmission",
+    "Diffuse",
+    "Specular",
+    "Secondary Specular"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "La mélanine :",
+   "o": [
+    "Définit la couleur du cheveu",
+    "Définit la roughness du cheveu"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Le paramètre Base Color permet :",
+   "o": [
+    "de teinter les cheveux",
+    "de définir la couleur exacte du cheveu"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Le paramètre Randomize",
+   "o": [
+    "Permet de donner un caractère aléatoire au grooming",
+    "Permet de faire varier la couleur de la mélanine sur chaque poil",
+    "Permet de faire varier la roughness sur chaque poil"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Si la cuticule pilaire est accidentée :",
+   "o": [
+    "il faut baisser la roughness",
+    "il faut augmenter la roughness"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Le paramètre Shift :",
+   "o": [
+    "change la teinte du cheveu",
+    "crée un random sur la couleur des cheveux",
+    "décale le reflet spéculaire"
+   ],
+   "ok": [
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Si on utilise de la diffuse :",
+   "o": [
+    "Le shader n'est plus physiquement réaliste et on perd de la transmission",
+    "On augmente l'effet de transmission"
+   ],
+   "ok": [
+    0
+   ]
+  }
+ ],
+ "reflexion": []
+}

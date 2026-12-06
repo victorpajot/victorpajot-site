@@ -1,0 +1,176 @@
+{
+ "questions": [
+  {
+   "t": "unique",
+   "q": "Posons une échelle où 0 représente le noir, et 1 le blanc, et, quel gris se trouve à 0.5 ?",
+   "o": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "ok": [
+    0
+   ],
+   "img": "/quiz/color-management/cm-2020-0.webp"
+  },
+  {
+   "t": "unique",
+   "q": "Quelle Ramp représente un étalement lumineux naturel ?",
+   "o": [
+    "A",
+    "B"
+   ],
+   "ok": [
+    1
+   ],
+   "oimg": [
+    "/quiz/color-management/cm-2020-1.webp",
+    "/quiz/color-management/cm-2020-2.webp"
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Sur un écran cathodique la luminosité évolue-t-elle de façon linéaire en fonction du voltage ?",
+   "o": [
+    "Oui",
+    "Non, il fait un gamma à 1 sur les images.",
+    "Non, il fait un gamma à 2.2 sur les images.",
+    "Non, il fait un gamma à 0.45 sur les images."
+   ],
+   "ok": [
+    3
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Changer le format de l'image, change l'espace colorimétrique ?",
+   "o": [
+    "Oui, c'est possible.",
+    "Non, jamais."
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Quel est l’étalement de lumière le plus naturel ?",
+   "o": [
+    "A",
+    "B"
+   ],
+   "ok": [
+    1
+   ],
+   "oimg": [
+    "/quiz/color-management/cm-2020-3.webp",
+    "/quiz/color-management/cm-2020-4.webp"
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Une image en JPEG est dans un espace colorimétrique linéaire (sans fonction de transfert) :",
+   "o": [
+    "Oui",
+    "Non"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Quels points sont importants à checker pour travailler avec un workflow linéaire ?",
+   "o": [
+    "L'espace colorimétrique de l'image calculée",
+    "L'espace colorimétrique des textures",
+    "L’algorithme de filtrage"
+   ],
+   "ok": [
+    0,
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Quelle est la case la plus claire :",
+   "o": [
+    "A",
+    "B",
+    "Aucune, elles sont identiques."
+   ],
+   "ok": [
+    2
+   ],
+   "img": "/quiz/color-management/cm-2020-5.webp",
+   "credit": "Checker shadow illusion © Edward H. Adelson"
+  },
+  {
+   "t": "unique",
+   "q": "Notre œil est-il comparable à un appareil photo pour l’évaluation de l’intensité lumineuse ?",
+   "o": [
+    "Oui",
+    "Non"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Cette image est-elle retouchée ?",
+   "o": [
+    "Oui",
+    "Non"
+   ],
+   "ok": [
+    0
+   ],
+   "img": "/quiz/color-management/cm-2020-6.webp"
+  },
+  {
+   "t": "unique",
+   "q": "L'espace colorimétrique SRGB applique-t-il une courbe de transfert (OETF) ?",
+   "o": [
+    "Oui",
+    "Non"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Quelle courbe schématise l'action du tonemapping :",
+   "o": [
+    "A",
+    "B"
+   ],
+   "ok": [
+    0
+   ],
+   "oimg": [
+    "/quiz/color-management/cm-2020-7.webp",
+    "/quiz/color-management/cm-2020-8.webp"
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Le tonemapping :",
+   "o": [
+    "va se servir des valeurs sous 0 pour créer un dégradé dans les basses lumières.",
+    "va se servir des valeurs au dessus de 1 pour créer un dégradé dans les hautes lumières.",
+    "ne traite qu'une partie des images, grâce à l'index des objets.",
+    "fait un traitement global sur l'image."
+   ],
+   "ok": [
+    1,
+    3
+   ]
+  }
+ ],
+ "reflexion": [
+  "Qu'est-ce qu'une HDR :"
+ ]
+}

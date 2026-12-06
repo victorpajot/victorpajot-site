@@ -1,0 +1,291 @@
+{
+ "questions": [
+  {
+   "t": "multiple",
+   "q": "Les métaux :",
+   "o": [
+    "Reflètent la lumière",
+    "Ont un lobe de diffuse non nul",
+    "Ont un lobe de transmission non nul",
+    "Ont un lobe de spéculaire non nul",
+    "Absorbent une partie de la lumière"
+   ],
+   "ok": [
+    0,
+    3,
+    4
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Le paramètre metalness à 1 :",
+   "o": [
+    "Coupe la diffuse",
+    "Active la diffuse",
+    "Désactive l'IOR",
+    "Active l'IOR"
+   ],
+   "ok": [
+    0,
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Sur un shader métallique, le base color :",
+   "o": [
+    "va colorer la réflexion",
+    "n'est pas pris en compte"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "La roughness :",
+   "o": [
+    "perturbe les normales de l'objet au niveau macroscopique",
+    "perturbe les normales de l'objet au niveau microscopique",
+    "rend le shader métallique",
+    "active la transmission",
+    "permet d'utiliser une normal map"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Quelles sont les différences entre un shader diélectrique et un métal au niveau du lobe de spéculaire :",
+   "o": [
+    "Pour un shader métallique, la partie spéculaire sera principalement présente sur les bords de l'objet.",
+    "Pour un shader diélectrique, la partie spéculaire sera principalement présente sur les bords de l'objet."
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "La diffuse :",
+   "o": [
+    "C'est une sorte de SSS au niveau microscopique",
+    "C'est une réflexion directe de la lumière qui n'entre pas dans l'objet"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Si on met le paramètre diffuse roughness à 1, c'est pour faire :",
+   "o": [
+    "Du plastique",
+    "Du plâtre",
+    "Du métal"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Si on met le paramètre diffuse roughness à 0, c'est pour faire :",
+   "o": [
+    "Du plastique",
+    "Du plâtre",
+    "Du métal"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Les paramètres radius et scale du SSS sont-ils liés ?",
+   "o": [
+    "Oui",
+    "Non"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Quel est l'algorithme de SSS qui est le plus réaliste :",
+   "o": [
+    "diffusion",
+    "randomwalk"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Quel est le type d'algorithme de SSS défini par défaut :",
+   "o": [
+    "diffusion",
+    "randomwalk"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Que se passe-t-il si l'on colore le paramètre radius du SSS :",
+   "o": [
+    "La couleur définie va se diffuser plus loin sur l'objet",
+    "L'objet va prendre globalement la teinte de ce paramètre",
+    "C'est impossible car c'est un radius"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Avec Arnold, quels sont les prérequis pour faire de la transparence ?",
+   "o": [
+    "Avoir un minimum de diffuse",
+    "Décocher l'attribut opaque de la shape",
+    "Avoir un depth de transmission > 0",
+    "Avoir une roughness > 0",
+    "Activer le lobe de transmission"
+   ],
+   "ok": [
+    1,
+    2,
+    4
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Cochez les paramètres de la section spéculaire qui influent sur le lobe de transmission :",
+   "o": [
+    "Color",
+    "Roughness",
+    "IOR",
+    "Anisotropie",
+    "Rotation"
+   ],
+   "ok": [
+    1,
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Si on active uniquement le lobe de transmission et que l'on définit un IOR à 1 :",
+   "o": [
+    "l'objet disparaît",
+    "on a un shader de verre"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "La section Coat :",
+   "o": [
+    "C'est un nouveau lobe de spéculaire",
+    "C'est un nouveau lobe de transmission"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Avec une roughness à 1, la transmission :",
+   "o": [
+    "déforme les éléments placés derrière l'objet",
+    "floute les éléments placés derrière l'objet",
+    "ne fait rien"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Sur quelle image le paramètre Depth de la transmission est égal à 0 :",
+   "o": [
+    "A",
+    "B"
+   ],
+   "ok": [
+    1
+   ],
+   "oimg": [
+    "/quiz/shading/shading-0.webp",
+    "/quiz/shading/shading-1.webp"
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Quelle est la différence entre le paramètre Opacity et le lobe de transmission ?",
+   "o": [
+    "Avec le paramètre Opacity, on coupe une partie de l'objet",
+    "Avec le paramètre Opacity, on déforme les éléments placés derrière l'objet",
+    "Avec le paramètre Opacity, on floute les éléments placés derrière l'objet"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "À quoi sert le paramètre Scalar Zero Value du displacement ?",
+   "o": [
+    "À définir la valeur qui ne displace pas l'objet",
+    "À définir la taille minimum des faces subdivisées"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Comment faire du SSS sur un shader simple face ?",
+   "o": [
+    "Cocher le paramètre opaque",
+    "Cocher le paramètre Thin walled"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Dans quel espace colorimétrique doit-on utiliser une normal map ?",
+   "o": [
+    "DCI P3",
+    "ADOBE RGB",
+    "SRGB",
+    "RAW"
+   ],
+   "ok": [
+    3
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Qu'est-ce qui est le plus lourd en calcul :",
+   "o": [
+    "Une map de bump",
+    "Une normal map"
+   ],
+   "ok": [
+    0
+   ]
+  }
+ ],
+ "reflexion": [
+  "Décrivez l'anisotropie du spéculaire, ses paramètres, et donnez un exemple de shader anisotropique :"
+ ]
+}

@@ -8,7 +8,9 @@ import path from 'node:path';
 import Base from '@/layouts/Base.astro';
 import T from '@/components/T.astro';
 import { masterclasses } from '@/data/masterclass';
+import Quiz from '@/components/Quiz.astro';
 
+const quizzes = import.meta.glob<{ default: { questions: any[]; reflexion: string[] } }>('/src/data/quiz/*.json', { eager: true });
 const decks = import.meta.glob<{ default: { ratio: number; slides: { gifs: unknown[] }[] } }>('/src/data/slides/*.json', { eager: true });
 
 export function getStaticPaths() {
@@ -19,6 +21,7 @@ export function getStaticPaths() {
 const { m } = Astro.props;
 const deck = decks[`/src/data/slides/${m.slug}.json`].default;
 const base = `/masterclass/${m.slug}/`;
+const quiz = quizzes[`/src/data/quiz/${m.slug}.json`]?.default;
 const pdf = fs.existsSync(path.resolve(`public/files/masterclass/${m.slug}.pdf`)) ? `/files/masterclass/${m.slug}.pdf` : null;
 ---
 <Base title={`${m.title} – Masterclass`} section="ressources" description={`${m.title} : masterclass de rendu de Victor Pajot (ATI, Université Paris 8). ${m.fr}`}>
@@ -52,6 +55,8 @@ const pdf = fs.existsSync(path.resolve(`public/files/masterclass/${m.slug}.pdf`)
       {pdf && <> <a href={pdf} target="_blank" rel="noopener"><T en="PDF version" fr="Version PDF" /></a></>}
     </p>
     <noscript><p class="aide">{pdf && <a href={pdf}>PDF</a>}</p></noscript>
+    {quiz && <p class="aide"><a href="#quiz"><T en="Test your knowledge ↓" fr="Tester mes connaissances ↓" /></a></p>}
+    {quiz && <Quiz slug={m.slug} data={quiz} />}
   </section>
 </Base>
 

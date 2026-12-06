@@ -1,0 +1,133 @@
+---
+// Quiz d'une masterclass, repris des questionnaires Google Forms de l'ATI (corrigés de Victor).
+// Données : src/data/quiz/<slug>.json
+//   questions[] : t = unique | multiple | court, q = question, aide = consigne,
+//                 o = options, ok = index des bonnes options (unique / multiple),
+//                 ans = réponses attendues (court, affichées après correction, non notées),
+//                 img = image de la question, oimg = une image par option, credit = crédit image.
+//   reflexion[] : questions ouvertes, sans corrigé.
+// Tout se passe dans le navigateur : aucune réponse n'est envoyée ni enregistrée.
+import T from '@/components/T.astro';
+
+interface Q { t: 'unique' | 'multiple' | 'court'; q: string; aide?: string; o?: string[]; ok?: number[]; ans?: string[]; img?: string; oimg?: string[]; credit?: string }
+interface Props { slug: string; data: { questions: Q[]; reflexion: string[] } }
+const { slug, data } = Astro.props;
+const notees = data.questions.filter((q) => q.t !== 'court').length;
+---
+<section class="quiz" id="quiz" data-quiz>
+  <h2><T en="Test your knowledge" fr="Tester mes connaissances" /></h2>
+  <p class="intro">
+    <span data-lang="fr">{data.questions.length} questions tirées des questionnaires que je faisais passer aux étudiants après la masterclass. Coche tes réponses puis « Corriger » : rien n'est envoyé ni enregistré.</span>
+    <span data-lang="en" lang="en">{data.questions.length} questions from the quizzes I gave students after the masterclass (in French). Tick your answers, then “Corriger”: nothing is sent or stored.</span>
+  </p>
+  <form novalidate>
+    <ol>
+      {data.questions.map((q, i) => (
+        <li class="q" data-t={q.t} data-ok={q.ok ? q.ok.join(',') : ''} lang="fr">
+          <p class="enonce">{q.q}{q.t === 'multiple' && <span class="consigne"> (plusieurs réponses possibles)</span>}{q.aide && <span class="consigne"> ({q.aide})</span>}</p>
+          {q.img && <figure><img src={q.img} alt="" loading="lazy" decoding="async" />{q.credit && <figcaption>{q.credit}</figcaption>}</figure>}
+          {q.o ? (
+            <div class:list={['options', q.oimg && 'visuelles']}>
+              {q.o.map((o, j) => (
+                <label class="opt" data-j={j}>
+                  <input type={q.t === 'multiple' ? 'checkbox' : 'radio'} name={`${slug}-${i}`} value={j} />
+                  {q.oimg?.[j] && <img src={q.oimg[j]} alt="" loading="lazy" decoding="async" />}
+                  <span>{o}</span>
+                </label>
+              ))}
+            </div>
+          ) : (
+            <div class="court">
+              <input type="text" name={`${slug}-${i}`} autocomplete="off" aria-label="Ta réponse" />
+              <p class="attendu" hidden>Réponse attendue : {q.ans?.join(' ; ')}</p>
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+    <div class="actions">
+      <button type="submit" class="btn">Corriger</button>
+      <button type="reset" class="btn ghost"><T en="Start again" fr="Recommencer" /></button>
+      <p class="score" aria-live="polite" hidden></p>
+    </div>
+  </form>
+  {data.reflexion.length > 0 && (
+    <div class="reflexion" lang="fr">
+      <h3><T en="To think about" fr="À méditer" /></h3>
+      <ul>{data.reflexion.map((r) => <li>{r}</li>)}</ul>
+    </div>
+  )}
+  <template data-total>{notees}</template>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
+    const form = root.querySelector('form')!;
+    const score = root.querySelector<HTMLElement>('.score')!;
+    const total = Number(root.querySelector('template[data-total]')?.innerHTML || 0);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let bons = 0;
+      for (const li of form.querySelectorAll<HTMLElement>('li.q')) {
+        li.classList.remove('juste', 'faux');
+        if (li.dataset.t === 'court') {
+          li.querySelector<HTMLElement>('.attendu')!.hidden = false;
+          continue;
+        }
+        const ok = new Set((li.dataset.ok || '').split(',').filter(Boolean).map(Number));
+        const coches = new Set([...li.querySelectorAll<HTMLInputElement>('input:checked')].map((x) => Number(x.value)));
+        for (const opt of li.querySelectorAll<HTMLElement>('.opt')) {
+          const j = Number(opt.dataset.j);
+          opt.classList.toggle('bonne', ok.has(j));
+          opt.classList.toggle('erreur', coches.has(j) && !ok.has(j));
+        }
+        const juste = ok.size === coches.size && [...ok].every((j) => coches.has(j));
+        li.classList.add(juste ? 'juste' : 'faux');
+        if (juste) bons++;
+      }
+      score.hidden = false;
+      score.textContent = `${bons} / ${total}`;
+      score.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    form.addEventListener('reset', () => {
+      score.hidden = true;
+      for (const el of form.querySelectorAll('.juste, .faux, .bonne, .erreur')) el.classList.remove('juste', 'faux', 'bonne', 'erreur');
+      for (const el of form.querySelectorAll<HTMLElement>('.attendu')) el.hidden = true;
+    });
+  }
+</script>
+
+<style>
+  .quiz { margin-top: clamp(40px, 6vw, 72px); padding-top: clamp(24px, 4vw, 40px); border-top: 1px solid var(--trait); }
+  .quiz h2 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 30px); }
+  .intro { color: var(--pale); font-size: 15px; max-width: 70ch; }
+  ol { list-style: none; counter-reset: q; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+  .q { counter-increment: q; padding: 18px 20px; border: 1px solid var(--trait); border-radius: var(--r); background: var(--encre-2); transition: border-color .2s; }
+  .q.juste { border-color: #3d8b5a; }
+  .q.faux { border-color: #a2483f; }
+  .enonce { margin: 0 0 12px; font-weight: 600; }
+  .enonce::before { content: counter(q) '. '; font: 700 13px/1 var(--f-mono); color: var(--or); }
+  .consigne { font-weight: 400; color: var(--pale); font-size: 14px; }
+  figure { margin: 0 0 12px; }
+  figure img { max-width: min(100%, 360px); border-radius: 6px; }
+  figcaption { font-size: 12px; color: var(--pale); margin-top: 4px; }
+  .options { display: grid; gap: 6px; }
+  .options.visuelles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .opt { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+  .visuelles .opt { flex-direction: column; align-items: center; text-align: center; }
+  .opt img { max-height: 160px; width: auto; border-radius: 4px; }
+  .opt:hover { background: rgba(255, 255, 255, .04); }
+  .opt input { margin-top: .3em; accent-color: var(--or); }
+  .opt.bonne { border-color: #3d8b5a; background: rgba(61, 139, 90, .12); }
+  .opt.erreur { border-color: #a2483f; background: rgba(162, 72, 63, .12); }
+  .court input { width: 100%; max-width: 480px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--trait); background: var(--encre); color: var(--texte); font: inherit; }
+  .attendu { margin: 8px 0 0; font-size: 14px; color: #7fc79a; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }
+  .btn { padding: 10px 20px; border-radius: 999px; border: 1px solid var(--or); background: var(--or); color: #111; font: 700 14px/1 var(--f-mono); letter-spacing: .06em; cursor: pointer; }
+  .btn.ghost { background: none; color: var(--sourd); border-color: var(--trait); }
+  .score { margin: 0; font: 700 20px/1 var(--f-mono); color: var(--or); }
+  .reflexion { margin-top: 32px; }
+  .reflexion h3 { font-size: 18px; margin: 0 0 8px; }
+  .reflexion ul { margin: 0; padding-left: 1.2em; color: var(--sourd); }
+  .reflexion li { margin: 4px 0; }
+</style>

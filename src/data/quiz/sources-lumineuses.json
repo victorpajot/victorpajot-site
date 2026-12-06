@@ -1,0 +1,323 @@
+{
+ "questions": [
+  {
+   "t": "unique",
+   "q": "Pourquoi décrit-on les couleurs des sources lumineuses en Kelvin ?",
+   "o": [
+    "Car c'est la couleur obtenue lorsqu'un corps noir atteint la température kelvin",
+    "Car c'est un gamut qui permet au logiciel de travailler dans un espace colorimétrique large",
+    "Car c'est une longueur d'onde qui peut être reproduite par les leds"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "8500 degrés kelvin :",
+   "o": [
+    "C'est une couleur plutôt blanche",
+    "C'est une couleur plutôt rouge",
+    "C'est une couleur plutôt bleue"
+   ],
+   "ok": [
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "6000 degrés kelvin :",
+   "o": [
+    "C'est une couleur plutôt blanche",
+    "C'est une couleur plutôt rouge",
+    "C'est une couleur plutôt bleue"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "3500 degrés kelvin :",
+   "o": [
+    "C'est une couleur plutôt blanche",
+    "C'est une couleur plutôt rouge",
+    "C'est une couleur plutôt bleue"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Si on compare l’éclairage d'une ampoule à 2m, avec l’éclairage du soleil :",
+   "o": [
+    "le soleil est 10 fois plus lumineux",
+    "le soleil est 1000 fois plus lumineux",
+    "le soleil est 100 000 fois plus lumineux"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Pourquoi le decay des lumières est quadratique alors que les photons ne perdent pas d’énergie ?",
+   "o": [
+    "Car la lumière est réfléchie par l’oxygène et le CO2",
+    "Car la lumière est absorbée par l'air",
+    "Car la lumière se disperse"
+   ],
+   "ok": [
+    2
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Pourquoi utiliser une DomeLight",
+   "o": [
+    "Éclairer avec une HDRI",
+    "Simuler l'éclairage Sun - Sky",
+    "Déboucher en créant un éclairage “ambient”",
+    "Simuler l’éclairage d'une ampoule"
+   ],
+   "ok": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Qu'est-ce que la turbidity dans un physical sky ?",
+   "o": [
+    "des tourbillons dans le ciel",
+    "la densité des particules dans l’atmosphère",
+    "la couleur du ciel",
+    "la couleur du soleil",
+    "la couleur de l'horizon"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Qu'est-ce que le ground albedo dans un physical sky ?",
+   "o": [
+    "des tourbillons dans le ciel",
+    "la densité des particules dans l’atmosphère",
+    "la couleur du ciel",
+    "la couleur du soleil",
+    "la couleur de l'horizon"
+   ],
+   "ok": [
+    4
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Dans quel espace colorimétrique doit être une HDR pour créer un éclairage réaliste ?",
+   "o": [
+    "SRGB",
+    "REC709",
+    "ADOBE RGB",
+    "RAW"
+   ],
+   "ok": [
+    3
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Pourquoi utiliser une portal light ?",
+   "o": [
+    "Améliorer le sampling d'une domelight en intérieur",
+    "Créer une nouvelle source de lumière",
+    "Créer un portal entre la scène et le moteur de rendu"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Le soleil :",
+   "o": [
+    "ses rayons sont parallèles",
+    "ses rayons ne sont jamais parallèles",
+    "ses rayons ne sont jamais dispersés par l'atmosphère",
+    "ses rayons sont dispersés par l'atmosphère",
+    "sa couleur dans l'espace est de 5780 K",
+    "sa couleur dans l'espace est de 3500 K",
+    "sa couleur dans l'espace est de 7500 K"
+   ],
+   "ok": [
+    0,
+    3,
+    4
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Quelles lights peuvent reproduire l’éclairage du soleil ?",
+   "o": [
+    "Photometric Light",
+    "DomeLight",
+    "Sphère Light",
+    "Area Light",
+    "Directional Light"
+   ],
+   "ok": [
+    1,
+    4
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Plus une lumière est grande :",
+   "o": [
+    "plus ses ombres sont dures",
+    "plus ses ombres sont douces",
+    "plus son intensité augmente (sauf si elle est normalisée)",
+    "plus le reflet spéculaire rétrécit"
+   ],
+   "ok": [
+    1,
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Peut-on mapper une area light ?",
+   "o": [
+    "Oui",
+    "Non"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Une sphère Light sert à représenter :",
+   "o": [
+    "le soleil",
+    "une ampoule",
+    "une softbox"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Qu'est-ce qu'un fichier IES :",
+   "o": [
+    "une HDRI",
+    "un profil de lumière",
+    "un format d'image"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Si un shader émet de la lumière, quels sont les risques ? Que faire pour les contourner ?",
+   "o": [
+    "L'illumination ne va pas être physiquement correcte",
+    "Il va créer trop de contraste dans la GI et la scène va être dure à sampler",
+    "Il faut plutôt utiliser une mesh light",
+    "Il faut monter les lights samples"
+   ],
+   "ok": [
+    1,
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Pour un grain équivalent, faut-il sur-sampler la scène si on utilise des maps dans la couleur des sources lumineuses ?",
+   "o": [
+    "Oui",
+    "Non"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Le paramètre spread des lumières :",
+   "o": [
+    "change le decay des lights",
+    "permet de mapper les lights",
+    "permet à la lumière de ne pas être diffusée uniformément sur 180 degrés"
+   ],
+   "ok": [
+    2
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Pourquoi utiliser des lights filters ?",
+   "o": [
+    "Mapper une lumière",
+    "Projeter des ombres",
+    "Tweaker la lumière dans une zone de l'espace",
+    "Créer un éclairage Sun Sky réaliste"
+   ],
+   "ok": [
+    1,
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Pour tester l'orientation d'une lumière, et placer des ombres, quels render settings sont les plus efficaces :",
+   "o": [
+    "AA = 4, Diffuse Depth = 5, Specular Depth = 5",
+    "AA = 4, Diffuse Depth = 0, Specular Depth = 0",
+    "AA = 1, Diffuse Depth = 0, Specular Depth = 0",
+    "AA = 1, Diffuse Depth = 5, Specular Depth = 5"
+   ],
+   "ok": [
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Si une image n'est pas grainée avec un AA à 1 et 8 light samples, et que l'on souhaite monter le paramètre AA à 4. Quelle valeur de light samples doit-on définir pour un résultat similaire ?",
+   "o": [
+    "light samples = 1",
+    "light samples = 2",
+    "light samples = 4",
+    "light samples = 8",
+    "light samples = 10",
+    "light samples = 16",
+    "light samples = 40"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Dans la render view de Maya quel espace colorimétrique correspond le plus à ce que notre œil perçoit ?",
+   "o": [
+    "RAW",
+    "SRGB",
+    "STINGRAY TONEMAP ou ACES RRT V1.0"
+   ],
+   "ok": [
+    2
+   ]
+  }
+ ],
+ "reflexion": [
+  "Pour ajouter des ombres sur une lumière, quels sont les outils proposés par Arnold ?",
+  "Décrivez rapidement les différentes options offertes par ces outils.",
+  "Pour quelles lights est-il intéressant d'utiliser les couleurs en Kelvin ? Expliquez rapidement votre réponse."
+ ]
+}

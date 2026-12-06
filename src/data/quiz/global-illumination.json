@@ -1,0 +1,90 @@
+{
+ "questions": [
+  {
+   "t": "unique",
+   "q": "Qu'est-ce que la GI ?",
+   "o": [
+    "Une source de lumière sphérique qui englobe la scène",
+    "Une méthode de sampling",
+    "La lumière réfléchie par les objets de la scène 3D."
+   ],
+   "ok": [
+    2
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Que vont évaluer les rayons de path tracing ?",
+   "o": [
+    "Les paramètres de la caméra",
+    "Le BSDF du nouveau triangle intersecté",
+    "La contribution lumineuse de chaque source de lumière sur le nouveau triangle intersecté (light rays + bsdf rays)",
+    "Un nouveau niveau de path tracing si l'utilisateur l'a paramétré.",
+    "L'anti-aliasing"
+   ],
+   "ok": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Augmenter les samples de GI, induit que la lumière fait plus de rebonds ?",
+   "o": [
+    "Oui",
+    "Non"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Si on augmente les rebonds, faut-il monter les samples ?",
+   "o": [
+    "Oui",
+    "Non"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Lorsqu'on augmente le depth du path tracing :",
+   "o": [
+    "On débouche les zones sombres",
+    "on améliore les spéculaires",
+    "on enlève du grain",
+    "on se rapproche du photoréalisme"
+   ],
+   "ok": [
+    0,
+    3
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Quelles méthodes permettent de faire des caustics en production :",
+   "o": [
+    "Irradiance Point Clouds",
+    "Photon Map",
+    "Octane Direct Light",
+    "Vray Spherical harmonics",
+    "Renderman VCM",
+    "Octane PMC",
+    "LightCache",
+    "Brute force Path tracing"
+   ],
+   "ok": [
+    1,
+    4,
+    5
+   ]
+  }
+ ],
+ "reflexion": [
+  "Pourquoi utiliser des méthodes différentes du path tracing ?"
+ ]
+}

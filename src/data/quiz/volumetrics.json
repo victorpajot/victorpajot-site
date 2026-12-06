@@ -1,0 +1,254 @@
+{
+ "questions": [
+  {
+   "t": "multiple",
+   "q": "Un voxel :",
+   "o": [
+    "c'est un pixel en 3D",
+    "c'est une option sur les volumétriques",
+    "c'est une boîte de fluides",
+    "ça ne contient que 1 information : 0 ou 1",
+    "ça peut contenir un nombre \"infini\" d'informations"
+   ],
+   "ok": [
+    0,
+    4
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Le step size :",
+   "o": [
+    "permet de définir le nombre d'évaluation à faire sur une volumétrique",
+    "permet de changer la taille de la volumétrique",
+    "permet d'augmenter ou de réduire le motion blur"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Si on grossit le step size :",
+   "o": [
+    "ça n'influence pas le temps de rendu",
+    "le rendu devient plus lent mais plus précis",
+    "le rendu devient plus rapide mais moins précis"
+   ],
+   "ok": [
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Les samples de volumes indirect :",
+   "o": [
+    "permettent de faire plus de rebonds de lumières dans la volumétrique",
+    "permettent de réduire le grain apporté par la GI"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Pour un nuage, on voit des différences de look jusqu’à :",
+   "o": [
+    "1000 rebonds de GI",
+    "100 rebonds de GI",
+    "10 rebonds de GI",
+    "5 rebonds de GI"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Le contrast approximation permet",
+   "o": [
+    "de réduire le nombre de rebonds de GI",
+    "de simplifier les volumétriques",
+    "de définir le nombre d’évaluation à faire sur une volumétrique"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Open VDB",
+   "o": [
+    "est une librairie open source",
+    "est une librairie payante",
+    "permet de stocker des données polygonales",
+    "permet de stocker des données volumétriques",
+    "a été développé par DreamWorks",
+    "a été développé par Sony"
+   ],
+   "ok": [
+    0,
+    3,
+    4
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "Sur Arnold, pour créer un vdb, il faut :",
+   "o": [
+    "Créer une primitive box",
+    "Créer une aiVolume Shape",
+    "Renseigner le chemin du vdb",
+    "renseigner le paramètre Grid avec un seul channel",
+    "renseigner le paramètre Grid avec un ou plusieurs channel",
+    "Assigner un shader de surface",
+    "Assigner un shader de volumetric dans l'onglet volume du shading engine"
+   ],
+   "ok": [
+    1,
+    2,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Sur Arnold, le paramètre \"automatic Step Size\"",
+   "o": [
+    "Optimise au maximum le step size",
+    "Définit un step size en fonction de la taille du plus petit voxel",
+    "Définit un step size en fonction de la taille moyenne des voxels"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Dans le shader de volumétriques, l'interpolation :",
+   "o": [
+    "permet de flouter la transition entre les voxels",
+    "permet de changer l'interpolation du motion blur"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "L'inverse de la couleur définie dans l'onglet scatter :",
+   "o": [
+    "est reflétée par le medium",
+    "est transmise par le medium",
+    "est diffusée par le medium",
+    "est absorbée par le medium"
+   ],
+   "ok": [
+    3
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "L'anisotropie des volumétriques permet :",
+   "o": [
+    "de faire varier le look du shader selon la direction de l'éclairage",
+    "de déformer et d’étirer le reflet spéculaire selon une orientation"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Comment transformer un mesh en volumétrique ?",
+   "o": [
+    "Rendre la shape transparente",
+    "Cocher l'option volumétrique sur la shape",
+    "Définir un step size sur la shape",
+    "C'est impossible"
+   ],
+   "ok": [
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Avec Arnold, si une polyShape est volumétrique, le shader de surface :",
+   "o": [
+    "doit être transparent",
+    "doit être supprimé",
+    "n'est plus pris en compte"
+   ],
+   "ok": [
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Le paramètre Volume Padding permet :",
+   "o": [
+    "D'agrandir la bounding box de l'objet",
+    "De modifier le step size",
+    "D’accélérer le temps de rendu"
+   ],
+   "ok": [
+    0
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Le node aiAtmosphereVolume se connecte :",
+   "o": [
+    "Dans une aiVolume Shape",
+    "Dans le paramètre Environment/Atmosphere des render settings",
+    "Dans l'onglet background",
+    "Dans un volumetric shader"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "multiple",
+   "q": "aiAtmosphereVolume ne marche pas avec :",
+   "o": [
+    "les autres volumétriques",
+    "les lights directionnelles",
+    "les skyDome",
+    "les polygones"
+   ],
+   "ok": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Le node aiFog se connecte :",
+   "o": [
+    "Dans une aiVolume Shape",
+    "Dans le paramètre Environment/Atmosphere des render settings",
+    "Dans l'onglet background",
+    "Dans un volumetric shader"
+   ],
+   "ok": [
+    1
+   ]
+  },
+  {
+   "t": "unique",
+   "q": "Le node aiFog :",
+   "o": [
+    "prend en compte les lumières",
+    "Ne prend pas en compte les lumières",
+    "est physique"
+   ],
+   "ok": [
+    1
+   ]
+  }
+ ],
+ "reflexion": []
+}
