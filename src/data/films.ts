@@ -18,7 +18,7 @@ export interface Film {
 const SUP = { en: 'Lighting Supervisor', fr: 'Superviseur lighting' };
 const LEAD = { en: 'Lighting Lead', fr: 'Lead lighting' };
 const COSUP = { en: 'Co-Lighting Supervisor', fr: 'Co-superviseur lighting' };
-const KEY = { en: 'Key Lighter', fr: 'Key lighteur' };
+const KEY = { en: 'Key Lighting', fr: 'Key lighting' };
 const ARTIST = { en: 'Lighting Artist', fr: 'Graphiste lighting' };
 
 export const films: Film[] = [
