@@ -1,1 +1,62 @@
-[]
+[
+  {
+    "file": "photos/mafate.jpg",
+    "fr": "Cirque de Mafate, crêtes dans les nuages",
+    "en": "Cirque de Mafate, ridges in the clouds"
+  },
+  {
+    "file": "photos/coucher-soleil-01.jpg",
+    "fr": "Coucher de soleil sur le lagon, baigneurs à contre-jour",
+    "en": "Sunset over the lagoon, swimmers against the light"
+  },
+  {
+    "file": "photos/gecko.jpg",
+    "fr": "Gecko vert sur une tige",
+    "en": "Green gecko on a stem"
+  },
+  {
+    "file": "photos/tempete.jpg",
+    "fr": "Houle de tempête sur la côte rocheuse",
+    "en": "Storm swell on the rocky coast"
+  },
+  {
+    "file": "photos/coucher-soleil-02.jpg",
+    "fr": "Filao en silhouette au crépuscule",
+    "en": "Casuarina silhouette at dusk"
+  },
+  {
+    "file": "photos/tortue.jpg",
+    "fr": "Tortue marine",
+    "en": "Sea turtle"
+  },
+  {
+    "file": "photos/coucher-soleil-filaos.jpg",
+    "fr": "Dernières lueurs derrière les filaos",
+    "en": "Last light behind the casuarinas"
+  },
+  {
+    "file": "photos/araignee.jpg",
+    "fr": "Néphile dans sa toile",
+    "en": "Golden orb-weaver in its web"
+  },
+  {
+    "file": "photos/coucher-soleil-nuages.jpg",
+    "fr": "Nuages bas et reflets sur le lagon",
+    "en": "Low clouds and reflections on the lagoon"
+  },
+  {
+    "file": "photos/crapaud.jpg",
+    "fr": "Crapaud dans les herbes sèches",
+    "en": "Toad in dry grass"
+  },
+  {
+    "file": "photos/heure-bleue.jpg",
+    "fr": "Heure bleue, ciel en miroir",
+    "en": "Blue hour, mirrored sky"
+  },
+  {
+    "file": "photos/plage-nuit.jpg",
+    "fr": "Plage à la tombée de la nuit, lumières de la côte",
+    "en": "Beach at nightfall, coastal lights"
+  }
+]

@@ -20,5 +20,5 @@ export const bannieres: Banniere[] = [
   { href: '/parcours/', en: 'Career', fr: 'Parcours', den: 'From pipeline to supervision, since 2009.', dfr: 'Du pipeline à la supervision, depuis 2009.' },
   { href: '/ressources/', en: 'Resources', fr: 'Ressources', den: 'Rendering masterclasses and the references I recommend.', dfr: 'Masterclass de rendu et références recommandées.' },
   { href: '/projets/', en: 'Projects', fr: 'Projets', den: 'Alpha Lyca, Antoine VIT, AM and what comes next.', dfr: 'Alpha Lyca, Antoine VIT, AM et la suite.', image: 'bannieres/projets.jpg', position: 'center top' },
-  { href: '/photos/', en: 'Photos', fr: 'Photos', den: 'Light, outside of the render farm.', dfr: 'La lumière, hors de la render farm.' },
+  { href: '/photos/', en: 'Photos', fr: 'Photos', den: 'Light, outside of the render farm.', dfr: 'La lumière, hors de la render farm.', image: 'bannieres/photos.jpg' },
 ];
