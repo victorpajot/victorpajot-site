@@ -1,0 +1,82 @@
+---
+// Parcours façon CV, affiché sous la grille de la Filmographie (ancienne page /parcours/).
+// Contenu : src/data/parcours.ts.
+import T from '@/components/T.astro';
+import { site } from '@/data/site';
+import { films } from '@/data/films';
+import { jobs, tools } from '@/data/parcours';
+
+const lien = (titre: string) => {
+  const f = films.find((x) => x.en === titre || x.fr === titre);
+  return f ? `/filmographie/${f.slug}/` : null;
+};
+---
+<section class="wrap section intro-parcours" id="parcours">
+  <span class="kicker"><T en="Career" fr="Parcours" /></span>
+  <h2 class="titre"><T en="Seventeen years of light" fr="Dix-sept ans de lumière" /></h2>
+  <p data-lang="fr">Passionné de cinéma d'animation, j'ai appris le pipeline de rendu de bout en bout avant de former et de diriger des équipes. Ce qui m'anime toujours : comprendre les principes scientifiques derrière les outils qui fabriquent les images, et aligner le travail de l'équipe sur la vision de la réalisation.</p>
+  <p data-lang="en" lang="en">Passionate about animated film, I learned the rendering pipeline end to end before training and leading teams. What still drives me: understanding the science behind the tools that make images, and aligning the team’s work with the director’s vision.</p>
+</section>
+<section class="wrap section" id="parcours-frise">
+  <ol class="timeline">
+    {jobs.map((j) => (
+      <li>
+        <div class="when"><span>{j.from}</span>{(j.to.fr || j.to.en) && <span class="to">→ <T {...j.to} /></span>}</div>
+        <div class="what">
+          <h2><T {...j.role} /></h2>
+          <p class="company">{j.company}</p>
+          {j.films && <p class="films">{j.films.split(' · ').map((t, k) => <>{k > 0 && ' · '}{lien(t) ? <a href={lien(t)}>{t}</a> : t}</>)}</p>}
+          {j.fr.length > 0 && <ul data-lang="fr">{j.fr.map((x) => <li>{x}</li>)}</ul>}
+          {j.en.length > 0 && <ul data-lang="en" lang="en">{j.en.map((x) => <li>{x}</li>)}</ul>}
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<section class="wrap section two">
+  <div>
+    <span class="kicker"><T en="Education" fr="Formation" /></span>
+    <h3>ESRA Bretagne, Rennes</h3>
+    <p class="muted"><T en="Animation & VFX production" fr="Production animation & VFX" /></p>
+  </div>
+  <div>
+    <span class="kicker"><T en="Tools" fr="Outils" /></span>
+    <ul class="tags">{tools.map((t) => <li>{t}</li>)}</ul>
+  </div>
+  <div>
+    <span class="kicker"><T en="Full CV" fr="CV complet" /></span>
+    <p class="muted"><T en="Available on request." fr="Sur demande." /></p>
+    <a class="lien" href={`mailto:${site.email}?subject=CV`}>{site.email}</a>
+  </div>
+</section>
+
+<style>
+  .intro-parcours { border-top: 1px solid var(--trait); padding-bottom: 0; }
+  .intro-parcours .titre { font-size: clamp(2rem, 5vw, 3.4rem); margin: .4rem 0 1rem; }
+  .intro-parcours p { max-width: 62ch; color: var(--sourd); }
+  .films a { color: inherit; border-bottom: 1px solid var(--trait); text-decoration: none; }
+  .films a:hover { color: var(--or); border-color: var(--or); }
+  .timeline { list-style: none; margin: 0; padding: 0; position: relative; }
+  .timeline::before { content: ''; position: absolute; left: 9rem; top: 0; bottom: 0; width: 1px; background: var(--trait); }
+  .timeline > li { display: grid; grid-template-columns: 9rem 1fr; gap: 0 2.5rem; padding-bottom: clamp(2.2rem, 5vw, 3.2rem); position: relative; }
+  .timeline > li::before { content: ''; position: absolute; left: calc(9rem - 4px); top: .55rem; width: 9px; height: 9px; border-radius: 50%; background: var(--or); box-shadow: 0 0 0 4px var(--encre); }
+  .when { font: 700 .8rem/1.6 var(--f-mono); color: var(--sourd); display: flex; flex-direction: column; padding-right: 1rem; }
+  .to { color: var(--pale); }
+  .what { padding-left: 1.5rem; }
+  .what h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); margin-bottom: .2rem; }
+  .company { color: var(--or); margin-bottom: .3rem; font-size: .95rem; }
+  .films { font: 700 .75rem/1.6 var(--f-mono); color: var(--pale); letter-spacing: .03em; }
+  .what ul { margin: .6rem 0 0; padding-left: 1.1rem; color: var(--sourd); }
+  .what li { margin-bottom: .25rem; }
+  .what li::marker { color: var(--or); }
+  @media (max-width: 640px) {
+    .timeline::before { left: 4px; }
+    .timeline > li { grid-template-columns: 1fr; padding-left: 1.6rem; }
+    .timeline > li::before { left: 0; }
+    .when { flex-direction: row; gap: .5rem; }
+    .what { padding-left: 0; }
+  }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2.5rem; border-top: 1px solid var(--trait); }
+  .two h3 { margin-bottom: .2rem; }
+</style>
