@@ -5,12 +5,12 @@
   // Adresse publique en .workers.dev et adresses de prévisualisation par branche.
   "workers_dev": true,
   "preview_urls": true,
-  // Nom de domaine : à décommenter une fois victorpajot.com acheté chez Cloudflare, sur le même compte.
-  // Cloudflare crée alors l'enregistrement DNS et le certificat au déploiement.
-  // "routes": [
-  //   { "pattern": "victorpajot.com", "custom_domain": true },
-  //   { "pattern": "www.victorpajot.com", "custom_domain": true }
-  // ],
+  // Nom de domaine : victorpajot.com, acheté chez Cloudflare sur le même compte (2026-12-06).
+  // Cloudflare crée l'enregistrement DNS et le certificat au déploiement.
+  "routes": [
+    { "pattern": "victorpajot.com", "custom_domain": true },
+    { "pattern": "www.victorpajot.com", "custom_domain": true }
+  ],
   // Requis par `wrangler preview` (aperçus des branches autres que main). Le bloc peut rester vide.
   "previews": {},
   "assets": {
