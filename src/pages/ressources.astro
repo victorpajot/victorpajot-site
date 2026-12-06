@@ -63,22 +63,22 @@ const items = masterclasses.map((m) => {
 
 <style>
   .mc h2 { font-size: 2rem; margin-bottom: .1rem; }
-  .num { font: 400 .7rem/1 var(--font-mono); color: var(--warm); letter-spacing: .15em; margin-bottom: 1.2rem; }
-  .date { font: 400 .72rem/1 var(--font-mono); color: var(--dim); letter-spacing: .08em; margin-bottom: 1rem; }
+  .num { font: 700 .7rem/1 var(--f-mono); color: var(--or); letter-spacing: .15em; margin-bottom: 1.2rem; }
+  .date { font: 700 .72rem/1 var(--f-mono); color: var(--pale); letter-spacing: .08em; margin-bottom: 1rem; }
   .foot { margin-top: auto; padding-top: 1.4rem; }
-  .dl { display: inline-flex; gap: .6rem; align-items: baseline; font-size: .85rem; color: var(--warm); border-bottom: 1px solid currentColor; padding-bottom: .15rem; }
-  .dl span { font: 400 .68rem var(--font-mono); color: var(--dim); }
-  .soon { font: 400 .7rem/1 var(--font-mono); color: var(--dim); letter-spacing: .06em; }
+  .dl { display: inline-flex; gap: .6rem; align-items: baseline; font-size: .85rem; color: var(--or); border-bottom: 1px solid currentColor; padding-bottom: .15rem; }
+  .dl span { font: 700 .68rem var(--f-mono); color: var(--pale); }
+  .soon { font: 700 .7rem/1 var(--f-mono); color: var(--pale); letter-spacing: .06em; }
 
-  .links { border-top: 1px solid var(--line); }
-  .link-list { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 1px solid var(--line); }
-  .link-list li { border-bottom: 1px solid var(--line); }
+  .links { border-top: 1px solid var(--trait); }
+  .link-list { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 1px solid var(--trait); }
+  .link-list li { border-bottom: 1px solid var(--trait); }
   .link-list a { display: grid; grid-template-columns: minmax(10rem, 1fr) 10rem 2fr 1.5rem; gap: 1rem; align-items: baseline; padding: 1.4rem 0; }
-  .ln { font: 300 1.7rem/1.1 var(--font-title); }
-  .by { font: 400 .72rem/1 var(--font-mono); color: var(--dim); letter-spacing: .06em; }
-  .ld { color: var(--soft); font-size: .92rem; }
-  .arrow { color: var(--dim); transition: transform .3s, color .3s; }
-  .link-list a:hover .arrow { color: var(--warm); transform: translate(3px, -3px); }
+  .ln { font: 800 24px/1.15 var(--f-display); }
+  .by { font: 700 .72rem/1 var(--f-mono); color: var(--pale); letter-spacing: .06em; }
+  .ld { color: var(--sourd); font-size: .92rem; }
+  .arrow { color: var(--pale); transition: transform .3s, color .3s; }
+  .link-list a:hover .arrow { color: var(--or); transform: translate(3px, -3px); }
   @media (max-width: 760px) {
     .link-list a { grid-template-columns: 1fr 1.5rem; }
     .by, .ld { grid-column: 1; }

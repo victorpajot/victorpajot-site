@@ -32,8 +32,8 @@ const items = (
     ) : (
       <div class="masonry" id="photos">
         {items.map((p, i) => (
-          <a class="aberration-host" href={p.full} data-pswp-width={p.w} data-pswp-height={p.h} data-cropped="false">
-            <img class="aberration" src={p.thumb} width={p.meta.width} height={p.meta.height} alt={p.fr || p.en || ''} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+          <a href={p.full} data-pswp-width={p.w} data-pswp-height={p.h} data-cropped="false">
+            <img src={p.thumb} width={p.meta.width} height={p.meta.height} alt={p.fr || p.en || ''} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
           </a>
         ))}
       </div>
@@ -54,5 +54,5 @@ const items = (
   .masonry { columns: 3 280px; column-gap: 1rem; }
   .masonry a { display: block; margin-bottom: 1rem; break-inside: avoid; border-radius: 8px; overflow: hidden; }
   .masonry img { width: 100%; }
-  .empty { font: 400 .8rem/1 var(--font-mono); color: var(--dim); letter-spacing: .1em; text-align: center; padding: 4rem 0; }
+  .empty { font: 700 .8rem/1 var(--f-mono); color: var(--pale); letter-spacing: .1em; text-align: center; padding: 4rem 0; }
 </style>

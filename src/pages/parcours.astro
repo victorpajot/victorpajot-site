@@ -92,18 +92,18 @@ const tools = ['Houdini', 'Maya', 'USD', 'Arnold', 'RenderMan', 'Nuke', 'Python'
 
 <style>
   .timeline { list-style: none; margin: 0; padding: 0; position: relative; }
-  .timeline::before { content: ''; position: absolute; left: 9rem; top: 0; bottom: 0; width: 1px; background: linear-gradient(180deg, var(--warm), var(--line) 30%, var(--line) 80%, transparent); }
+  .timeline::before { content: ''; position: absolute; left: 9rem; top: 0; bottom: 0; width: 1px; background: var(--trait); }
   .timeline > li { display: grid; grid-template-columns: 9rem 1fr; gap: 0 2.5rem; padding-bottom: clamp(2.2rem, 5vw, 3.2rem); position: relative; }
-  .timeline > li::before { content: ''; position: absolute; left: calc(9rem - 4px); top: .55rem; width: 9px; height: 9px; border-radius: 50%; background: var(--warm); box-shadow: 0 0 12px 3px rgba(240, 180, 90, .45); }
-  .when { font: 400 .8rem/1.6 var(--font-mono); color: var(--soft); display: flex; flex-direction: column; padding-right: 1rem; }
-  .to { color: var(--dim); }
+  .timeline > li::before { content: ''; position: absolute; left: calc(9rem - 4px); top: .55rem; width: 9px; height: 9px; border-radius: 50%; background: var(--or); box-shadow: 0 0 0 4px var(--encre); }
+  .when { font: 700 .8rem/1.6 var(--f-mono); color: var(--sourd); display: flex; flex-direction: column; padding-right: 1rem; }
+  .to { color: var(--pale); }
   .what { padding-left: 1.5rem; }
   .what h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); margin-bottom: .2rem; }
-  .company { color: var(--warm); margin-bottom: .3rem; font-size: .95rem; }
-  .films { font: 400 .75rem/1.6 var(--font-mono); color: var(--dim); letter-spacing: .03em; }
-  .what ul { margin: .6rem 0 0; padding-left: 1.1rem; color: var(--soft); }
+  .company { color: var(--or); margin-bottom: .3rem; font-size: .95rem; }
+  .films { font: 700 .75rem/1.6 var(--f-mono); color: var(--pale); letter-spacing: .03em; }
+  .what ul { margin: .6rem 0 0; padding-left: 1.1rem; color: var(--sourd); }
   .what li { margin-bottom: .25rem; }
-  .what li::marker { color: var(--warm); }
+  .what li::marker { color: var(--or); }
   @media (max-width: 640px) {
     .timeline::before { left: 4px; }
     .timeline > li { grid-template-columns: 1fr; padding-left: 1.6rem; }
@@ -111,6 +111,6 @@ const tools = ['Houdini', 'Maya', 'USD', 'Arnold', 'RenderMan', 'Nuke', 'Python'
     .when { flex-direction: row; gap: .5rem; }
     .what { padding-left: 0; }
   }
-  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2.5rem; border-top: 1px solid var(--line); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2.5rem; border-top: 1px solid var(--trait); }
   .two h3 { margin-bottom: .2rem; }
 </style>
