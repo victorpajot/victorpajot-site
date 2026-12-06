@@ -52,24 +52,7 @@ variantes = [charger(f) for f in sorted(glob.glob(str(ROOT / 'src/assets/films/v
 films = [x for pair in zip(affiches, variantes[::3]) for x in pair] + affiches
 ecrire('filmographie', mosaique(films, PAYSAGE, 5, 2 / 3), mosaique(films[5:], PORTRAIT, 2, 2 / 3))
 
-# Ressources : vignettes des masterclass.
-mc = ['sampling', 'global-illumination', 'sources-lumineuses', 'shading', 'volumetrics', 'hair', 'color-management']
-vign = []
-for n in range(1, 10):
-    for s in mc:
-        f = ROOT / f'public/masterclass/{s}/vignette-{n}.webp'
-        if f.exists():
-            vign.append(charger(f))
-ecrire('ressources', mosaique(vign, PAYSAGE, 4, 16 / 9), mosaique(vign[3:], PORTRAIT, 1, 16 / 9, decalage=0.35))
-
-# Projets : captures d'Alpha Lyca et d'Antoine VIT.
-proj = []
-al = sorted(glob.glob(str(ROOT / 'public/projets/alphalyca/[0-9].webp')))
-av = sorted(glob.glob(str(ROOT / 'public/projets/antoine-vit/[0-9].webp')))
-for i in range(max(len(al), len(av))):
-    if i < len(al): proj.append(charger(al[i]))
-    if i < len(av): proj.append(charger(av[i]))
-ecrire('projets', mosaique(proj, PAYSAGE, 3, 16 / 9), mosaique(proj[2:], PORTRAIT, 1, 16 / 9, decalage=0.35))
+# Ressources et Projets : cartes titrées, voir scripts/make_bannieres_cartes.mjs.
 
 # Photos : Mafate en paysage, une photo verticale en portrait.
 ecrire('photos', ImageOps.fit(charger(ROOT / 'src/assets/photos/mafate.jpg'), PAYSAGE, Image.LANCZOS, centering=(0.5, 0.45)),

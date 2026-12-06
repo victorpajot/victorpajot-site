@@ -22,7 +22,7 @@ const list = await Promise.all(bannieres.map(async (b) => {
           {b.meta ? (
             <picture>
             {b.portrait && <source media="(orientation: portrait)" srcset={b.portrait.srcSet.attribute} sizes="100vw" type="image/webp" />}
-            <Image src={b.meta} alt="" widths={[640, 960, 1440, 2400]} sizes="(max-width: 1120px) 100vw, 1072px" style={b.position ? `object-position:${b.position}` : undefined} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />
+            <Image src={b.meta} alt="" widths={[640, 960, 1440, 2400]} sizes="(max-width: 1120px) 100vw, 1072px" style={[b.position && `object-position:${b.position}`, b.ajuste === 'contain' && 'object-fit:contain'].filter(Boolean).join(';') || undefined} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />
             </picture>
           ) : (
             <span class="provisoire">
