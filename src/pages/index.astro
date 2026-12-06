@@ -1,6 +1,7 @@
 ---
 import Base from '@/layouts/Base.astro';
 import Poster from '@/components/Poster.astro';
+import Banniere from '@/components/Banniere.astro';
 import T from '@/components/T.astro';
 import { films } from '@/data/films';
 
@@ -13,6 +14,8 @@ const chapters = [
 ];
 ---
 <Base>
+  <Banniere />
+
   <section class="wrap films">
     <span class="kicker"><T en="Films I worked on" fr="Les films sur lesquels j'ai travaillé" /></span>
     <div class="affiches">
