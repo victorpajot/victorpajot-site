@@ -33,7 +33,7 @@ const items = masterclasses.map((m) => {
           <ul class="tags">{m.topics.map((t) => <li>{t}</li>)}</ul>
           <div class="foot">
             {m.pdf ? (
-              <a class="dl" href={m.pdf} download><T en="Download PDF" fr="Télécharger le PDF" /> <span>{m.size}</span></a>
+              <a class="dl" href={m.pdf} target="_blank" rel="noopener"><T en="Read the slides" fr="Lire les slides" /> <span>PDF · {m.size}</span></a>
             ) : (
               <span class="soon"><T en="PDF coming soon" fr="PDF bientôt disponible" /></span>
             )}
