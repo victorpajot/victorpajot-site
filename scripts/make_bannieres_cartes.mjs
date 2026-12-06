@@ -1,8 +1,10 @@
 // Bannières de l'accueil pour Masterclass et Projets : grilles plein cadre de grandes cases titrées,
 // lisibles sur téléphone. Rendu HTML imprimé en JPEG par Playwright, aux polices du site.
 // Usage : node scripts/make_bannieres_cartes.mjs
-// Sortie : src/assets/bannieres/{ressources,projets}[-2..-4]-{paysage,portrait}.jpg, en haute définition
-// (paysage 3840 x 2288, portrait 1500 x 2050 : mise en page en 2400 et 1200 px, rendue à l'échelle 1,6 et 1,25).
+// Sortie : src/assets/bannieres/{ressources,projets}[-2..-4]-{paysage,portrait,portrait-court}.jpg, en haute
+// définition (paysage 3840 x 2288 ; téléphone 1500 x 2440 et 1500 x 2070, le site choisit le format le plus proche
+// du cadre : mise en page en 2400 et 1200 px, rendue à l'échelle 1,6 et 1,25).
+// Bord à bord, comme les photos : aucune marge extérieure, coins droits, filet fin entre les cases.
 // Images sources en haute définition dans scripts/sources/ (vignettes : scripts/make_vignettes.py ;
 // projets : captures 1920 x 1080 des deux sites).
 import { createRequire } from 'node:module';
@@ -15,6 +17,10 @@ const { chromium } = createRequire(import.meta.url)('playwright'); // Playwright
 const root = path.resolve('.');
 const url = (p) => pathToFileURL(path.join(root, p)).href;
 const FOND = '#151A30';
+// Filet entre les cases (px de mise en page) : même épaisseur que dans les triptyques de photos.
+const filet = (W) => (W > 1500 ? 16 : 14);
+// Marge intérieure des textes : un peu plus large sur téléphone, où le cadre peut rogner 2 à 3 % du bord.
+const bord = (W, t) => (W > 1500 ? t * 0.6 : t * 0.9);
 
 // Masterclass (fichiers « ressources-* », ancien nom de la rubrique) : les masterclass qui ont un lecteur, avec le nombre de questions de leur quiz
 // (lu dans src/data/quiz/<slug>.json), plus une carte de synthèse. La grille remplit tout le cadre.
@@ -38,16 +44,16 @@ const pageRessources = (cols, W, H, t, ressources) => `<!doctype html><html><hea
 @font-face { font-family: B; font-weight: 500 800; src: url(${url('public/fonts/bricolage-grotesque-500-800.woff2')}); }
 @font-face { font-family: M; font-weight: 500 700; src: url(${url('public/fonts/jetbrains-mono-500-700.woff2')}); }
 html, body { margin: 0; width: ${W}px; height: ${H}px; background: ${FOND}; }
-.g { box-sizing: border-box; width: ${W}px; height: ${H}px; padding: ${t * 0.45}px; display: grid; grid-template-columns: repeat(${cols}, 1fr); grid-auto-rows: 1fr; gap: ${t * 0.4}px; }
-.c { position: relative; border-radius: ${t * 0.45}px; overflow: hidden; background: #1C2240; min-height: 0; }
+.g { box-sizing: border-box; width: ${W}px; height: ${H}px; display: grid; grid-template-columns: repeat(${cols}, 1fr); grid-auto-rows: 1fr; gap: ${filet(W)}px; }
+.c { position: relative; overflow: hidden; background: #1C2240; min-height: 0; }
 .c img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .c::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,9,20,.94) 0%, rgba(8,9,20,.6) 34%, rgba(8,9,20,0) 62%); }
-.t { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: ${t * 0.55}px ${t * 0.6}px; }
+.t { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: ${t * 0.55}px ${bord(W, t)}px ${bord(W, t) * 0.95}px; }
 .t b { display: block; font: 800 ${t}px/1.05 B; color: #F4EBDD; }
 .l { display: flex; align-items: center; gap: ${t * 0.3}px; margin-top: ${t * 0.3}px; font: 700 ${t * 0.36}px/1 M; letter-spacing: .08em; text-transform: uppercase; }
 .a { color: #B9BEDA; }
 .q { padding: ${t * 0.16}px ${t * 0.3}px; border: 2px solid #F2C14E; border-radius: 999px; color: #F2C14E; white-space: nowrap; }
-.s { display: flex; flex-direction: column; justify-content: center; padding: ${t * 0.7}px; border: 2px solid #F2C14E; box-sizing: border-box; }
+.s { display: flex; flex-direction: column; justify-content: center; padding: ${bord(W, t) * 1.15}px; box-sizing: border-box; }
 .s::after { display: none; }
 .s i { font: 800 ${t * 2.3}px/1 B; font-style: normal; color: #F2C14E; }
 .s span { font: 700 ${t * 0.42}px/1.3 M; letter-spacing: .08em; text-transform: uppercase; color: #F4EBDD; margin: ${t * 0.1}px 0 ${t * 0.5}px; }
@@ -70,15 +76,15 @@ const pageProjets = (cartes, cols, W, H, t) => `<!doctype html><html><head><meta
 @font-face { font-family: B; font-weight: 500 800; src: url(${url('public/fonts/bricolage-grotesque-500-800.woff2')}); }
 @font-face { font-family: M; font-weight: 500 700; src: url(${url('public/fonts/jetbrains-mono-500-700.woff2')}); }
 html, body { margin: 0; width: ${W}px; height: ${H}px; background: ${FOND}; }
-.g { box-sizing: border-box; width: ${W}px; height: ${H}px; padding: ${t * 0.45}px; display: grid; grid-template-columns: repeat(${cols}, 1fr); ${cols === 1 ? 'grid-template-rows: 1.45fr 1.45fr .7fr;' : 'grid-auto-rows: 1fr;'} gap: ${t * 0.4}px; }
-.c { position: relative; display: flex; flex-direction: column; border-radius: ${t * 0.45}px; overflow: hidden; background: #1C2240; min-height: 0; }
+.g { box-sizing: border-box; width: ${W}px; height: ${H}px; display: grid; grid-template-columns: repeat(${cols}, 1fr); ${cols === 1 ? 'grid-template-rows: 1.45fr 1.45fr .7fr;' : 'grid-auto-rows: 1fr;'} gap: ${filet(W)}px; }
+.c { position: relative; display: flex; flex-direction: column; overflow: hidden; background: #1C2240; min-height: 0; }
 .c img { display: block; flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: top; }
-.t { padding: ${t * 0.45}px ${t * 0.6}px ${t * 0.5}px; border-top: 2px solid #2A3156; }
+.t { padding: ${t * 0.45}px ${bord(W, t)}px ${W > 1500 ? t * 0.5 : t * 0.7}px; border-top: 2px solid #2A3156; }
 .t b { display: block; font: 800 ${t}px/1.05 B; color: #F4EBDD; }
 .l { display: flex; align-items: center; gap: ${t * 0.3}px; margin-top: ${t * 0.3}px; font: 700 ${t * 0.36}px/1 M; letter-spacing: .08em; text-transform: uppercase; }
 .a { color: #B9BEDA; }
 .q { padding: ${t * 0.16}px ${t * 0.3}px; border: 2px solid #F2C14E; border-radius: 999px; color: #F2C14E; white-space: nowrap; }
-.s { display: flex; flex-direction: column; justify-content: center; padding: ${t * 0.7}px; border: 2px solid #F2C14E; box-sizing: border-box; }
+.s { display: flex; flex-direction: column; justify-content: center; padding: ${bord(W, t) * 1.15}px; box-sizing: border-box; }
 .s i { font: 800 ${t * (cols === 1 ? 1.5 : 2.3)}px/1 B; font-style: normal; color: #F2C14E; }
 .s b { font: 800 ${t * 0.62}px/1.2 B; color: #F4EBDD; margin-top: ${t * 0.2}px; }
 .s span { font: 700 ${t * 0.36}px/1.4 M; letter-spacing: .08em; text-transform: uppercase; color: #B9BEDA; margin-top: ${t * 0.4}px; }
@@ -88,8 +94,11 @@ html, body { margin: 0; width: ${W}px; height: ${H}px; background: ${FOND}; }
 const b = await chromium.launch();
 // Une page par format : mise en page identique, rendue plus finement (deviceScaleFactor).
 const pages = { paysage: await b.newPage({ deviceScaleFactor: 1.6 }), portrait: await b.newPage({ deviceScaleFactor: 1.25 }) };
+const page = (nom) => pages[nom.includes('portrait') ? 'portrait' : 'paysage'];
+// Téléphone : deux formats (voir make_bannieres.py), 1500 x 2440 et 1500 x 2070 une fois rendus.
+const HAUT = 1952, COURT = 1656;
 const rendreRessources = async (nom, cols, W, H, t, liste) => {
-  const p = pages[nom.split('-').pop()];
+  const p = page(nom);
   await p.setViewportSize({ width: W, height: H });
   const tmp = path.join(os.tmpdir(), `banniere-${nom}.html`);
   fs.writeFileSync(tmp, pageRessources(cols, W, H, t, liste));
@@ -100,10 +109,11 @@ const rendreRessources = async (nom, cols, W, H, t, liste) => {
 };
 for (let k = 0; k < LOOKS; k++) {
   await rendreRessources(`${nom('ressources', k)}-paysage`, 4, 2400, 1430, 56, looksRessources[k]);
-  await rendreRessources(`${nom('ressources', k)}-portrait`, 2, 1200, 1640, 50, looksRessources[k]);
+  await rendreRessources(`${nom('ressources', k)}-portrait`, 2, 1200, HAUT, 50, looksRessources[k]);
+  await rendreRessources(`${nom('ressources', k)}-portrait-court`, 2, 1200, COURT, 50, looksRessources[k]);
 }
 const rendreProjets = async (nom, cartes, cols, W, H, t) => {
-  const p = pages[nom.split('-').pop()];
+  const p = page(nom);
   await p.setViewportSize({ width: W, height: H });
   const tmp = path.join(os.tmpdir(), `banniere-${nom}.html`);
   fs.writeFileSync(tmp, pageProjets(cartes, cols, W, H, t));
@@ -114,6 +124,7 @@ const rendreProjets = async (nom, cartes, cols, W, H, t) => {
 };
 for (let k = 0; k < LOOKS; k++) {
   await rendreProjets(`${nom('projets', k)}-paysage`, looksProjets[k], 2, 2400, 1430, 62);
-  await rendreProjets(`${nom('projets', k)}-portrait`, looksProjets[k].slice(0, 2), 1, 1200, 1640, 54);
+  await rendreProjets(`${nom('projets', k)}-portrait`, looksProjets[k].slice(0, 2), 1, 1200, HAUT, 54);
+  await rendreProjets(`${nom('projets', k)}-portrait-court`, looksProjets[k].slice(0, 2), 1, 1200, COURT, 54);
 }
 await b.close();

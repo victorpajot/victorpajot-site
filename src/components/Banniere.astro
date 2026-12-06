@@ -17,10 +17,14 @@ const list = await Promise.all(bannieres.flatMap((b, theme) => {
   return bases.map(async (base) => {
     const src = base ? media(`${base}-paysage.jpg`) : undefined;
     const p = base ? media(`${base}-portrait.jpg`) : undefined;
+    // Grilles : second format pour téléphone, moins haut ; le script choisit le plus proche du cadre.
+    const c = base ? media(`${base}-portrait-court.jpg`) : undefined;
     return {
       ...b, theme,
       paysage: src ? await getImage({ src, widths: [640, 960, 1440, 2400, 3840], format: 'webp' }) : undefined,
       portrait: p ? await getImage({ src: p, widths: [600, 900, 1200, 1500], format: 'webp' }) : undefined,
+      court: c ? await getImage({ src: c, widths: [600, 900, 1200, 1500], format: 'webp' }) : undefined,
+      ratio: p ? p.width / p.height : undefined, ratioCourt: c ? c.width / c.height : undefined,
       w: src?.width, h: src?.height,
     };
   });
@@ -36,7 +40,7 @@ const premier = list[0];
         <span class="cadre">
           {b.paysage ? (
             <picture>
-              {b.portrait && <source media="(orientation: portrait)" data-srcset={b.portrait.srcSet.attribute} sizes="100vw" type="image/webp" />}
+              {b.portrait && <source media="(orientation: portrait)" data-srcset={b.portrait.srcSet.attribute} data-ratio={b.ratio?.toFixed(3)} data-srcset-court={b.court?.srcSet.attribute} data-ratio-court={b.ratioCourt?.toFixed(3)} sizes="100vw" type="image/webp" />}
               <img data-src={b.paysage.src} data-srcset={b.paysage.srcSet.attribute} sizes="min(100vw, calc((100vh - 190px) * 1.68))" width={b.w} height={b.h} alt="" decoding="async" style={style(b)} />
             </picture>
           ) : (
@@ -64,6 +68,23 @@ const premier = list[0];
   </div>
   <!-- Tout de suite après la scène : un look de la première rubrique tiré au hasard, chargé sans attendre. -->
   <script is:inline>
+    // Pose les adresses d'un look. Sur téléphone, les grilles existent en deux formats : on prend le plus
+    // proche du cadre réel (sa hauteur dépend du téléphone et du navigateur), pour remplir sans vide ni
+    // rognage. Si aucun ne convient (petit écran presque carré, tablette), l'image est montrée entière.
+    window.poseLook = (d) => {
+      const cadre = d.querySelector('.cadre'), img = d.querySelector('img');
+      const r = cadre.clientHeight ? cadre.clientWidth / cadre.clientHeight : 0;
+      const ecart = (x) => Math.abs(Math.log(r / Number(x)));
+      d.querySelectorAll('[data-srcset]').forEach((n) => {
+        const s = n.dataset;
+        if (s.srcsetCourt && r) {
+          const court = ecart(s.ratioCourt) < ecart(s.ratio);
+          n.srcset = court ? s.srcsetCourt : s.srcset;
+          if (matchMedia('(orientation: portrait)').matches && ecart(court ? s.ratioCourt : s.ratio) > 0.09) img.style.objectFit = 'contain';
+        } else n.srcset = s.srcset;
+      });
+      img.src = img.dataset.src;
+    };
     (() => {
       const scene = document.currentScript.previousElementSibling;
       const looks = scene.querySelectorAll('.diapo[data-theme="0"]');
@@ -72,8 +93,7 @@ const premier = list[0];
       const img = d.querySelector('img');
       if (img) {
         img.fetchPriority = 'high';
-        d.querySelectorAll('[data-srcset]').forEach((n) => { n.srcset = n.dataset.srcset; });
-        img.src = img.dataset.src;
+        window.poseLook(d);
         d.dataset.pret = '1';
       }
       d.classList.add('on');
@@ -109,8 +129,7 @@ const premier = list[0];
       if (!img) return Promise.resolve();
       if (!d.dataset.pret) {
         d.dataset.pret = '1';
-        d.querySelectorAll<HTMLImageElement | HTMLSourceElement>('[data-srcset]').forEach((n) => { n.srcset = n.dataset.srcset!; });
-        img.src = img.dataset.src!;
+        (window as unknown as { poseLook: (d: HTMLElement) => void }).poseLook(d);
       }
       return img.decode().catch(() => {});
     };

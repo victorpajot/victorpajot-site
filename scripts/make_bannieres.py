@@ -1,8 +1,9 @@
 """Bannières de l'accueil, en deux formats : paysage (ordinateur) et portrait (téléphone).
 Usage : python3 scripts/make_bannieres.py
 Chaque rubrique a quatre looks (<rubrique>, <rubrique>-2, -3, -4) ; le site en tire deux au hasard à chaque passage.
-Sortie : src/assets/bannieres/<rubrique>-paysage.jpg (3840 x 2288) et -portrait.jpg (1500 x 2500).
-Mosaïques en colonnes décalées, sur le principe du mur d'affiches."""
+Sortie : src/assets/bannieres/<rubrique>-paysage.jpg (3840 x 2288), -portrait.jpg (téléphone, format haut)
+et, pour les grilles, -portrait-court.jpg (téléphone, format moins haut : le site choisit le plus proche du cadre).
+Tout est monté bord à bord : aucune marge extérieure, coins droits, même filet fin entre les images."""
 import glob
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageOps
@@ -13,6 +14,10 @@ FOND = (12, 14, 26)
 # Le cadre paysage du site a exactement ce format (2400 x 1430, voir Banniere.astro) : rien n'est recadré.
 # Haute définition pour les grands écrans : 3840 px de large, à la limite des affiches sources (780 px).
 PAYSAGE, PORTRAIT = (3840, 2288), (1500, 2500)
+# Grilles sur téléphone : deux formats, car la hauteur du cadre varie d'un téléphone à l'autre
+# (0,615 = Android courant, 0,725 = iPhone dans Safari). Mêmes valeurs dans make_bannieres_cartes.mjs.
+PORTRAIT_HAUT, PORTRAIT_COURT = (1500, 2440), (1500, 2070)
+FILET = 26                           # filet entre les images, pour 3840 px de large
 
 
 def charger(f):
@@ -40,8 +45,10 @@ def mosaique(images, taille, cols, ratio, gap=18, decalage=0.5, marge=18):
     return out
 
 
-def ecrire(nom, paysage, portrait):
-    for suffixe, im in (('paysage', paysage), ('portrait', portrait)):
+def ecrire(nom, paysage, portrait, court=None):
+    for suffixe, im in (('paysage', paysage), ('portrait', portrait), ('portrait-court', court)):
+        if im is None:
+            continue
         dst = OUT / f'{nom}-{suffixe}.jpg'
         im.save(dst, quality=86, optimize=True, progressive=True)
         print(dst.relative_to(ROOT), im.size)
@@ -49,7 +56,7 @@ def ecrire(nom, paysage, portrait):
 
 # Films : une affiche par film, sans doublon, dans l'ordre de src/data/films.ts.
 # Paysage : grille 5 x 2 (9 films + la tuile Mac Guff). Portrait : grille 3 x 3 (les 9 films).
-# Affichées en « contain » (ajuste dans src/data/bannieres.ts) : aucune affiche coupée.
+# Bord à bord : les affiches remplissent tout le cadre, recadrées de quelques % au plus.
 import re
 # Lignes commentées de films.ts ignorées (films retirés du site), ainsi que les films sans affiche.
 actives = [l for l in (ROOT / 'src/data/films.ts').read_text().splitlines() if not l.lstrip().startswith('//')]
@@ -64,17 +71,16 @@ def affiche(s, look=0):
 longs = [s for s in slugs if s != 'mac-guff-ligne']
 
 
-def grille(liste, cols, largeur, variante=0):
-    gap, marge = round(largeur * 20 / 2400 * (1 if cols > 3 else 2)), round(largeur * 24 / 2400 * (1 if cols > 3 else 2))
-    w = (largeur - 2 * marge - (cols - 1) * gap) // cols
-    h = w * 3 // 2
+def grille(liste, cols, taille, variante=0):
+    W, H = taille
+    gap = max(8, round(W * FILET / 3840 * (1 if cols > 3 else 2)))
     rangs = -(-len(liste) // cols)
-    out = Image.new('RGB', (largeur, 2 * marge + rangs * h + (rangs - 1) * gap), (21, 26, 48))
+    xs = [round(c * (W + gap) / cols) for c in range(cols + 1)]
+    ys = [round(r * (H + gap) / rangs) for r in range(rangs + 1)]
+    out = Image.new('RGB', taille, (21, 26, 48))
     for k, s in enumerate(liste):
-        im = ImageOps.fit(affiche(s, variante), (w, h), Image.LANCZOS)
-        masque = Image.new('L', im.size, 0)
-        ImageDraw.Draw(masque).rounded_rectangle([0, 0, w - 1, h - 1], radius=round(w * 0.04), fill=255)
-        out.paste(im, (marge + (k % cols) * (w + gap), marge + (k // cols) * (h + gap)), masque)
+        c, r = k % cols, k // cols
+        out.paste(ImageOps.fit(affiche(s, variante), (xs[c + 1] - xs[c] - gap, ys[r + 1] - ys[r] - gap), Image.LANCZOS), (xs[c], ys[r]))
     return out
 
 
@@ -82,12 +88,12 @@ def grille(liste, cols, largeur, variante=0):
 LOOKS = 4
 nom = lambda base, k: base if k == 0 else f'{base}-{k + 1}'
 for k in range(LOOKS):
-    ecrire(nom('filmographie', k), grille(longs + ['mac-guff-ligne'], 5, PAYSAGE[0], k), grille(longs, 3, PORTRAIT[0], k))
+    ecrire(nom('filmographie', k), grille(longs + ['mac-guff-ligne'], 5, PAYSAGE, k), grille(longs, 3, PORTRAIT_HAUT, k), grille(longs, 3, PORTRAIT_COURT, k))
 
 # Masterclass et Projets : cartes titrées, voir scripts/make_bannieres_cartes.mjs.
 
 # Photos : uniquement des photos verticales. Paysage : triptyque de trois photos ; portrait : une seule.
-def triptyque(noms, taille=PAYSAGE, gap=26):
+def triptyque(noms, taille=PAYSAGE, gap=FILET):
     W, H = taille
     w = (W - 2 * gap) // 3
     out = Image.new('RGB', taille, (21, 26, 48))
