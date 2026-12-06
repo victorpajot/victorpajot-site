@@ -52,3 +52,4 @@ Nom de domaine : une fois `victorpajot.com` acheté chez Cloudflare (même compt
 | Images des tuiles Ressources (fondu toutes les 3 s) | liste par masterclass dans `src/data/vignettes.json`, puis `python3 scripts/make_vignettes.py <slug>=<fichier.pptx> …` (les PPTX d'origine servent aux images en pleine définition) |
 | Tuile Mac Guff Ligne (pubs & court) | entrée `mac-guff-ligne` dans `src/data/films.ts` ; mosaïque : `python3 scripts/make_mosaique.py mac-guff-ligne img1 img2 [img3 img4]` |
 | CV PDF (FR/EN) | page `src/pages/cv.astro` (données de `src/data/parcours.ts`), puis `npm run build && node scripts/make_cv.mjs && npm run build` ; LinkedIn : `linkedin` dans `src/data/site.ts` |
+| Bannières de l’accueil (paysage + portrait téléphone) | `python3 scripts/make_bannieres.py` (mosaïques depuis affiches, vignettes, captures de projets, photos), réglages dans `src/data/bannieres.ts` |

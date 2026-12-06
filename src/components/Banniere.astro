@@ -3,12 +3,16 @@
 // nom de la rubrique sous l'image entre deux flèches. Défilement automatique (5 s,
 // fondu enchaîné), en pause quand la souris est dessus, quand l'onglet est caché ou
 // quand le visiteur a demandé moins d'animations. Balayage au doigt sur mobile.
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import T from '@/components/T.astro';
 import { bannieres } from '@/data/bannieres';
 import { media } from '@/lib/media';
 
-const list = bannieres.map((b) => ({ ...b, meta: b.image ? media(b.image) : undefined }));
+const list = await Promise.all(bannieres.map(async (b) => {
+  const p = b.portrait ? media(b.portrait) : undefined;
+  const portrait = p ? await getImage({ src: p, widths: [600, 900, 1200], width: 1200, format: 'webp' }) : undefined;
+  return { ...b, meta: b.image ? media(b.image) : undefined, portrait };
+}));
 ---
 <div class="banniere wrap">
   <div class="scene" data-bannieres>
@@ -16,7 +20,10 @@ const list = bannieres.map((b) => ({ ...b, meta: b.image ? media(b.image) : unde
       <a class:list={['diapo', { on: i === 0 }]} href={b.href} aria-hidden={i === 0 ? undefined : 'true'} tabindex={i === 0 ? undefined : -1}>
         <span class="cadre">
           {b.meta ? (
-            <Image src={b.meta} alt="" widths={[640, 960, 1440, 2400]} sizes="(orientation: portrait) 230vh, (max-width: 1120px) 100vw, 1072px" style={b.position ? `object-position:${b.position}` : undefined} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />
+            <picture>
+            {b.portrait && <source media="(orientation: portrait)" srcset={b.portrait.srcSet.attribute} sizes="100vw" type="image/webp" />}
+            <Image src={b.meta} alt="" widths={[640, 960, 1440, 2400]} sizes="(max-width: 1120px) 100vw, 1072px" style={b.position ? `object-position:${b.position}` : undefined} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />
+            </picture>
           ) : (
             <span class="provisoire">
               <b><T en={b.en} fr={b.fr} /></b>
@@ -85,6 +92,7 @@ const list = bannieres.map((b) => ({ ...b, meta: b.image ? media(b.image) : unde
   .diapo.on { opacity: 1; visibility: visible; transition: opacity 1s cubic-bezier(.37, 0, .63, 1), visibility 0s; z-index: 1; }
   /* Plein écran : la bannière occupe la hauteur de la fenêtre, moins l'en-tête et le nom de la rubrique. */
   .cadre { display: block; height: max(320px, calc(100svh - var(--haut-banniere, 190px))); }
+  .cadre picture { display: contents; }
   .cadre :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
   /* Fond provisoire, en attendant une photo : titre et phrase de la rubrique. */
   .provisoire { height: 100%; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center;
