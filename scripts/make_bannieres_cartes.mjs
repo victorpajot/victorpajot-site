@@ -1,8 +1,7 @@
-// Bannières « cartes » de l'accueil (Ressources, Projets) : quelques grandes images titrées,
+// Bannières de l'accueil pour Ressources et Projets : grilles plein cadre de grandes cases titrées,
 // lisibles sur téléphone. Rendu HTML imprimé en JPEG par Playwright, aux polices du site.
 // Usage : node scripts/make_bannieres_cartes.mjs
 // Sortie : src/assets/bannieres/{ressources,projets}-{paysage,portrait}.jpg
-// Affichées en « contain » sur le fond de la bannière (voir src/data/bannieres.ts, ajuste).
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -49,38 +48,34 @@ html, body { margin: 0; width: ${W}px; height: ${H}px; background: ${FOND}; }
 </style></head><body><div class="g">${ressources.map((c) => `<div class="c"><img src="${url(c.img)}"><div class="t"><b>${c.titre}</b><div class="l"><span class="a">${c.annee}</span><span class="q">Quiz · ${c.quiz}</span></div></div></div>`).join('')}
 <div class="c s"><i>${ressources.length + 1}</i><span>masterclass</span><i>${totalQuiz}</i><span>questions de quiz</span></div></div></body></html>`;
 
-const pr = (dir, n, titre, sous) => ({ img: `public/projets/${dir}/${n}.webp`, titre, sous });
+// Projets : même principe, plein cadre. Une case par capture, plus une case texte pour AM (pas de visuel).
+const pr = (dir, n, titre, genre, lien) => ({ img: `public/projets/${dir}/${n}.webp`, titre, genre, lien });
 const projets = [
-  pr('alphalyca', 1, 'Alpha Lyca', 'alphalyca.com'),
-  pr('antoine-vit', 3, 'Antoine VIT', 'antoine-vit.com'),
-  pr('alphalyca', 3, 'Alpha Lyca', 'alphalyca.com'),
-  pr('antoine-vit', 1, 'Antoine VIT', 'antoine-vit.com'),
+  pr('alphalyca', 1, 'Alpha Lyca', 'Jeu', 'alphalyca.com'),
+  pr('antoine-vit', 3, 'Antoine VIT', 'Site web', 'antoine-vit.com'),
+  pr('alphalyca', 6, 'Alpha Lyca', 'Jeu', 'alphalyca.com'),
 ];
-
-const page = (cartes, cols, W, H, titre, ratio) => `<!doctype html><html><head><meta charset="utf-8"><style>
+const pageProjets = (cartes, cols, W, H, t) => `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face { font-family: B; font-weight: 500 800; src: url(${url('public/fonts/bricolage-grotesque-500-800.woff2')}); }
 @font-face { font-family: M; font-weight: 500 700; src: url(${url('public/fonts/jetbrains-mono-500-700.woff2')}); }
-html, body { margin: 0; width: ${W}px; min-height: ${H}px; background: ${FOND}; }
-.g { box-sizing: border-box; width: 100%; min-height: ${H}px; padding: ${Math.round(W * 0.035)}px; display: grid; grid-template-columns: repeat(${cols}, 1fr); gap: ${Math.round(W * 0.025)}px; align-content: center; }
-.c { border-radius: ${Math.round(W * 0.018)}px; overflow: hidden; background: #1C2240; border: 2px solid #2A3156; }
-.c img { display: block; width: 100%; aspect-ratio: ${ratio}; object-fit: cover; object-position: top; }
-.t { padding: ${titre * 0.55}px ${titre * 0.8}px ${titre * 0.7}px; }
-.t b { display: block; font: 800 ${titre}px/1.05 B; color: #F4EBDD; }
-.t span { display: block; margin-top: ${titre * 0.3}px; font: 700 ${titre * 0.42}px/1 M; letter-spacing: .12em; text-transform: uppercase; color: #F2C14E; }
-</style></head><body><div class="g">${cartes.map((c) => `<div class="c"><img src="${url(c.img)}"><div class="t"><b>${c.titre}</b><span>${c.sous}</span></div></div>`).join('')}</div></body></html>`;
+html, body { margin: 0; width: ${W}px; height: ${H}px; background: ${FOND}; }
+.g { box-sizing: border-box; width: ${W}px; height: ${H}px; padding: ${t * 0.45}px; display: grid; grid-template-columns: repeat(${cols}, 1fr); ${cols === 1 ? 'grid-template-rows: 1.45fr 1.45fr .7fr;' : 'grid-auto-rows: 1fr;'} gap: ${t * 0.4}px; }
+.c { position: relative; display: flex; flex-direction: column; border-radius: ${t * 0.45}px; overflow: hidden; background: #1C2240; min-height: 0; }
+.c img { display: block; flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: top; }
+.t { padding: ${t * 0.45}px ${t * 0.6}px ${t * 0.5}px; border-top: 2px solid #2A3156; }
+.t b { display: block; font: 800 ${t}px/1.05 B; color: #F4EBDD; }
+.l { display: flex; align-items: center; gap: ${t * 0.3}px; margin-top: ${t * 0.3}px; font: 700 ${t * 0.36}px/1 M; letter-spacing: .08em; text-transform: uppercase; }
+.a { color: #B9BEDA; }
+.q { padding: ${t * 0.16}px ${t * 0.3}px; border: 2px solid #F2C14E; border-radius: 999px; color: #F2C14E; white-space: nowrap; }
+.s { display: flex; flex-direction: column; justify-content: center; padding: ${t * 0.7}px; border: 2px solid #F2C14E; box-sizing: border-box; }
+.s i { font: 800 ${t * (cols === 1 ? 1.5 : 2.3)}px/1 B; font-style: normal; color: #F2C14E; }
+.s b { font: 800 ${t * 0.62}px/1.2 B; color: #F4EBDD; margin-top: ${t * 0.2}px; }
+.s span { font: 700 ${t * 0.36}px/1.4 M; letter-spacing: .08em; text-transform: uppercase; color: #B9BEDA; margin-top: ${t * 0.4}px; }
+</style></head><body><div class="g">${cartes.map((c) => `<div class="c"><img src="${url(c.img)}"><div class="t"><b>${c.titre}</b><div class="l"><span class="q">${c.genre}</span><span class="a">${c.lien}</span></div></div></div>`).join('')}
+<div class="c s"><i>AM</i><b>Gestionnaire d'assets USD versionnés</b><span>Pipeline USD · Python · code ouvert prochainement</span></div></div></body></html>`;
 
 const b = await chromium.launch();
 const p = await b.newPage();
-const rendre = async (nom, cartes, cols, W, H, titre, ratio = '16 / 9') => {
-  await p.setViewportSize({ width: W, height: H });
-  const tmp = path.join(os.tmpdir(), `banniere-${nom}.html`);
-  fs.writeFileSync(tmp, page(cartes, cols, W, H, titre, ratio));
-  await p.goto(pathToFileURL(tmp).href, { waitUntil: 'load' });
-  await p.evaluate(() => document.fonts.ready);
-  const dst = `src/assets/bannieres/${nom}.jpg`;
-  await p.screenshot({ path: dst, type: 'jpeg', quality: 88, fullPage: true }); // hauteur minimale H, plus si le contenu dépasse
-  console.log(dst);
-};
 const rendreRessources = async (nom, cols, W, H, t) => {
   await p.setViewportSize({ width: W, height: H });
   const tmp = path.join(os.tmpdir(), `banniere-${nom}.html`);
@@ -92,6 +87,15 @@ const rendreRessources = async (nom, cols, W, H, t) => {
 };
 await rendreRessources('ressources-paysage', 4, 2400, 1580, 56);
 await rendreRessources('ressources-portrait', 2, 1200, 1640, 50);
-await rendre('projets-paysage', projets, 2, 2400, 1600, 66, '16 / 8');
-await rendre('projets-portrait', projets.slice(0, 2), 1, 1200, 2200, 70);
+const rendreProjets = async (nom, cartes, cols, W, H, t) => {
+  await p.setViewportSize({ width: W, height: H });
+  const tmp = path.join(os.tmpdir(), `banniere-${nom}.html`);
+  fs.writeFileSync(tmp, pageProjets(cartes, cols, W, H, t));
+  await p.goto(pathToFileURL(tmp).href, { waitUntil: 'load' });
+  await p.evaluate(() => document.fonts.ready);
+  await p.screenshot({ path: `src/assets/bannieres/${nom}.jpg`, type: 'jpeg', quality: 88 });
+  console.log(`src/assets/bannieres/${nom}.jpg`);
+};
+await rendreProjets('projets-paysage', projets, 2, 2400, 1580, 62);
+await rendreProjets('projets-portrait', projets.slice(0, 2), 1, 1200, 1640, 54);
 await b.close();
