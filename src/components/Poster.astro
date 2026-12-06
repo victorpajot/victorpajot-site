@@ -15,14 +15,14 @@ const img = mediaAny(`films/${film.slug}`);
     ) : (
       <div class="carton" role="img" aria-label={film.fr}>
         <span class="t"><T en={film.en} fr={film.fr} /></span>
-        <span class="y">{film.year}</span>
+        {film.year !== '—' && <span class="y">{film.year}</span>}
       </div>
     )}
   </div>
   {!compact && (
     <figcaption>
       <b><T en={film.en} fr={film.fr} /></b>
-      <span class="meta">{film.year}{film.kind && <> · <T {...film.kind} /></>}</span>
+      <span class="meta">{[film.year !== '—' && film.year].filter(Boolean)}{film.year !== '—' && film.kind && ' · '}{film.kind && <T {...film.kind} />}</span>
       <span class="role"><T {...film.role} /></span>
     </figcaption>
   )}
