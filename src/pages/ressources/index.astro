@@ -49,7 +49,7 @@ const items = masterclasses.map((m) => {
             <div class="foot">
               {m.quiz > 0 && <span class="badge-quiz">Quiz · {m.quiz} questions</span>}
               {m.pdf ? <a class="dl" href={m.pdf} target="_blank" rel="noopener">PDF <span>{m.size}</span></a> : !m.lecteur && <span class="soon"><T en="PDF coming soon" fr="PDF bientôt disponible" /></span>}
-              {m.lecteur && <span class="go" aria-hidden="true"><T en="Open" fr="Ouvrir" /> →</span>}
+              {m.lecteur && <span class="go" aria-hidden="true">→</span>}
             </div>
           </div>
         </article>
@@ -90,7 +90,8 @@ const items = masterclasses.map((m) => {
   .num { font: 700 .7rem/1 var(--f-mono); color: var(--or); letter-spacing: .15em; }
   .foot { margin-top: auto; padding-top: 1.4rem; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
   .badge-quiz { padding: .3rem .65rem; border-radius: 999px; border: 1px solid var(--or); color: var(--or); font: 700 .7rem/1 var(--f-mono); letter-spacing: .06em; }
-  .go { margin-left: auto; font: 700 .9rem/1 var(--f-display); color: var(--or); }
+  .go { margin-left: auto; font: 700 1.2rem/1 var(--f-display); color: var(--or); transition: transform .3s; }
+  .mc:hover .go { transform: translateX(4px); }
   .dl { position: relative; z-index: 2; }
   :global(.page-head) .note, .note { font-size: .9rem; color: var(--pale); }
   .date { font: 700 .72rem/1 var(--f-mono); color: var(--pale); letter-spacing: .08em; margin-bottom: 1rem; }
