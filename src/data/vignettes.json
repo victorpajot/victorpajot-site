@@ -1,5 +1,5 @@
 {
-  "_doc": "Vignette de chaque masterclass sur la page Ressources : numéro du slide et cadrage (fractions x0, y0, x1, y1 du slide). Relancer : python3 scripts/make_vignettes.py",
+  "_doc": "Vignette de chaque masterclass sur la page Ressources. Soit {slide, crop} (crop = fractions x0, y0, x1, y1 du slide), soit {pile: [...]} : images empilées, chacune {anim, frame} (image d'un GIF du lecteur, frame -1 = dernière) ou {slide}, avec son crop. Relancer : python3 scripts/make_vignettes.py",
   "sampling": {
     "slide": 9,
     "crop": [
@@ -10,12 +10,27 @@
     ]
   },
   "global-illumination": {
-    "slide": 2,
-    "crop": [
-      0.5,
-      0.32,
-      1.0,
-      0.81
+    "pile": [
+      {
+        "anim": "anim-fc7ae6a60b.webp",
+        "frame": 0,
+        "crop": [
+          0,
+          0.19,
+          1,
+          0.64
+        ]
+      },
+      {
+        "anim": "anim-fc7ae6a60b.webp",
+        "frame": -1,
+        "crop": [
+          0,
+          0.19,
+          1,
+          0.64
+        ]
+      }
     ]
   },
   "color-management": {

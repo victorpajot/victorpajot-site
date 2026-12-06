@@ -3,18 +3,37 @@ Source : public/masterclass/<slug>/NN.webp (produit par make_masterclass.py).
 Sortie : public/masterclass/<slug>/vignette.webp (960x540) et vignette-480.webp."""
 import json
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageSequence
 
 ROOT = Path(__file__).resolve().parent.parent
+def source(d, p):
+    if 'anim' in p:
+        frames = [f.convert('RGB').copy() for f in ImageSequence.Iterator(Image.open(d / p['anim']))]
+        return frames[p.get('frame', 0)]
+    return Image.open(d / f"{p['slide']:02d}.webp").convert('RGB')
+
+
+def cut(im, c):
+    W, H = im.size
+    return im.crop((int(c[0] * W), int(c[1] * H), int(c[2] * W), int(c[3] * H)))
+
+
 cfg = json.loads((ROOT / 'src/data/vignettes.json').read_text())
 for slug, v in cfg.items():
     if slug.startswith('_'):
         continue
     d = ROOT / 'public/masterclass' / slug
-    im = Image.open(d / f"{v['slide']:02d}.webp").convert('RGB')
-    W, H = im.size
-    x0, y0, x1, y1 = v['crop']
-    im = im.crop((int(x0 * W), int(y0 * H), int(x1 * W), int(y1 * H)))
+    if 'pile' in v:
+        parts = [cut(source(d, p), p['crop']) for p in v['pile']]
+        w = min(p.width for p in parts)
+        parts = [p.resize((w, round(p.height * w / p.width)), Image.LANCZOS) for p in parts]
+        G = 6
+        im = Image.new('RGB', (w, sum(p.height for p in parts) + G * (len(parts) - 1)), (12, 14, 26))
+        y = 0
+        for p in parts:
+            im.paste(p, (0, y)); y += p.height + G
+    else:
+        im = cut(source(d, v), v['crop'])
     # recadrage « cover » en 16:9 autour du centre
     w, h = im.size
     if w / h > 16 / 9:
