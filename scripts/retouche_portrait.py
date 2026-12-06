@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Portrait du parcours et du CV : pull et cou assombris, cadrage élargi.
+"""Portrait du parcours et du CV : retouche très légère et cadrage élargi.
 
 Entrées  : scripts/sources/portrait/original.jpg (photo du CV, noir et blanc)
            scripts/sources/portrait/tete.png     (masque tête, cheveux et cou)
            scripts/sources/portrait/bas.png      (masque cou et vêtements)
+           scripts/sources/portrait/cou.png      (masque du cou seul)
 Sortie   : src/assets/portrait/victor-pajot.jpg  (3:4)
 Usage    : python3 scripts/retouche_portrait.py      (numpy + opencv-python-headless)
 
-Le mur d'origine et le visage ne sont pas touchés. Seuls le pull et le cou sont
-assombris pour se détacher du mur. Le cadre gagne 170 px en haut et 150 px de chaque
-côté : le mur et le pull y sont prolongés par symétrie, puis floutés.
+Le mur d'origine et le visage ne sont pas touchés. Le cou est à peine assombri et le
+tee-shirt à peine éclairci (réglages validés par Victor le 2026-12-06 : rester discret).
+Le cadre gagne 170 px en haut et 150 px de chaque côté : le mur et le tee-shirt y sont
+prolongés par symétrie, puis floutés.
 """
 from pathlib import Path
 import cv2
@@ -18,10 +20,11 @@ import numpy as np
 RACINE = Path(__file__).resolve().parent.parent
 SRC = RACINE / 'scripts/sources/portrait'
 COTE, HAUT = 150, 170                # marges ajoutées (px)
-F_COU, F_PULL = 0.97, 0.937         # 1 = inchangé ; plus petit = plus sombre (15 % du premier essai 0.80 / 0.58)
+F_COU = (0.97, 0.937)                # cou : du menton vers le col (1 = inchangé, plus petit = plus sombre)
+F_PULL = 1.025                       # tee-shirt : très légèrement éclairci
 
 lire = lambda nom: cv2.imread(str(SRC / nom), 0).astype(np.float32)
-g0, tete0, bas0 = lire('original.jpg'), lire('tete.png') / 255, lire('bas.png') / 255
+g0, tete0, bas0, cou0 = lire('original.jpg'), lire('tete.png') / 255, lire('bas.png') / 255, lire('cou.png') / 255
 H0, W0 = g0.shape
 flou = lambda a, s: cv2.GaussianBlur(a, (0, 0), s)
 marges = lambda a, mode, **k: cv2.copyMakeBorder(a, HAUT, 0, COTE, COTE, mode, **k)
@@ -48,10 +51,11 @@ marge = flou(mur, 16) * (1 - pull) + flou(g, 14) * pull + grain * 0.85
 out = np.where(dehors, (mur * (1 - pull) + g * pull) * (1 - k) + marge * k, g)
 out = out * (1 - kh) + (flou(mur, 16) + grain * 0.85) * kh
 
-# Pull et cou assombris, en dégradé du menton vers le col.
-bas = np.maximum(marges(bas0, cv2.BORDER_CONSTANT, value=0), pull)
-facteur = np.interp(yy[:, 0], [1300 + HAUT, 1560 + HAUT], [F_COU, F_PULL])[:, None]
-out = out * (1 - bas * (1 - facteur))
+# Cou à peine assombri (dégradé du menton vers le col), tee-shirt à peine éclairci.
+cou = marges(cou0, cv2.BORDER_CONSTANT, value=0)
+tee = np.maximum(marges(bas0, cv2.BORDER_CONSTANT, value=0), pull) * (1 - cou)
+f_cou = np.interp(yy[:, 0], [1300 + HAUT, 1560 + HAUT], F_COU)[:, None]
+out = out * (1 - cou * (1 - f_cou)) * (1 + tee * (F_PULL - 1))
 out += np.random.default_rng(3).normal(0, 0.4, out.shape) * dehors
 
 sortie = RACINE / 'src/assets/portrait/victor-pajot.jpg'
