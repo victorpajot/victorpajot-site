@@ -10,7 +10,7 @@ import { site } from '@/data/site';
 import { jobs, tools } from '@/data/parcours';
 // Photo du CV : src/assets/portrait/victor-pajot.jpg (facultative).
 const src = media('portrait/victor-pajot.jpg');
-const photo = src ? await getImage({ src, width: 480, height: 600, fit: 'cover', position: 'top', format: 'jpeg', quality: 88 }) : undefined;
+const photo = src ? await getImage({ src, width: 480, height: 640, fit: 'cover', format: 'jpeg', quality: 88 }) : undefined;
 ---
 <!doctype html>
 <html lang="fr" data-lang="fr">
@@ -35,7 +35,7 @@ const photo = src ? await getImage({ src, width: 480, height: 600, fit: 'cover',
     body { margin: 0; font: 10pt/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1b1d2a; background: #fff; }
     main { max-width: 190mm; margin: 0 auto; padding: 0; }
     header { display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; border-bottom: 2px solid #c99a2e; padding-bottom: 4mm; margin-bottom: 6mm; }
-    .photo { width: 22mm; height: 27.5mm; object-fit: cover; border-radius: 2mm; flex: none; }
+    .photo { width: 23mm; height: 30.67mm; object-fit: cover; border-radius: 2mm; flex: none; }
     .nom { flex: 1; }
     h1 { margin: 0; font-size: 24pt; letter-spacing: .04em; }
     h1 span { color: #c99a2e; }
@@ -61,7 +61,7 @@ const photo = src ? await getImage({ src, width: 480, height: 600, fit: 'cover',
 <body>
   <main>
     <header>
-      {photo && <img class="photo" src={photo.src} alt="Victor Pajot" width="480" height="600" />}
+      {photo && <img class="photo" src={photo.src} alt="Victor Pajot" width="480" height="640" />}
       <div class="nom">
         <h1>VICTOR <span>PAJOT</span></h1>
         <p class="titre"><T en="Lighting Supervisor · Illumination Studio Paris" fr="Superviseur lighting · Illumination Studio Paris" /></p>
