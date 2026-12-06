@@ -16,7 +16,7 @@ export interface Banniere {
 }
 
 export const bannieres: Banniere[] = [
-  { href: '/filmographie/', en: 'Filmography', fr: 'Filmographie', den: 'Eleven Illumination films, from The Lorax to today.', dfr: "Onze films Illumination, du Lorax à aujourd'hui.", image: 'bannieres/filmographie.jpg' },
+  { href: '/filmographie/', en: 'Filmography', fr: 'Filmographie', den: 'Nine Illumination films, from The Lorax to today.', dfr: "Neuf films Illumination, du Lorax à aujourd'hui.", image: 'bannieres/filmographie.jpg' },
   { href: '/parcours/', en: 'Career', fr: 'Parcours', den: 'From pipeline to supervision, since 2009.', dfr: 'Du pipeline à la supervision, depuis 2009.' },
   { href: '/ressources/', en: 'Resources', fr: 'Ressources', den: 'Rendering masterclasses and the references I recommend.', dfr: 'Masterclass de rendu et références recommandées.' },
   { href: '/projets/', en: 'Projects', fr: 'Projets', den: 'Alpha Lyca, Antoine VIT, AM and what comes next.', dfr: 'Alpha Lyca, Antoine VIT, AM et la suite.', image: 'bannieres/projets.jpg', position: 'center top' },
