@@ -4,7 +4,7 @@ Sortie : src/assets/bannieres/<rubrique>-paysage.jpg (2400 x 1700) et -portrait.
 Mosaïques en colonnes décalées, sur le principe du mur d'affiches."""
 import glob
 from pathlib import Path
-from PIL import Image, ImageOps
+from PIL import Image, ImageDraw, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'src/assets/bannieres'
@@ -44,13 +44,31 @@ def ecrire(nom, paysage, portrait):
         print(dst.relative_to(ROOT), im.size)
 
 
-# Films : affiches (et variantes) des films.
-# (sans la mosaïque Mac Guff, trop chargée à cette taille)
-garder = lambda f: 'mac-guff' not in f
-affiches = [charger(f) for f in sorted(glob.glob(str(ROOT / 'src/assets/films/*.jpg'))) if garder(f)]
-variantes = [charger(f) for f in sorted(glob.glob(str(ROOT / 'src/assets/films/variantes/*.jpg'))) if garder(f)]
-films = [x for pair in zip(affiches, variantes[::3]) for x in pair] + affiches
-ecrire('filmographie', mosaique(films, PAYSAGE, 5, 2 / 3), mosaique(films[5:], PORTRAIT, 2, 2 / 3))
+# Films : une affiche par film, sans doublon, dans l'ordre de src/data/films.ts.
+# Paysage : grille 5 x 2 (9 films + la tuile Mac Guff). Portrait : grille 3 x 3 (les 9 films).
+# Affichées en « contain » (ajuste dans src/data/bannieres.ts) : aucune affiche coupée.
+import re
+# Lignes commentées de films.ts ignorées (films retirés du site), ainsi que les films sans affiche.
+actives = [l for l in (ROOT / 'src/data/films.ts').read_text().splitlines() if not l.lstrip().startswith('//')]
+slugs = [s for s in re.findall(r"slug: '([^']+)'", '\n'.join(actives)) if (ROOT / f'src/assets/films/{s}.jpg').exists()]
+affiche = lambda s: charger(ROOT / f'src/assets/films/{s}.jpg')
+longs = [s for s in slugs if s != 'mac-guff-ligne']
+
+
+def grille(liste, cols, largeur, gap=20, marge=24):
+    w = (largeur - 2 * marge - (cols - 1) * gap) // cols
+    h = w * 3 // 2
+    rangs = -(-len(liste) // cols)
+    out = Image.new('RGB', (largeur, 2 * marge + rangs * h + (rangs - 1) * gap), (21, 26, 48))
+    for k, s in enumerate(liste):
+        im = ImageOps.fit(affiche(s), (w, h), Image.LANCZOS)
+        masque = Image.new('L', im.size, 0)
+        ImageDraw.Draw(masque).rounded_rectangle([0, 0, w - 1, h - 1], radius=round(w * 0.04), fill=255)
+        out.paste(im, (marge + (k % cols) * (w + gap), marge + (k // cols) * (h + gap)), masque)
+    return out
+
+
+ecrire('filmographie', grille(longs + ['mac-guff-ligne'], 5, 2400), grille(longs, 3, 1200))
 
 # Ressources et Projets : cartes titrées, voir scripts/make_bannieres_cartes.mjs.
 
