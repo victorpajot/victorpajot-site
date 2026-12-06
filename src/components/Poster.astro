@@ -1,7 +1,7 @@
 ---
 // Affiche d'un film (src/assets/films/<slug>.*) ou, à défaut, un carton titre.
 // Autres versions de l'affiche : src/assets/films/variantes/<slug>-1.jpg, -2.jpg…
-// Elles passent les unes après les autres en fondu (une toutes les ~5 s, décalées
+// Elles passent les unes après les autres en fondu (une toutes les ~4,5 s, décalées
 // d'une tuile à l'autre), chargées seulement après la page et quand la tuile est visible.
 import { Image, getImage } from 'astro:assets';
 import T from '@/components/T.astro';
@@ -68,13 +68,13 @@ for (let i = 1; img; i++) {
             else {
               img.classList.add('on');
               const prev = layers[cur];
-              setTimeout(() => { if (cur === next) prev.classList.remove('on'); }, 1300);
+              setTimeout(() => { if (cur === next) prev.classList.remove('on'); }, 1100);
             }
             cur = next;
           }
-          setTimeout(tick, 4500 + Math.random() * 2000);
+          setTimeout(tick, 3750 + Math.random() * 1650);
         };
-        setTimeout(tick, 2500 + Math.random() * 4500);
+        setTimeout(tick, 2100 + Math.random() * 3750);
       });
     };
     if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
@@ -85,8 +85,8 @@ for (let i = 1; img; i++) {
   .poster { margin: 0; display: grid; gap: 12px; align-content: start; }
   .frame { position: relative; aspect-ratio: 2 / 3; border-radius: 14px; overflow: hidden; background: var(--encre-2); border: 1px solid var(--trait); }
   .frame :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  /* Les autres versions sont posées sur l'affiche principale et apparaissent en fondu (1,2 s). */
-  .variante { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s cubic-bezier(.37, 0, .63, 1); }
+  /* Les autres versions sont posées sur l'affiche principale et apparaissent en fondu (1 s). */
+  .variante { position: absolute; inset: 0; opacity: 0; transition: opacity 1s cubic-bezier(.37, 0, .63, 1); }
   .variante.on { opacity: 1; }
   .carton { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 18px; background: linear-gradient(180deg, var(--encre-3), var(--encre-2)); }
   .t { font: 800 clamp(20px, 2.2vw, 26px)/1.08 var(--f-display); letter-spacing: -.01em; }
