@@ -52,7 +52,7 @@ export const films: Film[] = [
     },
     projets: [
       { fr: 'McDonald’s Happy Meal : publicités', en: 'McDonald’s Happy Meal: commercials' },
-      { fr: 'La Vache qui rit : publicités', en: 'The Laughing Cow: commercials' },
+      { fr: 'La Vache qui rit : publicités (2010)', en: 'The Laughing Cow: commercials (2010)', href: 'https://www.youtube.com/watch?v=CO39GbaXLXI' },
       { fr: 'Brad & Gary : court métrage de Pierre Coffin (2011, 4 min)', en: 'Brad & Gary: short film by Pierre Coffin (2011, 4 min)', href: 'https://www.imdb.com/title/tt2244747/' },
     ],
   },
