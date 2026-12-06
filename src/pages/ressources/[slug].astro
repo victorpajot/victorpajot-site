@@ -54,6 +54,7 @@ const pdf = fs.existsSync(path.resolve(`public/files/masterclass/${m.slug}.pdf`)
       <T en="Click, use the arrow keys or swipe to move through the slides." fr="Clique, utilise les flèches du clavier ou balaie pour passer d'un slide à l'autre." />
       {pdf && <> <a href={pdf} target="_blank" rel="noopener"><T en="PDF version" fr="Version PDF" /></a></>}
     </p>
+    {['color-management', 'sources-lumineuses', 'shading'].includes(m.slug) && <p class="aide"><T en="Female head model: " fr="Modèle de tête : " /><a href="https://vgl.ict.usc.edu/Data/DigitalEmily2/" target="_blank" rel="noopener">Digital Emily 2</a> (USC ICT · Digital Human League).</p>}
     <noscript><p class="aide">{pdf && <a href={pdf}>PDF</a>}</p></noscript>
     {quiz && <p class="aide"><a href="#quiz"><T en="Test your knowledge ↓" fr="Tester mes connaissances ↓" /></a></p>}
     {quiz && <Quiz slug={m.slug} data={quiz} />}

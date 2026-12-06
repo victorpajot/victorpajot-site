@@ -1,6 +1,13 @@
 // Sites recommandés (page Ressources). Ajouter une ligne par site.
 export const links = [
   {
+    name: 'Digital Emily 2',
+    by: 'USC ICT · Digital Human League',
+    href: 'https://vgl.ict.usc.edu/Data/DigitalEmily2/',
+    fr: "Le modèle de tête scannée et ses maps (diffuse, spéculaire, displacement…), en téléchargement libre : celui que j'utilise pour mes tests de lookdev et dans mes masterclass.",
+    en: 'The scanned head model and its maps (diffuse, specular, displacement…), free to download: the one I use for lookdev tests and in my masterclasses.',
+  },
+  {
     name: 'CG Cinematography',
     by: 'Christophe Brejon',
     href: 'https://chrisbrejon.com/cg-cinematography/introduction/',
