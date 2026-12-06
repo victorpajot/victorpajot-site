@@ -13,6 +13,12 @@ export interface Film {
   directors?: string;
   /** Bandes-annonces officielles : identifiant YouTube (ce qui suit « v= »), anglaise et française. */
   trailer?: { en?: string; fr?: string };
+  /** Studio, si ce n'est pas Illumination (projets hors long métrage). */
+  studio?: string;
+  /** Résumé affiché sur la page (projets regroupés sur une seule tuile). */
+  resume?: { en: string; fr: string };
+  /** Liste des projets regroupés sur la tuile. */
+  projets?: { en: string; fr: string; href?: string }[];
 }
 
 const SUP = { en: 'Lighting Supervisor', fr: 'Superviseur lighting' };
@@ -33,6 +39,23 @@ export const films: Film[] = [
   { slug: 'minions', en: 'Minions', fr: 'Les Minions', year: '2015', role: LEAD, directors: 'Pierre Coffin, Kyle Balda', trailer: { en: 'P9-FCC6I7u0', fr: 'aGxyOwkwJyc' } },
   { slug: 'despicable-me-2', en: 'Despicable Me 2', fr: 'Moi, moche et méchant 2', year: '2013', role: KEY, directors: 'Pierre Coffin, Chris Renaud', trailer: { en: 'TlbnGSMJQbQ', fr: 'ewvQa7bH5Ws' } },
   { slug: 'the-lorax', en: 'The Lorax', fr: 'Le Lorax', year: '2012', role: ARTIST, directors: 'Chris Renaud', trailer: { en: 'dNMBVVdrMKo', fr: '9UooSj741GA' } },
+  // Débuts chez Mac Guff Ligne : pubs et court métrage regroupés sur une tuile.
+  // Mosaïque : déposer src/assets/films/mac-guff-ligne.jpg (sinon carton titre).
+  {
+    slug: 'mac-guff-ligne', en: 'Commercials & short film', fr: 'Pubs & court métrage', year: '2009–2011',
+    kind: { en: 'Mac Guff Ligne', fr: 'Mac Guff Ligne' },
+    role: { en: 'Pipeline, then lighting & shading', fr: 'Pipeline, puis lighting & shading' },
+    studio: 'Mac Guff Ligne',
+    resume: {
+      fr: "Mes débuts, au studio Mac Guff Ligne : j'ai d'abord monté un pipeline CG inspiré des méthodes du long métrage, mais pensé pour la réactivité de la publicité, puis je suis passé au lighting et au shading.",
+      en: 'Where I started, at Mac Guff Ligne: I first built a CG pipeline inspired by feature-film workflows but tuned for the pace of commercials, then moved on to lighting and shading.',
+    },
+    projets: [
+      { fr: 'McDonald’s Happy Meal : publicités', en: 'McDonald’s Happy Meal: commercials' },
+      { fr: 'La Vache qui rit : publicités (2010)', en: 'The Laughing Cow: commercials (2010)', href: 'https://www.youtube.com/watch?v=CO39GbaXLXI' },
+      { fr: 'Brad & Gary : court métrage de Pierre Coffin (2011, 4 min)', en: 'Brad & Gary: short film by Pierre Coffin (2011, 4 min)', href: 'https://www.imdb.com/title/tt2244747/' },
+    ],
+  },
 ];
 
 export const studio = 'Illumination';

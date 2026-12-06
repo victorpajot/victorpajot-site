@@ -22,15 +22,16 @@ const texte = async (lang: 'fr' | 'en') => {
 };
 const fr = await texte('fr');
 const en = await texte('en');
+const st = film.studio ?? studio;
 const yt = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 ---
-<Base title={film.fr} section="films" description={`${film.fr} (${film.en}, ${studio}${film.year !== '—' ? `, ${film.year}` : ''}) : ${film.role.fr}, Victor Pajot.`}>
+<Base title={film.fr} section="films" description={`${film.fr} (${film.en}, ${st}${film.year !== '—' ? `, ${film.year}` : ''}) : ${film.role.fr}, Victor Pajot.`}>
   <article class="wrap film">
     <a class="retour" href="/filmographie/">← <T en="Filmography" fr="Filmographie" /></a>
     <div class="grille">
       <div class="affiche"><Poster film={film} eager compact sizes="(max-width: 760px) 80vw, 400px" /></div>
       <div class="fiche">
-        <span class="kicker">{studio}{film.year !== '—' && ` · ${film.year}`}{film.kind && <> · <T {...film.kind} /></>}</span>
+        <span class="kicker">{st}{film.year !== '—' && ` · ${film.year}`}{film.kind && <> · <T {...film.kind} /></>}</span>
         <h1><T en={film.en} fr={film.fr} /></h1>
         {film.en !== film.fr && <p class="autre"><span data-lang="fr">{film.en}</span><span data-lang="en" lang="fr">{film.fr}</span></p>}
         <dl>
@@ -45,9 +46,14 @@ const yt = (id: string) => `https://www.youtube.com/watch?v=${id}`;
           </div>
         )}
 
+        {film.resume && <p class="resume"><T {...film.resume} /></p>}
+        {film.projets && (
+          <ul class="projets">{film.projets.map((p) => <li>{p.href ? <a href={p.href} target="_blank" rel="noopener"><T en={p.en} fr={p.fr} /> ↗</a> : <T en={p.en} fr={p.fr} />}</li>)}</ul>
+        )}
+
         {(fr || en) && (
           <section class="travail">
-            <h2><T en="My work on the film" fr="Mon travail sur le film" /></h2>
+            <h2>{film.studio ? <T en="My work" fr="Mon travail" /> : <T en="My work on the film" fr="Mon travail sur le film" />}</h2>
             {[['fr', fr ?? en], ['en', en ?? fr]].map(([lang, t]) => t && typeof t === 'object' && (
               <div data-lang={lang} lang={t === fr ? 'fr' : 'en'}>
                 {t.Content && <t.Content />}
@@ -63,7 +69,7 @@ const yt = (id: string) => `https://www.youtube.com/watch?v=${id}`;
       {prev ? <a href={`/filmographie/${prev.slug}/`}><small>← <T en="Newer" fr="Plus récent" /></small><b><T en={prev.en} fr={prev.fr} /></b></a> : <span />}
       {next ? <a class="suiv" href={`/filmographie/${next.slug}/`}><small><T en="Older" fr="Plus ancien" /> →</small><b><T en={next.en} fr={next.fr} /></b></a> : <span />}
     </nav>
-    <p class="credits">Affiches © Universal Pictures / Illumination Entertainment.</p>
+    <p class="credits">{film.studio ? `Images © ${film.studio} et leurs ayants droit.` : 'Affiches © Universal Pictures / Illumination Entertainment.'}</p>
   </article>
 </Base>
 
@@ -86,6 +92,11 @@ const yt = (id: string) => `https://www.youtube.com/watch?v=${id}`;
   .bouton.second:hover { border-color: var(--or); background: none; }
   .play { font-size: 11px; }
   .bandes small { color: var(--pale); font-size: 13px; }
+  .resume { color: var(--sourd); max-width: 62ch; margin-top: 18px; }
+  .projets { padding-left: 1.1em; color: var(--texte); }
+  .projets li::marker { color: var(--or); }
+  .projets a { color: inherit; border-bottom: 1px solid var(--trait); }
+  .projets a:hover { color: var(--or); }
   .travail { margin-top: clamp(32px, 5vw, 48px); padding-top: 28px; border-top: 1px solid var(--trait); }
   .travail h2 { margin: 0 0 14px; font-size: clamp(22px, 2.6vw, 28px); }
   .travail :global(p) { color: var(--sourd); max-width: 62ch; }

@@ -30,10 +30,10 @@ export const jobs = [
   },
   {
     from: '2009', to: { en: '2010', fr: '2010' }, company: 'Mac Guff Ligne',
-    role: { en: 'Pipeline & Lighting', fr: 'Pipeline & lighting' },
+    role: { en: 'Pipeline, then Lighting & Shading', fr: 'Pipeline, puis lighting & shading' },
     films: 'La Vache qui rit · McDonald’s Happy Meal · Brad & Gary',
-    fr: ['Monter un pipeline CG inspiré du long métrage, plus réactif pour la publicité.'],
-    en: ['Building a CG pipeline inspired by feature-film workflows, tuned for the pace of commercials.'],
+    fr: ['Monter un pipeline CG inspiré du long métrage, plus réactif pour la publicité.', 'Puis lighting et shading sur les pubs et le court métrage.'],
+    en: ['Building a CG pipeline inspired by feature-film workflows, tuned for the pace of commercials.', 'Then lighting and shading on the commercials and the short film.'],
   },
   {
     from: '2008', to: { en: '', fr: '' }, company: 'Sparx Animation',
