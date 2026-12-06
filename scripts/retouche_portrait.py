@@ -18,7 +18,7 @@ import numpy as np
 RACINE = Path(__file__).resolve().parent.parent
 SRC = RACINE / 'scripts/sources/portrait'
 COTE, HAUT = 150, 170                # marges ajoutées (px)
-F_COU, F_PULL = 0.80, 0.58           # 1 = inchangé ; plus petit = plus sombre
+F_COU, F_PULL = 0.97, 0.937         # 1 = inchangé ; plus petit = plus sombre (15 % du premier essai 0.80 / 0.58)
 
 lire = lambda nom: cv2.imread(str(SRC / nom), 0).astype(np.float32)
 g0, tete0, bas0 = lire('original.jpg'), lire('tete.png') / 255, lire('bas.png') / 255

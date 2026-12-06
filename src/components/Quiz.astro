@@ -3,9 +3,13 @@
 // Données : src/data/quiz/<slug>.json
 //   questions[] : t = unique | multiple | court, q = question, aide = consigne,
 //                 o = options, ok = index des bonnes options (unique / multiple),
-//                 ans = réponses attendues (court, affichées après correction, non notées),
+//                 ans = réponses attendues (court, affichées par « Voir la réponse », non notées),
 //                 img = image de la question, oimg = une image par option, credit = crédit image.
 //   reflexion[] : questions ouvertes, sans corrigé.
+// Correction immédiate : chaque clic sur une option dit tout de suite si elle est juste ou fausse.
+//   unique   : un seul essai, la bonne réponse s'affiche si on s'est trompé.
+//   multiple : chaque option cliquée est corrigée ; la question se termine quand toutes les bonnes
+//              réponses sont trouvées, et compte juste s'il n'y a eu aucune erreur.
 // Tout se passe dans le navigateur : aucune réponse n'est envoyée ni enregistrée.
 import T from '@/components/T.astro';
 
@@ -17,8 +21,8 @@ const notees = data.questions.filter((q) => q.t !== 'court').length;
 <section class="quiz" id="quiz" data-quiz>
   <h2><T en="Test your knowledge" fr="Tester mes connaissances" /></h2>
   <p class="intro">
-    <span data-lang="fr">{data.questions.length} questions tirées des questionnaires que je faisais passer aux étudiants après la masterclass. Coche tes réponses puis « Corriger » : rien n'est envoyé ni enregistré.</span>
-    <span data-lang="en" lang="en">{data.questions.length} questions from the quizzes I gave students after the masterclass (in French). Tick your answers, then “Corriger”: nothing is sent or stored.</span>
+    <span data-lang="fr">{data.questions.length} questions tirées des questionnaires que je faisais passer aux étudiants après la masterclass. Clique sur une réponse : tu sais tout de suite si elle est juste. Rien n'est envoyé ni enregistré.</span>
+    <span data-lang="en" lang="en">{data.questions.length} questions from the quizzes I gave students after the masterclass (in French). Click an answer to see straight away whether it is right. Nothing is sent or stored.</span>
   </p>
   <form novalidate>
     <ol>
@@ -38,17 +42,20 @@ const notees = data.questions.filter((q) => q.t !== 'court').length;
             </div>
           ) : (
             <div class="court">
-              <input type="text" name={`${slug}-${i}`} autocomplete="off" aria-label="Ta réponse" />
+              <div class="saisie">
+                <input type="text" name={`${slug}-${i}`} autocomplete="off" aria-label="Ta réponse" />
+                <button type="button" class="voir">Voir la réponse</button>
+              </div>
               <p class="attendu" hidden>Réponse attendue : {q.ans?.join(' ; ')}</p>
             </div>
           )}
+          {q.o && <p class="retour" aria-live="polite" hidden></p>}
         </li>
       ))}
     </ol>
     <div class="actions">
-      <button type="submit" class="btn">Corriger</button>
+      <p class="score" hidden><strong></strong> <span></span></p>
       <button type="reset" class="btn ghost"><T en="Start again" fr="Recommencer" /></button>
-      <p class="score" aria-live="polite" hidden></p>
     </div>
   </form>
   {data.reflexion.length > 0 && (
@@ -65,34 +72,71 @@ const notees = data.questions.filter((q) => q.t !== 'court').length;
     const form = root.querySelector('form')!;
     const score = root.querySelector<HTMLElement>('.score')!;
     const total = Number(root.querySelector('template[data-total]')?.innerHTML || 0);
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      let bons = 0;
-      for (const li of form.querySelectorAll<HTMLElement>('li.q')) {
+    const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+
+    const compte = () => {
+      const finies = form.querySelectorAll('li.q.juste, li.q.faux').length;
+      const bons = form.querySelectorAll('li.q.juste').length;
+      score.hidden = finies === 0;
+      score.querySelector('strong')!.textContent = `${bons} / ${finies}`;
+      score.querySelector('span')!.textContent = finies < total ? `· ${pluriel(total - finies, 'question')} à faire` : '· quiz terminé';
+    };
+
+    form.addEventListener('submit', (e) => e.preventDefault());
+
+    // Chaque clic sur une option est corrigé tout de suite.
+    form.addEventListener('change', (e) => {
+      const input = e.target as HTMLInputElement;
+      const opt = input.closest<HTMLElement>('.opt');
+      const li = input.closest<HTMLElement>('li.q');
+      if (!opt || !li) return;
+      const ok = new Set((li.dataset.ok || '').split(',').filter(Boolean).map(Number));
+      const retour = li.querySelector<HTMLElement>('.retour')!;
+      const options = [...li.querySelectorAll<HTMLElement>('.opt')];
+      const bonne = ok.has(Number(opt.dataset.j));
+      const termine = (juste: boolean) => {
+        for (const o of options) {
+          o.querySelector('input')!.disabled = true;
+          if (ok.has(Number(o.dataset.j))) o.classList.add('bonne');
+        }
         li.classList.remove('juste', 'faux');
-        if (li.dataset.t === 'court') {
-          li.querySelector<HTMLElement>('.attendu')!.hidden = false;
-          continue;
+        li.classList.add(juste ? 'juste' : 'faux', 'finie');
+      };
+      retour.hidden = false;
+      opt.classList.add(bonne ? 'bonne' : 'erreur');
+
+      if (li.dataset.t === 'unique') {
+        termine(bonne);
+        retour.textContent = bonne ? 'Juste.' : 'Faux. La bonne réponse est en vert.';
+      } else {
+        input.disabled = true;                       // une option corrigée ne se décoche plus
+        if (!bonne) li.classList.add('faux');        // une erreur : la question ne comptera pas juste
+        const reste = options.filter((o) => ok.has(Number(o.dataset.j)) && !o.classList.contains('bonne')).length;
+        if (reste === 0) {
+          const juste = !li.classList.contains('faux');
+          termine(juste);
+          retour.textContent = juste ? 'Juste, tu as tout trouvé.' : 'Toutes les bonnes réponses sont trouvées, avec au moins une erreur.';
+        } else {
+          retour.textContent = `${bonne ? 'Juste.' : 'Faux.'} Encore ${pluriel(reste, 'bonne')} ${reste > 1 ? 'réponses' : 'réponse'} à trouver.`;
         }
-        const ok = new Set((li.dataset.ok || '').split(',').filter(Boolean).map(Number));
-        const coches = new Set([...li.querySelectorAll<HTMLInputElement>('input:checked')].map((x) => Number(x.value)));
-        for (const opt of li.querySelectorAll<HTMLElement>('.opt')) {
-          const j = Number(opt.dataset.j);
-          opt.classList.toggle('bonne', ok.has(j));
-          opt.classList.toggle('erreur', coches.has(j) && !ok.has(j));
-        }
-        const juste = ok.size === coches.size && [...ok].every((j) => coches.has(j));
-        li.classList.add(juste ? 'juste' : 'faux');
-        if (juste) bons++;
       }
-      score.hidden = false;
-      score.textContent = `${bons} / ${total}`;
-      score.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      retour.classList.toggle('ko', !bonne);
+      compte();
     });
+
+    // Questions à réponse courte : non notées, la réponse attendue s'affiche à la demande.
+    for (const b of form.querySelectorAll<HTMLButtonElement>('.voir')) {
+      const montre = () => { b.closest('.court')!.querySelector<HTMLElement>('.attendu')!.hidden = false; };
+      b.addEventListener('click', montre);
+      b.previousElementSibling!.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') { e.preventDefault(); montre(); } });
+    }
+
     form.addEventListener('reset', () => {
+      for (const el of form.querySelectorAll('.juste, .faux, .finie, .bonne, .erreur')) el.classList.remove('juste', 'faux', 'finie', 'bonne', 'erreur');
+      for (const el of form.querySelectorAll<HTMLInputElement>('.opt input')) el.disabled = false;
+      for (const el of form.querySelectorAll<HTMLElement>('.attendu, .retour')) el.hidden = true;
       score.hidden = true;
-      for (const el of form.querySelectorAll('.juste, .faux, .bonne, .erreur')) el.classList.remove('juste', 'faux', 'bonne', 'erreur');
-      for (const el of form.querySelectorAll<HTMLElement>('.attendu')) el.hidden = true;
+      root.scrollIntoView({ block: 'start', behavior: 'smooth' });
     });
   }
 </script>
@@ -117,15 +161,27 @@ const notees = data.questions.filter((q) => q.t !== 'court').length;
   .visuelles .opt { flex-direction: column; align-items: center; text-align: center; }
   .opt img { max-height: 160px; width: auto; border-radius: 4px; }
   .opt:hover { background: rgba(255, 255, 255, .04); }
+  .opt:has(input:disabled) { cursor: default; }
+  .opt:has(input:disabled):not(.bonne, .erreur) { opacity: .6; }
+  .opt:has(input:disabled):not(.bonne, .erreur):hover { background: none; }
+  .opt.bonne > span::after, .opt.erreur > span::after { font: 700 12px/1 var(--f-mono); letter-spacing: .04em; margin-left: 8px; white-space: nowrap; }
+  .opt.bonne > span::after { content: '✓ juste'; color: #7fc79a; }
+  .opt.erreur > span::after { content: '✕ faux'; color: #e08a80; }
+  .retour { margin: 10px 0 0; font-size: 14px; color: #7fc79a; }
+  .retour.ko { color: #e08a80; }
   .opt input { margin-top: .3em; accent-color: var(--or); }
   .opt.bonne { border-color: #3d8b5a; background: rgba(61, 139, 90, .12); }
   .opt.erreur { border-color: #a2483f; background: rgba(162, 72, 63, .12); }
-  .court input { width: 100%; max-width: 480px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--trait); background: var(--encre); color: var(--texte); font: inherit; }
+  .saisie { display: flex; flex-wrap: wrap; gap: 8px; }
+  .voir { padding: 8px 14px; border-radius: 6px; border: 1px solid var(--trait); background: none; color: var(--sourd); font: inherit; font-size: 14px; cursor: pointer; }
+  .voir:hover { border-color: var(--or); color: var(--texte); }
+  .court input { flex: 1 1 220px; width: 100%; max-width: 480px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--trait); background: var(--encre); color: var(--texte); font: inherit; }
   .attendu { margin: 8px 0 0; font-size: 14px; color: #7fc79a; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }
   .btn { padding: 10px 20px; border-radius: 999px; border: 1px solid var(--or); background: var(--or); color: #111; font: 700 14px/1 var(--f-mono); letter-spacing: .06em; cursor: pointer; }
   .btn.ghost { background: none; color: var(--sourd); border-color: var(--trait); }
   .score { margin: 0; font: 700 20px/1 var(--f-mono); color: var(--or); }
+  .score span { font-size: 13px; font-weight: 400; color: var(--pale); }
   .reflexion { margin-top: 32px; }
   .reflexion h3 { font-size: 18px; margin: 0 0 8px; }
   .reflexion ul { margin: 0; padding-left: 1.2em; color: var(--sourd); }
