@@ -27,7 +27,17 @@ const ressources = [
   mc('hair', 'Hair', 1, 2018),
 ];
 const totalQuiz = ressources.reduce((n, m) => n + m.quiz, 0);
-const pageRessources = (cols, W, H, t) => `<!doctype html><html><head><meta charset="utf-8"><style>
+// Second look : les mêmes masterclass avec une autre image.
+const ressources2 = [
+  mc('sampling', 'Sampling', 1, 2018),
+  mc('global-illumination', 'Global Illumination', 6, 2017),
+  mc('color-management', 'Color Management', 1, 2019),
+  mc('sources-lumineuses', 'Sources lumineuses', 3, 2017),
+  mc('shading', 'Shading', 2, 2017),
+  mc('volumetrics', 'Volumetrics', 3, 2018),
+  mc('hair', 'Hair', 3, 2018),
+];
+const pageRessources = (cols, W, H, t, ressources) => `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face { font-family: B; font-weight: 500 800; src: url(${url('public/fonts/bricolage-grotesque-500-800.woff2')}); }
 @font-face { font-family: M; font-weight: 500 700; src: url(${url('public/fonts/jetbrains-mono-500-700.woff2')}); }
 html, body { margin: 0; width: ${W}px; height: ${H}px; background: ${FOND}; }
@@ -55,6 +65,11 @@ const projets = [
   pr('antoine-vit', 3, 'Antoine VIT', 'Site web', 'antoine-vit.com'),
   pr('alphalyca', 6, 'Alpha Lyca', 'Jeu', 'alphalyca.com'),
 ];
+const projets2 = [
+  pr('antoine-vit', 2, 'Antoine VIT', 'Site web', 'antoine-vit.com'),
+  pr('alphalyca', 3, 'Alpha Lyca', 'Jeu', 'alphalyca.com'),
+  pr('antoine-vit', 1, 'Antoine VIT', 'Site web', 'antoine-vit.com'),
+];
 const pageProjets = (cartes, cols, W, H, t) => `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face { font-family: B; font-weight: 500 800; src: url(${url('public/fonts/bricolage-grotesque-500-800.woff2')}); }
 @font-face { font-family: M; font-weight: 500 700; src: url(${url('public/fonts/jetbrains-mono-500-700.woff2')}); }
@@ -76,10 +91,10 @@ html, body { margin: 0; width: ${W}px; height: ${H}px; background: ${FOND}; }
 
 const b = await chromium.launch();
 const p = await b.newPage();
-const rendreRessources = async (nom, cols, W, H, t) => {
+const rendreRessources = async (nom, cols, W, H, t, liste = ressources) => {
   await p.setViewportSize({ width: W, height: H });
   const tmp = path.join(os.tmpdir(), `banniere-${nom}.html`);
-  fs.writeFileSync(tmp, pageRessources(cols, W, H, t));
+  fs.writeFileSync(tmp, pageRessources(cols, W, H, t, liste));
   await p.goto(pathToFileURL(tmp).href, { waitUntil: 'load' });
   await p.evaluate(() => document.fonts.ready);
   await p.screenshot({ path: `src/assets/bannieres/${nom}.jpg`, type: 'jpeg', quality: 88 });
@@ -87,6 +102,8 @@ const rendreRessources = async (nom, cols, W, H, t) => {
 };
 await rendreRessources('ressources-paysage', 4, 2400, 1580, 56);
 await rendreRessources('ressources-portrait', 2, 1200, 1640, 50);
+await rendreRessources('ressources-2-paysage', 4, 2400, 1580, 56, ressources2);
+await rendreRessources('ressources-2-portrait', 2, 1200, 1640, 50, ressources2);
 const rendreProjets = async (nom, cartes, cols, W, H, t) => {
   await p.setViewportSize({ width: W, height: H });
   const tmp = path.join(os.tmpdir(), `banniere-${nom}.html`);
@@ -98,4 +115,6 @@ const rendreProjets = async (nom, cartes, cols, W, H, t) => {
 };
 await rendreProjets('projets-paysage', projets, 2, 2400, 1580, 62);
 await rendreProjets('projets-portrait', projets.slice(0, 2), 1, 1200, 1640, 54);
+await rendreProjets('projets-2-paysage', projets2, 2, 2400, 1580, 62);
+await rendreProjets('projets-2-portrait', projets2.slice(0, 2), 1, 1200, 1640, 54);
 await b.close();

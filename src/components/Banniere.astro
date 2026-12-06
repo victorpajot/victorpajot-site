@@ -8,7 +8,9 @@ import T from '@/components/T.astro';
 import { bannieres } from '@/data/bannieres';
 import { media } from '@/lib/media';
 
-const list = await Promise.all(bannieres.map(async (b) => {
+// Chaque rubrique peut avoir deux looks : deux diapos de suite, même titre et même lien.
+const looks = bannieres.flatMap((b) => (b.image2 ? [b, { ...b, image: b.image2, portrait: b.portrait2 }] : [b]));
+const list = await Promise.all(looks.map(async (b) => {
   const p = b.portrait ? media(b.portrait) : undefined;
   const portrait = p ? await getImage({ src: p, widths: [600, 900, 1200], width: 1200, format: 'webp' }) : undefined;
   return { ...b, meta: b.image ? media(b.image) : undefined, portrait };
