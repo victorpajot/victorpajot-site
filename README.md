@@ -21,7 +21,7 @@ Site personnel de Victor Pajot, superviseur lighting. Site statique généré av
 | changer la bande-annonce ou les réalisateurs d'un film | `src/data/films.ts` (`trailer: { en, fr }` = identifiant YouTube) |
 | ajouter l'affiche d'un film                      | `src/assets/films/<slug>.jpg` (le `slug` du film dans `films.ts`) ; sans fichier, un carton titre s'affiche |
 | ajouter / retirer une autre version d'affiche (fondu) | `src/assets/films/variantes/<slug>-1.jpg`, `-2.jpg`… (numérotation sans trou) |
-| changer une image de la bannière de l'accueil | `src/data/bannieres.ts` + fichier dans `src/assets/bannieres/` (sans image : fond provisoire) ; après une nouvelle affiche, `node scripts/make_banners.mjs` refait la bannière Filmographie |
+| changer une image de la bannière de l'accueil | les images sont fabriquées par des scripts (voir « Bannières de l’accueil » plus bas) ; la liste des versions est dans `src/data/bannieres.ts`. Après une nouvelle affiche : `python3 scripts/make_bannieres.py` |
 | changer le texte d'une masterclass               | `src/data/masterclass.ts`                       |
 | publier une masterclass en lecteur de slides (GIF animés) | exporter la présentation en PDF **et** en PPTX, puis `python3 scripts/make_masterclass.py <slug> export.pdf export.pptx` (le `slug` de `masterclass.ts`) ; vérifier le contenu au regard du NDA avant de publier |
 | Quiz d'une masterclass | `src/data/quiz/<slug>.json` (questions, options, index des bonnes réponses `ok`, réponses attendues `ans`, questions ouvertes `reflexion`) ; images dans `public/quiz/<slug>/` |
@@ -32,7 +32,7 @@ Site personnel de Victor Pajot, superviseur lighting. Site statique généré av
 | changer le parcours (CV)                         | `src/pages/parcours.astro` (liste `jobs`)       |
 | changer un texte de page                         | `src/pages/<page>.astro`                        |
 | couleurs, polices                                | `src/styles/global.css` (bloc `:root`) ; polices dans `public/fonts/` |
-| image d'aperçu au partage d'un lien              | `scripts/make_share.mjs`, puis `node scripts/make_share.mjs` |
+| image d'aperçu au partage d'un lien, icône du site | `scripts/make_share.mjs` et `public/favicon.svg`, puis `NODE_PATH=$(npm root -g) node scripts/make_share.mjs` (refait `partage.jpg`, `favicon.ico`, `apple-touch-icon.png`) |
 | en-têtes envoyés par Cloudflare                  | `public/_headers`                               |
 
 ## Principes

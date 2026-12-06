@@ -3,7 +3,7 @@ import Base from '@/layouts/Base.astro';
 import PageHead from '@/components/PageHead.astro';
 import { site } from '@/data/site';
 ---
-<Base title="Mentions légales">
+<Base title="Mentions légales" description="Mentions légales et confidentialité du site de Victor Pajot : éditeur, hébergeur, aucun cookie ni mesure d'audience, droits sur les images.">
   <PageHead kicker={{ en: 'Legal', fr: 'Légal' }} title={{ en: 'Legal notice & privacy', fr: 'Mentions légales & confidentialité' }} />
   <section class="wrap section narrow prose">
     <div data-lang="fr">
@@ -14,7 +14,8 @@ import { site } from '@/data/site';
       <h2>Confidentialité</h2>
       <p>Ce site ne dépose aucun cookie, n'utilise aucun outil de mesure d'audience et ne collecte aucune donnée personnelle. Le choix de langue est gardé dans votre navigateur (stockage local) et n'est envoyé nulle part.</p>
       <h2>Droits</h2>
-      <p>Les affiches des films restent la propriété de leurs ayants droit (Universal Pictures, Illumination Entertainment) et sont reproduites à titre d'illustration de la filmographie. Les textes, photos et supports de cours sont © Victor Pajot, sauf mention contraire.</p>
+      <p>Les affiches des films restent la propriété de leurs ayants droit (Universal Pictures, Illumination Entertainment) et sont reproduites à titre d'illustration de la filmographie. Il en va de même des images de publicités et de courts métrages, des marques et des personnages qui y figurent, ainsi que des images de tiers citées dans les supports de cours : ils appartiennent à leurs ayants droit respectifs. Les textes, photos et supports de cours sont © Victor Pajot, sauf mention contraire.</p>
+      <p>Vous êtes ayant droit et souhaitez le retrait ou la correction d'un contenu ? Écrivez-moi à l'adresse ci-dessus, je m'en occupe rapidement.</p>
     </div>
     <div data-lang="en" lang="en">
       <h2>Publisher</h2>
@@ -24,7 +25,8 @@ import { site } from '@/data/site';
       <h2>Privacy</h2>
       <p>This site sets no cookies, uses no analytics and collects no personal data. Your language choice is kept in your browser (local storage) and is never sent anywhere.</p>
       <h2>Rights</h2>
-      <p>Film posters belong to their rights holders (Universal Pictures, Illumination Entertainment) and are shown to illustrate the filmography. Texts, photos and course material are © Victor Pajot unless stated otherwise.</p>
+      <p>Film posters belong to their rights holders (Universal Pictures, Illumination Entertainment) and are shown to illustrate the filmography. The same goes for stills from commercials and short films, the brands and characters they feature, and third-party images quoted in the course material: they belong to their respective rights holders. Texts, photos and course material are © Victor Pajot unless stated otherwise.</p>
+      <p>Are you a rights holder and would like something removed or corrected? Email me at the address above and I will take care of it promptly.</p>
     </div>
   </section>
 </Base>

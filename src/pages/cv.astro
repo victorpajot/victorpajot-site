@@ -18,7 +18,7 @@ import { jobs, tools } from '@/data/parcours';
     (function () {
       var l = new URLSearchParams(location.search).get('lang');
       if (!l) { try { l = localStorage.getItem('lang'); } catch (e) {} }
-      if (l !== 'en' && l !== 'fr') l = 'fr';
+      if (l !== 'en' && l !== 'fr') l = (navigator.language || 'fr').toLowerCase().indexOf('fr') === 0 ? 'fr' : 'en';
       document.documentElement.dataset.lang = l;
       document.documentElement.lang = l;
     })();

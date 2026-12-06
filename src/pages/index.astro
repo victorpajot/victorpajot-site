@@ -2,7 +2,9 @@
 // Accueil : la bannière défilante seule (une diapo par rubrique, src/data/bannieres.ts).
 import Base from '@/layouts/Base.astro';
 import Banniere from '@/components/Banniere.astro';
+import T from '@/components/T.astro';
 ---
 <Base>
+  <h1 class="sr-only"><T en="Victor Pajot, Lighting Supervisor at Illumination Studio Paris" fr="Victor Pajot, superviseur lighting chez Illumination Studio Paris" /></h1>
   <Banniere />
 </Base>

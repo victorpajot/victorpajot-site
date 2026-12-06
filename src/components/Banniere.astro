@@ -32,6 +32,7 @@ const premier = list[0];
   <div class="scene" data-bannieres>
     {list.map((b) => (
       <a class="diapo" data-theme={b.theme} href={b.href} aria-hidden="true" tabindex="-1">
+        <span class="sr-only"><T en={b.en} fr={b.fr} /></span>
         <span class="cadre">
           {b.paysage ? (
             <picture>
@@ -50,6 +51,7 @@ const premier = list[0];
     {premier?.paysage && (
       <noscript>
         <a class="diapo on" href={premier.href}>
+          <span class="sr-only"><T en={premier.en} fr={premier.fr} /></span>
           <span class="cadre">
             <picture>
               {premier.portrait && <source media="(orientation: portrait)" srcset={premier.portrait.srcSet.attribute} sizes="100vw" type="image/webp" />}

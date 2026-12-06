@@ -5,8 +5,16 @@
 # (Web Analytics, static.cloudflareinsights.com) sur le site.
 # Le site est annoncé sans outil de mesure d'audience (mentions légales).
 # Le reste de la valeur est le réglage par défaut de Cloudflare pour ces fichiers.
+#
+# Les quatre lignes suivantes sont des protections de base : pas de devinette sur le type des
+# fichiers, site non affichable dans le cadre d'un autre site, adresse complète des pages non
+# transmise aux sites externes, aucun accès à la caméra, au micro ni à la position.
 /*
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 # Images et fichiers du dossier /_astro/ : leur nom contient une empreinte de leur contenu
 # (il change dès que le fichier change), le navigateur peut donc les garder un an sans

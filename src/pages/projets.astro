@@ -6,14 +6,15 @@ import { projects } from '@/data/projects';
 import fs from 'node:fs';
 import path from 'node:path';
 
-// Captures en fondu : public/projets/<slug>/N.webp (960x540) et N-480.webp.
+// Captures en fondu : public/projets/<slug>/N.webp (960x540), N-480.webp et N-1600.webp (écrans haute définition),
+// tirées des captures 1920x1080 de scripts/sources/projets/.
 const captures = (slug: string) => {
   const out: string[] = [];
   for (let n = 1; fs.existsSync(path.resolve(`public/projets/${slug}/${n}.webp`)); n++) out.push(`/projets/${slug}/${n}`);
   return out;
 };
 ---
-<Base title="Projets" section="projets">
+<Base title="Projets" section="projets" description="Projets personnels de Victor Pajot : Alpha Lyca (jeu sur l'histoire des sciences), le site du peintre Antoine VIT et AM, gestionnaire d'assets USD versionnés en Python.">
   <PageHead kicker={{ en: 'Personal projects', fr: 'Projets personnels' }} title={{ en: 'After hours', fr: 'Hors studio' }}>
     <p data-lang="fr">Ce que je construis à côté : un jeu, des sites, des outils de pipeline.</p>
     <p data-lang="en" lang="en">What I build on the side: a game, websites, pipeline tools.</p>
@@ -27,9 +28,9 @@ const captures = (slug: string) => {
             {captures(p.slug).length > 0 && (
               <span class="vignette" data-fondu>
                 {captures(p.slug).map((v, k) => k === 0 ? (
-                  <img class="on" src={`${v}.webp`} srcset={`${v}-480.webp 480w, ${v}.webp 960w`} sizes="(max-width: 760px) 100vw, 540px" width="960" height="540" alt="" decoding="async" />
+                  <img class="on" src={`${v}.webp`} srcset={`${v}-480.webp 480w, ${v}.webp 960w, ${v}-1600.webp 1600w`} sizes="(max-width: 760px) 100vw, 540px" width="960" height="540" alt="" decoding="async" />
                 ) : (
-                  <img data-src={`${v}.webp`} data-srcset={`${v}-480.webp 480w, ${v}.webp 960w`} sizes="(max-width: 760px) 100vw, 540px" width="960" height="540" alt="" decoding="async" />
+                  <img data-src={`${v}.webp`} data-srcset={`${v}-480.webp 480w, ${v}.webp 960w, ${v}-1600.webp 1600w`} sizes="(max-width: 760px) 100vw, 540px" width="960" height="540" alt="" decoding="async" />
                 ))}
               </span>
             )}
