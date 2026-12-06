@@ -17,7 +17,7 @@ export interface Banniere {
 
 export const bannieres: Banniere[] = [
   { href: '/filmographie/', en: 'Films & career', fr: 'Films & parcours', den: 'Nine Illumination films and my career, from pipeline to supervision.', dfr: "Neuf films Illumination et mon parcours, du pipeline à la supervision.", image: 'bannieres/filmographie.jpg' },
-  { href: '/ressources/', en: 'Resources', fr: 'Ressources', den: 'Rendering masterclasses and the references I recommend.', dfr: 'Masterclass de rendu et références recommandées.' },
+  { href: '/ressources/', en: 'Resources', fr: 'Ressources', den: 'Rendering masterclasses and the references I recommend.', dfr: 'Masterclass de rendu et références recommandées.', image: 'bannieres/ressources.jpg' },
   { href: '/projets/', en: 'Projects', fr: 'Projets', den: 'Alpha Lyca, Antoine VIT, AM and what comes next.', dfr: 'Alpha Lyca, Antoine VIT, AM et la suite.', image: 'bannieres/projets.jpg', position: 'center top' },
   { href: '/photos/', en: 'Photos', fr: 'Photos', den: 'Light, outside of the render farm.', dfr: 'La lumière, hors de la render farm.', image: 'bannieres/photos.jpg' },
 ];
