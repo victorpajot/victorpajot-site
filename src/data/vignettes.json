@@ -1,12 +1,12 @@
 {
   "_doc": "Vignette de chaque masterclass sur la page Ressources : numéro du slide et cadrage (fractions x0, y0, x1, y1 du slide). Relancer : python3 scripts/make_vignettes.py",
   "sampling": {
-    "slide": 46,
+    "slide": 9,
     "crop": [
-      0.13,
-      0.2,
-      0.87,
-      0.9
+      0.11,
+      0.23,
+      0.84,
+      0.93
     ]
   },
   "global-illumination": {
