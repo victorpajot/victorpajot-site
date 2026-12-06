@@ -14,8 +14,8 @@ const lien = (titre: string) => {
 <section class="wrap section intro-parcours" id="parcours">
   <span class="kicker"><T en="Career" fr="Parcours" /></span>
   <h2 class="titre"><T en="Seventeen years of light" fr="Dix-sept ans de lumière" /></h2>
-  <p data-lang="fr">Passionné de cinéma d'animation, j'ai appris le pipeline de rendu de bout en bout avant de former et de diriger des équipes. Ce qui m'anime toujours : comprendre les principes scientifiques derrière les outils qui fabriquent les images, et aligner le travail de l'équipe sur la vision de la réalisation.</p>
-  <p data-lang="en" lang="en">Passionate about animated film, I learned the rendering pipeline end to end before training and leading teams. What still drives me: understanding the science behind the tools that make images, and aligning the team’s work with the director’s vision.</p>
+  <p data-lang="fr">Passionné de cinéma d'animation, j'ai appris le pipeline de rendu de bout en bout avant de former et de diriger des équipes. Ce qui m'anime toujours : comprendre les principes scientifiques derrière les outils qui fabriquent les images, et aligner le travail de l'équipe sur la vision de la réalisation. J'aime avancer avec toute l'équipe, dans un climat serein : les bonnes idées viennent rarement d'une seule personne.</p>
+  <p data-lang="en" lang="en">Passionate about animated film, I learned the rendering pipeline end to end before training and leading teams. What still drives me: understanding the science behind the tools that make images, and aligning the team’s work with the director’s vision. I like moving forward with the whole team, in a calm atmosphere: good ideas rarely come from one person alone.</p>
 </section>
 <section class="wrap section" id="parcours-frise">
   <ol class="timeline">
@@ -46,12 +46,16 @@ const lien = (titre: string) => {
   </div>
   <div>
     <span class="kicker"><T en="Full CV" fr="CV complet" /></span>
-    <p class="muted"><T en="Available on request." fr="Sur demande." /></p>
-    <a class="lien" href={`mailto:${site.email}?subject=CV`}>{site.email}</a>
+    <p class="cv-liens">
+      <a class="lien" data-lang="fr" href="/files/cv-victor-pajot-fr.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      <a class="lien" data-lang="en" lang="en" href="/files/cv-victor-pajot-en.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      {site.linkedin && <a class="lien" href={site.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>}
+    </p>
   </div>
 </section>
 
 <style>
+  .cv-liens { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: .4rem 0 0; }
   .intro-parcours { border-top: 1px solid var(--trait); padding-bottom: 0; }
   .intro-parcours .titre { font-size: clamp(2rem, 5vw, 3.4rem); margin: .4rem 0 1rem; }
   .intro-parcours p { max-width: 62ch; color: var(--sourd); }

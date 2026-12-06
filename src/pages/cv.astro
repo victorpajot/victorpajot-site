@@ -1,0 +1,98 @@
+---
+// CV imprimable (fond blanc, A4), généré depuis src/data/parcours.ts.
+// Les PDF public/files/cv-victor-pajot-fr.pdf et -en.pdf sont produits par
+// `node scripts/make_cv.mjs` après `npm run build` (impression de cette page).
+// Ni adresse postale ni téléphone : contact par e-mail et LinkedIn seulement.
+import T from '@/components/T.astro';
+import { site } from '@/data/site';
+import { jobs, tools } from '@/data/parcours';
+---
+<!doctype html>
+<html lang="fr" data-lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>CV · Victor Pajot</title>
+  <script is:inline>
+    (function () {
+      var l = new URLSearchParams(location.search).get('lang');
+      if (!l) { try { l = localStorage.getItem('lang'); } catch (e) {} }
+      if (l !== 'en' && l !== 'fr') l = 'fr';
+      document.documentElement.dataset.lang = l;
+      document.documentElement.lang = l;
+    })();
+  </script>
+  <style is:global>
+    html[data-lang='fr'] [data-lang='en'], html[data-lang='en'] [data-lang='fr'] { display: none !important; }
+    @page { size: A4; margin: 11mm 13mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 10pt/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1b1d2a; background: #fff; }
+    main { max-width: 190mm; margin: 0 auto; padding: 0; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; border-bottom: 2px solid #c99a2e; padding-bottom: 4mm; margin-bottom: 6mm; }
+    h1 { margin: 0; font-size: 24pt; letter-spacing: .04em; }
+    h1 span { color: #c99a2e; }
+    .titre { margin: 1mm 0 0; font-size: 11.5pt; color: #444; }
+    .contact { text-align: right; font-size: 9.5pt; line-height: 1.6; }
+    .contact a { color: #1b1d2a; text-decoration: none; }
+    h2 { font-size: 9pt; letter-spacing: .16em; text-transform: uppercase; color: #a57a17; margin: 6mm 0 2.5mm; }
+    .resume { margin: 0; color: #333; }
+    .job { display: grid; grid-template-columns: 26mm 1fr; gap: 4mm; padding: 2.4mm 0; border-top: 1px solid #e6e2d8; break-inside: avoid; }
+    .job:first-of-type { border-top: 0; }
+    .when { font-weight: 700; color: #555; font-size: 9pt; }
+    .role { margin: 0; font-size: 11pt; }
+    .co { margin: .3mm 0 0; color: #555; }
+    .films { margin: .6mm 0 0; font-style: italic; color: #333; }
+    ul { margin: 1mm 0 0; padding-left: 4.5mm; }
+    li { margin: .3mm 0; }
+    .bas { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+    .tags { margin: 0; color: #333; }
+    .web { margin-top: 8mm; font-size: 8.5pt; color: #777; text-align: center; }
+    @media screen { body { background: #ecebe6; } main { background: #fff; padding: 14mm 15mm; margin: 8mm auto; box-shadow: 0 2px 20px rgba(0,0,0,.12); } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>VICTOR <span>PAJOT</span></h1>
+        <p class="titre"><T en="Lighting Supervisor · Illumination Studio Paris" fr="Superviseur lighting · Illumination Studio Paris" /></p>
+      </div>
+      <div class="contact">
+        <a href={`mailto:${site.email}`}>{site.email}</a><br />
+        {site.linkedin && <><a href={site.linkedin}>{site.linkedin.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}</a><br /></>}
+        <a href={site.origin}>{site.origin.replace(/^https:\/\//, '')}</a>
+      </div>
+    </header>
+
+    <h2><T en="Profile" fr="Profil" /></h2>
+    <p class="resume" data-lang="fr">Passionné de cinéma d'animation, j'ai appris le pipeline de rendu de bout en bout avant de former et de diriger des équipes. Ce qui m'anime : comprendre les principes scientifiques derrière les outils qui fabriquent les images, et aligner le travail de l'équipe sur la vision de la réalisation. J'aime avancer avec toute l'équipe, dans un climat serein : les bonnes idées viennent rarement d'une seule personne.</p>
+    <p class="resume" data-lang="en" lang="en">Passionate about animated film, I learned the rendering pipeline end to end before training and leading teams. What drives me: understanding the science behind the tools that make images, and aligning the team’s work with the director’s vision. I like moving forward with the whole team, in a calm atmosphere: good ideas rarely come from one person alone.</p>
+
+    <h2><T en="Experience" fr="Expérience" /></h2>
+    {jobs.map((j) => (
+      <section class="job">
+        <div class="when">{j.from}{(j.to.fr || j.to.en) && <> – <T {...j.to} /></>}</div>
+        <div>
+          <p class="role"><strong><T {...j.role} /></strong></p>
+          <p class="co">{j.company}</p>
+          {j.films && <p class="films">{j.films}</p>}
+          {j.fr.length > 0 && <ul data-lang="fr">{j.fr.map((x) => <li>{x}</li>)}</ul>}
+          {j.en.length > 0 && <ul data-lang="en" lang="en">{j.en.map((x) => <li>{x}</li>)}</ul>}
+        </div>
+      </section>
+    ))}
+
+    <div class="bas">
+      <div>
+        <h2><T en="Education" fr="Formation" /></h2>
+        <p class="tags"><strong>ESRA Bretagne, Rennes</strong><br /><T en="Animation & VFX production" fr="Production animation & VFX" /></p>
+      </div>
+      <div>
+        <h2><T en="Tools" fr="Outils" /></h2>
+        <p class="tags">{tools.join(' · ')}</p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

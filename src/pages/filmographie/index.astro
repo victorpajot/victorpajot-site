@@ -1,4 +1,5 @@
 ---
+import T from '@/components/T.astro';
 import Base from '@/layouts/Base.astro';
 import PageHead from '@/components/PageHead.astro';
 import Poster from '@/components/Poster.astro';
@@ -7,8 +8,13 @@ import Parcours from '@/components/Parcours.astro';
 ---
 <Base title="Filmographie" section="films">
   <PageHead kicker={{ en: 'Filmography', fr: 'Filmographie' }} title={{ en: 'On screen', fr: "À l'écran" }}>
-    <p data-lang="fr">Les films sur lesquels j'ai travaillé au lighting, de graphiste à superviseur, puis mon parcours en détail. <a href="#parcours">Voir le parcours ↓</a></p>
-    <p data-lang="en" lang="en">The films I lit, from lighting artist to supervisor, then my career in detail. <a href="#parcours">See the career ↓</a></p>
+    <p data-lang="fr">Les films sur lesquels j'ai travaillé au lighting, de graphiste à superviseur, puis mon parcours en détail.</p>
+    <p data-lang="en" lang="en">The films I lit, from lighting artist to supervisor, then my career in detail.</p>
+    <nav class="sauts" aria-label="Sur cette page">
+      <a href="#parcours"><T en="Career" fr="Parcours" /></a>
+      <a data-lang="fr" href="/files/cv-victor-pajot-fr.pdf" target="_blank" rel="noopener">CV · PDF</a>
+      <a data-lang="en" lang="en" href="/files/cv-victor-pajot-en.pdf" target="_blank" rel="noopener">CV · PDF</a>
+    </nav>
   </PageHead>
   <section class="wrap section">
     <div class="posters">
@@ -20,6 +26,9 @@ import Parcours from '@/components/Parcours.astro';
 </Base>
 
 <style>
+  .sauts { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+  .sauts a { padding: .45rem .95rem; border: 1px solid var(--trait); border-radius: 999px; color: var(--texte); text-decoration: none; font: 700 .75rem/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; transition: border-color .15s ease, color .15s ease; }
+  .sauts a:hover { border-color: var(--or); color: var(--or); }
   .posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(45%, 220px), 1fr)); gap: clamp(1.2rem, 3vw, 2.2rem); }
   .posters a { color: inherit; text-decoration: none; transition: transform .15s ease; }
   .posters a:hover { transform: translateY(-2px); }
