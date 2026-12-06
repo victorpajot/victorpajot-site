@@ -6,6 +6,8 @@
 # Points courts facultatifs, affichés en liste sous le texte, par exemple :
 # points:
 #   - "Supervision lighting de 3 séquences"
-#   - "Équipe de 12 graphistes"
+#   - "Lighting des scènes de concert finales"
+# NDA Universal : rester factuel et public (poste, ce qui est à l'écran). Pas d'outils
+# maison, de chiffres d'équipe, de budgets, de délais ni d'images de production.
 points: []
 ---
