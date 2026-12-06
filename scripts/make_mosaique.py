@@ -2,7 +2,8 @@
 Usage : python3 scripts/make_mosaique.py <slug> img1 img2 [img3 [img4]]
 Sortie : src/assets/films/<slug>.jpg, format affiche 2:3 (780 x 1170), images recadrées au centre.
   2 images : l'une au-dessus de l'autre ; 3 : une grande en haut, deux en bas ; 4 : grille 2 x 2.
-  --bandes (4 images) : deux bandes larges en haut (images 16:9 ou plus), deux carrés en bas."""
+  --bandes (4 images) : deux bandes larges en haut (images 16:9 ou plus), deux carrés en bas.
+  --bandes (5 images) : une bande large en haut, puis deux rangées de deux carrés."""
 import sys
 from pathlib import Path
 from PIL import Image, ImageOps
@@ -21,6 +22,12 @@ elif n == 4 and bandes:
     hb = 380
     boxes = [(0, 0, W, hb), (0, hb + G, W, 2 * hb + G),
              (0, 2 * (hb + G), (W - G) // 2, H), ((W + G) // 2, 2 * (hb + G), W, H)]
+elif n == 5 and bandes:
+    hb, hr = 380, (H - 380 - 2 * G) // 2
+    y1, y2 = hb + G, hb + G + hr + G
+    boxes = [(0, 0, W, hb),
+             (0, y1, (W - G) // 2, y1 + hr), ((W + G) // 2, y1, W, y1 + hr),
+             (0, y2, (W - G) // 2, H), ((W + G) // 2, y2, W, H)]
 elif n == 4:
     boxes = [(0, 0, (W - G) // 2, (H - G) // 2), ((W + G) // 2, 0, W, (H - G) // 2),
              (0, (H + G) // 2, (W - G) // 2, H), ((W + G) // 2, (H + G) // 2, W, H)]
