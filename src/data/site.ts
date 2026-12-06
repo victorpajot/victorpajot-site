@@ -14,7 +14,7 @@ export const site = {
 // Menu principal : libellé anglais / français, adresse, rubrique (pour surligner l'entrée en cours).
 export const nav = [
   { href: '/filmographie/', en: 'Films & career', fr: 'Films & parcours', section: 'films' },
-  { href: '/ressources/', en: 'Resources', fr: 'Ressources', section: 'ressources' },
+  { href: '/masterclass/', en: 'Masterclasses', fr: 'Masterclass', section: 'masterclass' },
   { href: '/projets/', en: 'Projects', fr: 'Projets', section: 'projets' },
   { href: '/photos/', en: 'Photos', fr: 'Photos', section: 'photos' },
 ];

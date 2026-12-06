@@ -1,4 +1,4 @@
-// Bannières de l'accueil pour Ressources et Projets : grilles plein cadre de grandes cases titrées,
+// Bannières de l'accueil pour Masterclass et Projets : grilles plein cadre de grandes cases titrées,
 // lisibles sur téléphone. Rendu HTML imprimé en JPEG par Playwright, aux polices du site.
 // Usage : node scripts/make_bannieres_cartes.mjs
 // Sortie : src/assets/bannieres/{ressources,projets}-{paysage,portrait}.jpg
@@ -13,7 +13,7 @@ const root = path.resolve('.');
 const url = (p) => pathToFileURL(path.join(root, p)).href;
 const FOND = '#151A30';
 
-// Ressources : les masterclass qui ont un lecteur, avec le nombre de questions de leur quiz
+// Masterclass (fichiers « ressources-* », ancien nom de la rubrique) : les masterclass qui ont un lecteur, avec le nombre de questions de leur quiz
 // (lu dans src/data/quiz/<slug>.json), plus une carte de synthèse. La grille remplit tout le cadre.
 const quiz = (slug) => JSON.parse(fs.readFileSync(`src/data/quiz/${slug}.json`, 'utf8')).questions.length;
 const mc = (slug, titre, n, annee) => ({ img: `public/masterclass/${slug}/vignette-${n}.webp`, titre, annee, quiz: quiz(slug) });

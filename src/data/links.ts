@@ -1,4 +1,4 @@
-// Sites recommandés (page Ressources). Ajouter une ligne par site.
+// Sites recommandés (page Masterclass). Ajouter une ligne par site.
 export const links = [
   {
     name: 'Digital Emily 2',

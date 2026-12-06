@@ -1,5 +1,5 @@
 {
-  "_doc": "Images de chaque tuile de la page Ressources, dans l'ordre du fondu. Voir scripts/make_vignettes.py pour le format.",
+  "_doc": "Images de chaque tuile de la page Masterclass, dans l'ordre du fondu. Voir scripts/make_vignettes.py pour le format.",
   "sampling": [
     {
       "slide": 9,

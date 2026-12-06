@@ -24,10 +24,10 @@ const base = `/masterclass/${m.slug}/`;
 const quiz = quizzes[`/src/data/quiz/${m.slug}.json`]?.default;
 const pdf = fs.existsSync(path.resolve(`public/files/masterclass/${m.slug}.pdf`)) ? `/files/masterclass/${m.slug}.pdf` : null;
 ---
-<Base title={`${m.title} – Masterclass`} section="ressources" description={`${m.title} : masterclass de rendu de Victor Pajot (ATI, Université Paris 8). ${m.fr}`}>
+<Base title={`${m.title} – Masterclass`} section="masterclass" description={`${m.title} : masterclass de rendu de Victor Pajot (ATI, Université Paris 8). ${m.fr}`}>
   <section class="wrap lecteur" data-deck={JSON.stringify({ base, n: deck.slides.length, slides: deck.slides })}>
     <div class="haut">
-      <a class="retour" href="/ressources/">← <T en="Resources" fr="Ressources" /></a>
+      <a class="retour" href="/masterclass/">← <T en="Masterclasses" fr="Masterclass" /></a>
       <h1>{m.title}</h1>
       <span class="date"><T {...m.date} /></span>
       <p class="epoque"><T en="Slides made for ATI (Université Paris 8) between 2017 and 2019: the principles hold, but interfaces and renderer versions have changed since." fr="Slides réalisées pour l'ATI (Université Paris 8) entre 2017 et 2019 : les principes restent valables, mais les interfaces et les versions de moteurs ont évolué depuis." /></p>

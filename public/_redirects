@@ -1,0 +1,3 @@
+# Ancienne adresse de la rubrique Masterclass (lu par Cloudflare au déploiement)
+/ressources /masterclass/ 301
+/ressources/* /masterclass/:splat 301

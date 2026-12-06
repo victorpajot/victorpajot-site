@@ -26,7 +26,7 @@ Site personnel de Victor Pajot, superviseur lighting. Site statique généré av
 | publier une masterclass en lecteur de slides (GIF animés) | exporter la présentation en PDF **et** en PPTX, puis `python3 scripts/make_masterclass.py <slug> export.pdf export.pptx` (le `slug` de `masterclass.ts`) ; vérifier le contenu au regard du NDA avant de publier |
 | Quiz d'une masterclass | `src/data/quiz/<slug>.json` (questions, options, index des bonnes réponses `ok`, réponses attendues `ans`, questions ouvertes `reflexion`) ; images dans `public/quiz/<slug>/` |
 | publier le PDF d'une masterclass                 | `public/files/masterclass/<slug>.pdf` ; le lien de téléchargement apparaît tout seul |
-| ajouter un site recommandé (page Ressources)     | `src/data/links.ts`                             |
+| ajouter un site recommandé (page Masterclass)     | `src/data/links.ts`                             |
 | ajouter / modifier un projet                     | `src/data/projects.ts` (sans `href` : pas de lien) |
 | ajouter des photos                               | déposer l'image dans `src/assets/photos/`, puis une ligne dans `src/data/photos.json` : `{ "file": "photos/nom.jpg", "fr": "légende", "en": "caption" }` |
 | changer le parcours (CV)                         | `src/pages/parcours.astro` (liste `jobs`)       |
@@ -49,7 +49,7 @@ Site personnel de Victor Pajot, superviseur lighting. Site statique généré av
 Tableau de bord Cloudflare : Workers & Pages, Créer, Importer un dépôt, choisir `victorpajot-site`. Commande de compilation : `npm run build`. Commande de déploiement : `npx wrangler deploy`. Chaque push sur `main` republie le site ; chaque autre branche reçoit une adresse de prévisualisation.
 
 Nom de domaine : une fois `victorpajot.com` acheté chez Cloudflare (même compte), décommenter `routes` dans `wrangler.jsonc`. Cloudflare crée l'enregistrement DNS et le certificat au déploiement.
-| Images des tuiles Ressources (fondu toutes les 3 s) | liste par masterclass dans `src/data/vignettes.json`, puis `python3 scripts/make_vignettes.py <slug>=<fichier.pptx> …` (les PPTX d'origine servent aux images en pleine définition) |
+| Images des tuiles Masterclass (fondu toutes les 3 s) | liste par masterclass dans `src/data/vignettes.json`, puis `python3 scripts/make_vignettes.py <slug>=<fichier.pptx> …` (les PPTX d'origine servent aux images en pleine définition) |
 | Tuile Mac Guff Ligne (pubs & court) | entrée `mac-guff-ligne` dans `src/data/films.ts` ; mosaïque : `python3 scripts/make_mosaique.py mac-guff-ligne img1 img2 [img3 img4]` |
 | CV PDF (FR/EN) | page `src/pages/cv.astro` (données de `src/data/parcours.ts`), puis `npm run build && node scripts/make_cv.mjs && npm run build` ; LinkedIn : `linkedin` dans `src/data/site.ts` |
-| Bannières de l’accueil (paysage + portrait téléphone) | Films et Photos : `python3 scripts/make_bannieres.py` ; Ressources et Projets (cartes titrées) : `node scripts/make_bannieres_cartes.mjs` (choix des cartes en tête du script) ; réglages dans `src/data/bannieres.ts` |
+| Bannières de l’accueil (paysage + portrait téléphone) | Films et Photos : `python3 scripts/make_bannieres.py` ; Masterclass et Projets (cartes titrées) : `node scripts/make_bannieres_cartes.mjs` (choix des cartes en tête du script) ; réglages dans `src/data/bannieres.ts` |

@@ -1,4 +1,4 @@
-"""Vignettes 16:9 des masterclass (page Ressources), qui passent en fondu sur chaque tuile.
+"""Vignettes 16:9 des masterclass (page Masterclass), qui passent en fondu sur chaque tuile.
 Configuration : src/data/vignettes.json, une liste d'images par masterclass, dans l'ordre :
   {"slide": N, "crop": [x0, y0, x1, y1]}        un slide du lecteur, recadré (fractions)
   {"anim": "anim-xxx.webp", "frame": -1}         une image d'un GIF du lecteur (-1 = dernière)

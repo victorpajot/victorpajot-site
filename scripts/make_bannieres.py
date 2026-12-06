@@ -77,7 +77,7 @@ ecrire('filmographie', grille(longs + ['mac-guff-ligne'], 5, 2400), grille(longs
 # Second look : les mêmes films avec leur autre affiche.
 ecrire('filmographie-2', grille(longs + ['mac-guff-ligne'], 5, 2400, 1), grille(longs, 3, 1200, 1))
 
-# Ressources et Projets : cartes titrées, voir scripts/make_bannieres_cartes.mjs.
+# Masterclass et Projets : cartes titrées, voir scripts/make_bannieres_cartes.mjs.
 
 # Photos : uniquement des photos verticales. Paysage : triptyque de trois photos ; portrait : une seule.
 def triptyque(noms, taille=PAYSAGE, gap=16):

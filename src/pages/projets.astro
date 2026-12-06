@@ -45,7 +45,7 @@ const captures = (slug: string) => {
 </Base>
 
 <script>
-  // Fondu entre les captures toutes les 3 s (même principe que la page Ressources).
+  // Fondu entre les captures toutes les 3 s (même principe que la page Masterclass).
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const tuiles = [...document.querySelectorAll<HTMLElement>('[data-fondu]')];
     const demarrer = () => tuiles.forEach((t, n) => {

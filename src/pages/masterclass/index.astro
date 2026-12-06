@@ -16,7 +16,7 @@ const items = masterclasses.map((m) => {
   const exists = fs.existsSync(file);
   const size = exists ? `${(fs.statSync(file).size / 1e6).toFixed(1)} Mo` : '';
   // Lecteur de slides : présent si scripts/make_masterclass.py a produit src/data/slides/<slug>.json.
-  const lecteur = fs.existsSync(path.resolve(`src/data/slides/${m.slug}.json`)) ? `/ressources/${m.slug}/` : null;
+  const lecteur = fs.existsSync(path.resolve(`src/data/slides/${m.slug}.json`)) ? `/masterclass/${m.slug}/` : null;
   // Vignette : scripts/make_vignettes.py (cadrages dans src/data/vignettes.json).
   const vignettes: string[] = [];
   for (let n = 1; fs.existsSync(path.resolve(`public/masterclass/${m.slug}/vignette-${n}.webp`)); n++) vignettes.push(`/masterclass/${m.slug}/vignette-${n}`);
@@ -24,8 +24,8 @@ const items = masterclasses.map((m) => {
   return { ...m, pdf: exists ? `/files/masterclass/${m.slug}.pdf` : null, size, lecteur, vignettes, quiz };
 });
 ---
-<Base title="Ressources" section="ressources">
-  <PageHead kicker={{ en: 'Resources', fr: 'Ressources' }} title={{ en: 'Rendering masterclasses', fr: 'Masterclass de rendu' }}>
+<Base title="Masterclass" section="masterclass">
+  <PageHead kicker={{ en: 'Masterclasses', fr: 'Masterclass' }} title={{ en: 'Understanding rendering', fr: 'Comprendre le rendu' }}>
     <p data-lang="fr">Les masterclass de rendu que j'ai données à l'ATI (Université Paris 8) entre 2017 et 2019, pour comprendre ce que fait le moteur de rendu et mieux le régler. Chacune se termine par un <strong>quiz</strong> corrigé directement dans le navigateur.</p>
     <p data-lang="fr" class="note">Supports en français, datés de cette époque : les principes restent valables, les interfaces et versions de moteurs ont évolué.</p>
     <p data-lang="en" lang="en">The rendering masterclasses I taught at ATI (Université Paris 8) between 2017 and 2019, to understand what the renderer does and tune it better. Each one ends with a <strong>quiz</strong>, graded right in your browser.</p>
