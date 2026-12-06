@@ -9,7 +9,7 @@ import { media } from '@/lib/media';
 
 interface Props { current: string }
 const { current } = Astro.props;
-const list = bannieres.filter((b) => b.href !== current).map((b) => ({ ...b, meta: b.image ? media(b.image) : undefined }));
+const list = bannieres.filter((b) => !current.startsWith(b.href)).map((b) => ({ ...b, meta: b.image ? media(b.image) : undefined }));
 ---
 {list.length >= 2 && (
   <aside class="decouvrir wrap" aria-labelledby="decouvrir-titre">

@@ -1,0 +1,163 @@
+---
+// Lecteur d'une masterclass : un slide à la fois, GIF animés replacés par-dessus.
+// Données produites par scripts/make_masterclass.py (src/data/slides/<slug>.json et
+// public/masterclass/<slug>/). Navigation : clic (moitié gauche / droite), flèches du
+// clavier, balayage au doigt, plein écran ; l'adresse garde le numéro du slide (#12).
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '@/layouts/Base.astro';
+import T from '@/components/T.astro';
+import { masterclasses } from '@/data/masterclass';
+
+const decks = import.meta.glob<{ default: { ratio: number; slides: { gifs: unknown[] }[] } }>('/src/data/slides/*.json', { eager: true });
+
+export function getStaticPaths() {
+  return masterclasses
+    .filter((m) => fs.existsSync(path.resolve(`src/data/slides/${m.slug}.json`)))
+    .map((m) => ({ params: { slug: m.slug }, props: { m } }));
+}
+const { m } = Astro.props;
+const deck = decks[`/src/data/slides/${m.slug}.json`].default;
+const base = `/masterclass/${m.slug}/`;
+const pdf = fs.existsSync(path.resolve(`public/files/masterclass/${m.slug}.pdf`)) ? `/files/masterclass/${m.slug}.pdf` : null;
+---
+<Base title={`${m.title} – Masterclass`} section="ressources" description={`${m.title} : masterclass de rendu de Victor Pajot (ATI, Université Paris 8). ${m.fr}`}>
+  <section class="wrap lecteur" data-deck={JSON.stringify({ base, n: deck.slides.length, slides: deck.slides })}>
+    <div class="haut">
+      <a class="retour" href="/ressources/">← <T en="Resources" fr="Ressources" /></a>
+      <h1>{m.title}</h1>
+      <span class="date"><T {...m.date} /></span>
+    </div>
+
+    <div class="cadre">
+      <div class="scene" style={`aspect-ratio:${deck.ratio};--r-slide:${deck.ratio}`} tabindex="0" aria-roledescription="diaporama" aria-label={m.title}>
+        <img class="slide" src={`${base}01.webp`} srcset={`${base}01-960.webp 960w, ${base}01.webp 1920w`} sizes="(max-width: 1120px) 100vw, 1080px" alt={`${m.title}, slide 1`} />
+        <div class="anims" aria-hidden="true"></div>
+        <button class="zone prec" type="button" tabindex="-1" aria-hidden="true"></button>
+        <button class="zone suiv" type="button" tabindex="-1" aria-hidden="true"></button>
+      </div>
+    </div>
+
+    <div class="barre">
+      <button type="button" data-go="-1"><span class="sr-only"><T en="Previous slide" fr="Slide précédent" /></span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <span class="compteur" aria-live="polite"><b>1</b> / {deck.slides.length}</span>
+      <button type="button" data-go="1"><span class="sr-only"><T en="Next slide" fr="Slide suivant" /></span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+      <button type="button" class="plein" data-plein><span class="sr-only"><T en="Full screen" fr="Plein écran" /></span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></button>
+    </div>
+    <div class="progression" aria-hidden="true"><span></span></div>
+
+    <p class="aide">
+      <T en="Click, use the arrow keys or swipe to move through the slides." fr="Clique, utilise les flèches du clavier ou balaie pour passer d'un slide à l'autre." />
+      {pdf && <> <a href={pdf} target="_blank" rel="noopener"><T en="PDF version" fr="Version PDF" /></a></>}
+    </p>
+    <noscript><p class="aide">{pdf && <a href={pdf}>PDF</a>}</p></noscript>
+  </section>
+</Base>
+
+<script>
+  type Gif = { src: string; x: number; y: number; w: number; h: number; crop: number[] };
+  const root = document.querySelector<HTMLElement>('[data-deck]');
+  if (root) {
+    const { base, n, slides } = JSON.parse(root.dataset.deck!) as { base: string; n: number; slides: { gifs: Gif[] }[] };
+    const scene = root.querySelector<HTMLElement>('.scene')!;
+    const img = root.querySelector<HTMLImageElement>('.slide')!;
+    const anims = root.querySelector<HTMLElement>('.anims')!;
+    const count = root.querySelector('.compteur b')!;
+    const bar = root.querySelector<HTMLElement>('.progression span')!;
+    const pad = (i: number) => String(i).padStart(2, '0');
+    const srcs = (i: number) => ({ src: `${base}${pad(i)}.webp`, srcset: `${base}${pad(i)}-960.webp 960w, ${base}${pad(i)}.webp 1920w` });
+    const cache = new Set<number>();
+    const preload = (i: number) => {
+      if (i < 1 || i > n || cache.has(i)) return;
+      cache.add(i);
+      const p = new Image(); p.sizes = img.sizes; Object.assign(p, srcs(i));
+    };
+    let cur = 0;
+    const show = (i: number, push = true) => {
+      i = Math.min(n, Math.max(1, i));
+      if (i === cur) return;
+      cur = i;
+      const next = new Image();
+      next.sizes = img.sizes; Object.assign(next, srcs(i));
+      const swap = () => {
+        if (cur !== i) return;
+        Object.assign(img, srcs(i)); img.alt = img.alt.replace(/\d+$/, String(i));
+        // GIF du slide : cadre au bon endroit, recadrage du PPTX appliqué en CSS.
+        anims.replaceChildren(...slides[i - 1].gifs.map((g) => {
+          const box = document.createElement('div');
+          const [cl, ct, cr, cb] = g.crop; const vw = 1 - cl - cr, vh = 1 - ct - cb;
+          box.style.cssText = `left:${g.x * 100}%;top:${g.y * 100}%;width:${g.w * 100}%;height:${g.h * 100}%`;
+          const a = document.createElement('img');
+          a.src = base + g.src; a.alt = '';
+          a.style.cssText = `width:${100 / vw}%;height:${100 / vh}%;left:${(-cl / vw) * 100}%;top:${(-ct / vh) * 100}%`;
+          box.append(a); return box;
+        }));
+      };
+      if (next.complete) swap(); else { next.onload = swap; next.onerror = swap; }
+      count.textContent = String(i);
+      bar.style.width = `${(i / n) * 100}%`;
+      if (push) history.replaceState(null, '', i === 1 ? location.pathname : `#${i}`);
+      preload(i + 1); preload(i + 2); preload(i - 1);
+    };
+    const go = (d: number) => show(cur + d);
+    root.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.go))));
+    root.querySelector('.zone.prec')!.addEventListener('click', () => go(-1));
+    root.querySelector('.zone.suiv')!.addEventListener('click', () => go(1));
+    document.addEventListener('keydown', (e) => {
+      if (e.target instanceof HTMLInputElement || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(1); }
+      else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1); }
+      else if (e.key === 'Home') show(1);
+      else if (e.key === 'End') show(n);
+      else if (e.key === 'f') plein();
+    });
+    let x0: number | null = null;
+    scene.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    scene.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) { e.preventDefault(); go(dx < 0 ? 1 : -1); }
+    });
+    const cadre = root.querySelector<HTMLElement>('.cadre')!;
+    const plein = () => (document.fullscreenElement ? document.exitFullscreen() : cadre.requestFullscreen?.());
+    const btnPlein = root.querySelector<HTMLElement>('[data-plein]')!;
+    if (!cadre.requestFullscreen) btnPlein.hidden = true;
+    btnPlein.addEventListener('click', plein);
+    addEventListener('hashchange', () => show(Number(location.hash.slice(1)) || 1, false));
+    show(Number(location.hash.slice(1)) || 1, false);
+  }
+</script>
+
+<style>
+  .lecteur { padding-top: clamp(16px, 3vw, 32px); padding-bottom: clamp(32px, 5vw, 56px); }
+  .haut { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-bottom: 16px; }
+  .retour { flex-basis: 100%; font: 700 13px/1.4 var(--f-mono); letter-spacing: .08em; color: var(--sourd); text-decoration: none; }
+  .retour:hover { color: var(--or); }
+  .haut h1 { margin: 0; font-size: clamp(26px, 4vw, 40px); }
+  .date { font: 700 12px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--or); }
+  .cadre { display: grid; place-items: center; background: #000; border-radius: var(--r); overflow: hidden; border: 1px solid var(--trait); }
+  .scene { position: relative; width: 100%; outline: none; user-select: none; -webkit-user-select: none; }
+  .slide { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .anims, .anims :global(div) { position: absolute; }
+  .anims { inset: 0; pointer-events: none; }
+  .anims :global(div) { overflow: hidden; }
+  .anims :global(img) { position: absolute; max-width: none; }
+  .zone { position: absolute; top: 0; bottom: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+  .zone.prec { left: 0; width: 35%; cursor: w-resize; }
+  .zone.suiv { right: 0; width: 65%; cursor: e-resize; }
+  /* Plein écran : le slide occupe tout l'écran, sur fond noir. */
+  .cadre:fullscreen { border: 0; border-radius: 0; }
+  .cadre:fullscreen .scene { width: min(100vw, calc(100vh * var(--r-slide, 1.7778))); }
+  .barre { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; }
+  .barre button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--sourd); cursor: pointer; }
+  .barre button:hover { color: var(--or); background: var(--encre-2); }
+  .barre path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .barre .plein { position: absolute; right: 0; }
+  .barre { position: relative; }
+  .compteur { min-width: 5.5em; text-align: center; font: 700 14px/1 var(--f-mono); color: var(--sourd); }
+  .compteur b { color: var(--texte); }
+  .progression { height: 2px; margin-top: 8px; background: var(--trait); border-radius: 2px; overflow: hidden; }
+  .progression span { display: block; height: 100%; width: 0; background: var(--or); transition: width .2s; }
+  .aide { margin-top: 18px; text-align: center; font-size: 14px; color: var(--pale); }
+  .aide a { color: var(--ciel); }
+</style>

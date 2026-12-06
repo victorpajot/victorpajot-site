@@ -13,7 +13,9 @@ const items = masterclasses.map((m) => {
   const file = path.join(pdfDir, `${m.slug}.pdf`);
   const exists = fs.existsSync(file);
   const size = exists ? `${(fs.statSync(file).size / 1e6).toFixed(1)} Mo` : '';
-  return { ...m, pdf: exists ? `/files/masterclass/${m.slug}.pdf` : null, size };
+  // Lecteur de slides : présent si scripts/make_masterclass.py a produit src/data/slides/<slug>.json.
+  const lecteur = fs.existsSync(path.resolve(`src/data/slides/${m.slug}.json`)) ? `/ressources/${m.slug}/` : null;
+  return { ...m, pdf: exists ? `/files/masterclass/${m.slug}.pdf` : null, size, lecteur };
 });
 ---
 <Base title="Ressources" section="ressources">
@@ -32,7 +34,12 @@ const items = masterclasses.map((m) => {
           <p class="muted"><T en={m.en} fr={m.fr} /></p>
           <ul class="tags">{m.topics.map((t) => <li>{t}</li>)}</ul>
           <div class="foot">
-            {m.pdf ? (
+            {m.lecteur ? (
+              <div class="actions">
+                <a class="voir" href={m.lecteur}><T en="View the masterclass" fr="Voir la masterclass" /> →</a>
+                {m.pdf && <a class="dl" href={m.pdf} target="_blank" rel="noopener">PDF <span>{m.size}</span></a>}
+              </div>
+            ) : m.pdf ? (
               <a class="dl" href={m.pdf} target="_blank" rel="noopener"><T en="Read the slides" fr="Lire les slides" /> <span>PDF · {m.size}</span></a>
             ) : (
               <span class="soon"><T en="PDF coming soon" fr="PDF bientôt disponible" /></span>
@@ -68,6 +75,9 @@ const items = masterclasses.map((m) => {
   .foot { margin-top: auto; padding-top: 1.4rem; }
   .dl { display: inline-flex; gap: .6rem; align-items: baseline; font-size: .85rem; color: var(--or); border-bottom: 1px solid currentColor; padding-bottom: .15rem; }
   .dl span { font: 700 .68rem var(--f-mono); color: var(--pale); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; }
+  .voir { display: inline-block; padding: .55rem 1.1rem; border-radius: 999px; background: var(--or); color: var(--encre); font: 700 .9rem/1.2 var(--f-display); text-decoration: none; }
+  .voir:hover { background: #ffd866; }
   .soon { font: 700 .7rem/1 var(--f-mono); color: var(--pale); letter-spacing: .06em; }
 
   .links { border-top: 1px solid var(--trait); }

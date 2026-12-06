@@ -23,6 +23,7 @@ Site personnel de Victor Pajot, superviseur lighting. Site statique généré av
 | ajouter / retirer une autre version d'affiche (fondu) | `src/assets/films/variantes/<slug>-1.jpg`, `-2.jpg`… (numérotation sans trou) |
 | changer une image de la bannière de l'accueil | `src/data/bannieres.ts` + fichier dans `src/assets/bannieres/` (sans image : fond provisoire) ; après une nouvelle affiche, `node scripts/make_banners.mjs` refait la bannière Filmographie |
 | changer le texte d'une masterclass               | `src/data/masterclass.ts`                       |
+| publier une masterclass en lecteur de slides (GIF animés) | exporter la présentation en PDF **et** en PPTX, puis `python3 scripts/make_masterclass.py <slug> export.pdf export.pptx` (le `slug` de `masterclass.ts`) ; vérifier le contenu au regard du NDA avant de publier |
 | publier le PDF d'une masterclass                 | `public/files/masterclass/<slug>.pdf` ; le lien de téléchargement apparaît tout seul |
 | ajouter un site recommandé (page Ressources)     | `src/data/links.ts`                             |
 | ajouter / modifier un projet                     | `src/data/projects.ts` (sans `href` : pas de lien) |
