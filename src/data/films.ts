@@ -15,7 +15,8 @@ const LEAD = { en: 'Lighting Lead', fr: 'Lead lighting' };
 const ARTIST = { en: 'Lighting Artist', fr: 'Graphiste lighting' };
 
 export const films: Film[] = [
-  { slug: 'en-cours', en: 'Untitled project', fr: 'Projet en cours', year: '—', role: SUP },
+  { slug: 'sing-dance-off', en: 'Sing: Dance Off', fr: 'Sing: Dance Off', year: '—', kind: { en: 'Short', fr: 'Court métrage' }, role: SUP },
+  { slug: 'minions-and-monsters', en: 'Minions & Monsters', fr: 'Minions & Monsters', year: '2026', role: SUP },
   { slug: 'sing-thriller', en: 'Sing: Thriller', fr: 'Tous en scène : Thriller', year: '2024', kind: { en: 'Short', fr: 'Court métrage' }, role: SUP },
   { slug: 'despicable-me-4', en: 'Despicable Me 4', fr: 'Moi, moche et méchant 4', year: '2024', role: SUP },
   { slug: 'sing-2', en: 'Sing 2', fr: 'Tous en scène 2', year: '2021', role: SUP },
