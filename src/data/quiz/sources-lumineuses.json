@@ -299,8 +299,9 @@
     "light samples = 40"
    ],
    "ok": [
-    0
-   ]
+    1
+   ],
+   "aide": "AA et light samples sont élevés au carré, comme dans Arnold"
   },
   {
    "t": "unique",

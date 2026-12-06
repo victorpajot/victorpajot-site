@@ -34,12 +34,12 @@
    "q": "Sur un écran cathodique la luminosité évolue-t-elle de façon linéaire en fonction du voltage ?",
    "o": [
     "Oui",
-    "Non, il fait un gamma à 1 sur les images.",
-    "Non, il fait un gamma à 2.2 sur les images.",
-    "Non, il fait un gamma à 0.45 sur les images."
+    "Non, elle suit une courbe de gamma d'environ 1",
+    "Non, elle suit une courbe de gamma d'environ 2.2 (d'où l'encodage des images en 0.45)",
+    "Non, elle suit une courbe de gamma d'environ 0.45"
    ],
    "ok": [
-    3
+    2
    ]
   },
   {
@@ -116,18 +116,6 @@
    "ok": [
     1
    ]
-  },
-  {
-   "t": "unique",
-   "q": "Cette image est-elle retouchée ?",
-   "o": [
-    "Oui",
-    "Non"
-   ],
-   "ok": [
-    0
-   ],
-   "img": "/quiz/color-management/cm-2020-6.webp"
   },
   {
    "t": "unique",
