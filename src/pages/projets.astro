@@ -3,6 +3,15 @@ import Base from '@/layouts/Base.astro';
 import PageHead from '@/components/PageHead.astro';
 import T from '@/components/T.astro';
 import { projects } from '@/data/projects';
+import fs from 'node:fs';
+import path from 'node:path';
+
+// Captures en fondu : public/projets/<slug>/N.webp (960x540) et N-480.webp.
+const captures = (slug: string) => {
+  const out: string[] = [];
+  for (let n = 1; fs.existsSync(path.resolve(`public/projets/${slug}/${n}.webp`)); n++) out.push(`/projets/${slug}/${n}`);
+  return out;
+};
 ---
 <Base title="Projets" section="projets">
   <PageHead kicker={{ en: 'Personal projects', fr: 'Projets personnels' }} title={{ en: 'After hours', fr: 'Hors studio' }}>
@@ -15,6 +24,15 @@ import { projects } from '@/data/projects';
         const Tag = p.href ? 'a' : 'article';
         return (
           <Tag class:list={['card', 'project', { soon: !p.href }]} href={p.href} target={p.href ? '_blank' : undefined} rel={p.href ? 'noopener' : undefined}>
+            {captures(p.slug).length > 0 && (
+              <span class="vignette" data-fondu>
+                {captures(p.slug).map((v, k) => k === 0 ? (
+                  <img class="on" src={`${v}.webp`} srcset={`${v}-480.webp 480w, ${v}.webp 960w`} sizes="(max-width: 760px) 100vw, 540px" width="960" height="540" alt="" decoding="async" />
+                ) : (
+                  <img data-src={`${v}.webp`} data-srcset={`${v}-480.webp 480w, ${v}.webp 960w`} sizes="(max-width: 760px) 100vw, 540px" width="960" height="540" alt="" decoding="async" />
+                ))}
+              </span>
+            )}
             <span class="kicker"><T {...p.tag} /></span>
             <h2>{p.name}</h2>
             <p class="muted"><T en={p.en} fr={p.fr} /></p>
@@ -26,11 +44,40 @@ import { projects } from '@/data/projects';
   </section>
 </Base>
 
+<script>
+  // Fondu entre les captures toutes les 3 s (même principe que la page Ressources).
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const tuiles = [...document.querySelectorAll<HTMLElement>('[data-fondu]')];
+    const demarrer = () => tuiles.forEach((t, n) => {
+      for (const img of t.querySelectorAll<HTMLImageElement>('img[data-src]')) {
+        img.srcset = img.dataset.srcset!;
+        img.src = img.dataset.src!;
+        img.removeAttribute('data-src');
+      }
+      setTimeout(() => setInterval(() => {
+        if (document.hidden) return;
+        const imgs = [...t.querySelectorAll<HTMLImageElement>('img')];
+        const k = imgs.findIndex((x) => x.classList.contains('on'));
+        const suiv = imgs[(k + 1) % imgs.length];
+        if (!suiv.complete) return;
+        imgs[k].classList.remove('on');
+        suiv.classList.add('on');
+      }, 3000), (n % 2) * 1500);
+    });
+    if (document.readyState === 'complete') demarrer(); else addEventListener('load', demarrer, { once: true });
+  }
+</script>
+
 <style>
   .projects { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
   .project { min-height: 18rem; color: var(--texte); }
   .project h2 { font-size: clamp(2.2rem, 4vw, 3rem); }
   .url { margin-top: auto; padding-top: 1.2rem; font: 700 .75rem/1 var(--f-mono); color: var(--or); letter-spacing: .06em; }
+  .vignette { position: relative; display: block; aspect-ratio: 16 / 9; margin: -22px -22px 18px; overflow: hidden; background: #000; border-bottom: 1px solid var(--trait); }
+  .vignette img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transition: opacity 1.2s ease, transform .5s ease; }
+  .vignette img.on { opacity: 1; }
+  .project:hover .vignette img { transform: scale(1.03); }
+  .project { overflow: hidden; }
   .soon { border-style: dashed; }
   .soon:hover { transform: none; }
 </style>
