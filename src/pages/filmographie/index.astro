@@ -11,7 +11,7 @@ import { films } from '@/data/films';
   </PageHead>
   <section class="wrap section">
     <div class="posters">
-      {films.map((f, i) => <Poster film={f} eager={i < 4} />)}
+      {films.map((f, i) => <a href={`/filmographie/${f.slug}/`}><Poster film={f} eager={i < 4} /></a>)}
     </div>
     <p class="credits">Affiches © Universal Pictures / Illumination Entertainment. Posters © Universal Pictures / Illumination Entertainment.</p>
   </section>
@@ -19,5 +19,7 @@ import { films } from '@/data/films';
 
 <style>
   .posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(45%, 220px), 1fr)); gap: clamp(1.2rem, 3vw, 2.2rem); }
+  .posters a { color: inherit; text-decoration: none; transition: transform .15s ease; }
+  .posters a:hover { transform: translateY(-2px); }
   .credits { margin-top: 3rem; font-size: .72rem; color: var(--pale); }
 </style>

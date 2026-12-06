@@ -19,7 +19,7 @@ const chapters = [
   <section class="wrap films">
     <span class="kicker"><T en="Films I worked on" fr="Les films sur lesquels j'ai travaillé" /></span>
     <div class="affiches">
-      {films.map((f, i) => <a href="/filmographie/"><Poster film={f} eager={i < 5} /></a>)}
+      {films.map((f, i) => <a href={`/filmographie/${f.slug}/`}><Poster film={f} eager={i < 5} /></a>)}
     </div>
   </section>
 

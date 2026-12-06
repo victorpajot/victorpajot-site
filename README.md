@@ -17,6 +17,8 @@ Site personnel de Victor Pajot, superviseur lighting. Site statique généré av
 | ------------------------------------------------ | ----------------------------------------------- |
 | changer le menu, l'e-mail, la description        | `src/data/site.ts`                              |
 | ajouter / corriger un film                       | `src/data/films.ts`                             |
+| écrire ce que j'ai fait sur un film | `src/content/films/<slug>.fr.md` et `.en.md` (modèle commenté dans chaque fichier ; bloc masqué tant qu'il est vide) |
+| changer la bande-annonce ou les réalisateurs d'un film | `src/data/films.ts` (`trailer: { en, fr }` = identifiant YouTube) |
 | ajouter l'affiche d'un film                      | `src/assets/films/<slug>.jpg` (le `slug` du film dans `films.ts`) ; sans fichier, un carton titre s'affiche |
 | ajouter / retirer une autre version d'affiche (fondu) | `src/assets/films/variantes/<slug>-1.jpg`, `-2.jpg`… (numérotation sans trou) |
 | changer une image de la bannière de l'accueil | `src/data/bannieres.ts` + fichier dans `src/assets/bannieres/` (sans image : fond provisoire) ; après une nouvelle affiche, `node scripts/make_banners.mjs` refait la bannière Filmographie |
