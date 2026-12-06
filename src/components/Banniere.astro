@@ -1,0 +1,103 @@
+---
+// Bannière de l'accueil (src/data/bannieres.ts) : une rubrique à la fois, image 5:2,
+// nom de la rubrique sous l'image entre deux flèches. Défilement automatique (5 s,
+// fondu enchaîné), en pause quand la souris est dessus, quand l'onglet est caché ou
+// quand le visiteur a demandé moins d'animations. Balayage au doigt sur mobile.
+import { Image } from 'astro:assets';
+import T from '@/components/T.astro';
+import { bannieres } from '@/data/bannieres';
+import { media } from '@/lib/media';
+
+const list = bannieres.map((b) => ({ ...b, meta: b.image ? media(b.image) : undefined }));
+---
+<div class="banniere wrap">
+  <div class="scene" data-bannieres>
+    {list.map((b, i) => (
+      <a class:list={['diapo', { on: i === 0 }]} href={b.href} aria-hidden={i === 0 ? undefined : 'true'} tabindex={i === 0 ? undefined : -1}>
+        <span class="cadre">
+          {b.meta ? (
+            <Image src={b.meta} alt="" widths={[640, 960, 1440, 2400]} sizes="(max-width: 1120px) 100vw, 1072px" style={b.position ? `object-position:${b.position}` : undefined} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />
+          ) : (
+            <span class="provisoire">
+              <b><T en={b.en} fr={b.fr} /></b>
+              <span><T en={b.den} fr={b.dfr} /></span>
+            </span>
+          )}
+        </span>
+      </a>
+    ))}
+  </div>
+  <div class="legende">
+    <button type="button" data-dir="-1"><span class="sr-only"><T en="Previous" fr="Précédente" /></span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+    <span class="titres" aria-live="polite">
+      {list.map((b, i) => (
+        <a class:list={['titre', { on: i === 0 }]} href={b.href} tabindex={i === 0 ? undefined : -1} aria-hidden={i === 0 ? undefined : 'true'}><T en={b.en} fr={b.fr} /></a>
+      ))}
+    </span>
+    <button type="button" data-dir="1"><span class="sr-only"><T en="Next" fr="Suivante" /></span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector('.banniere');
+  if (root) {
+    const diapos = [...root.querySelectorAll<HTMLElement>('.diapo')];
+    const titres = [...root.querySelectorAll<HTMLElement>('.titre')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = 0, timer = 0, hover = false;
+    const show = (i: number) => {
+      cur = (i + diapos.length) % diapos.length;
+      [diapos, titres].forEach((els) => els.forEach((el, j) => {
+        const on = j === cur;
+        el.classList.toggle('on', on);
+        if (on) { el.removeAttribute('aria-hidden'); el.removeAttribute('tabindex'); }
+        else { el.setAttribute('aria-hidden', 'true'); el.tabIndex = -1; }
+      }));
+      arm();
+    };
+    const arm = () => {
+      clearTimeout(timer);
+      if (reduce || hover || document.hidden) return;
+      timer = window.setTimeout(() => show(cur + 1), 5000);
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach((b) => b.addEventListener('click', () => show(cur + Number(b.dataset.dir))));
+    if (matchMedia('(hover: hover)').matches) {
+      root.addEventListener('mouseenter', () => { hover = true; arm(); });
+      root.addEventListener('mouseleave', () => { hover = false; arm(); });
+    }
+    document.addEventListener('visibilitychange', arm);
+    let x0: number | null = null;
+    const scene = root.querySelector('.scene')!;
+    scene.addEventListener('touchstart', (e) => { x0 = (e as TouchEvent).touches[0].clientX; }, { passive: true });
+    scene.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = (e as TouchEvent).changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 45) show(cur + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    arm();
+  }
+</script>
+
+<style>
+  .banniere { padding-top: clamp(8px, 2vw, 20px); }
+  .scene { display: grid; border-radius: var(--r); overflow: hidden; background: var(--encre-2); border: 1px solid var(--trait); isolation: isolate; }
+  .diapo { grid-area: 1 / 1; display: block; opacity: 0; visibility: hidden; transition: opacity 1s cubic-bezier(.37, 0, .63, 1), visibility 0s 1s; color: var(--texte); text-decoration: none; }
+  .diapo.on { opacity: 1; visibility: visible; transition: opacity 1s cubic-bezier(.37, 0, .63, 1), visibility 0s; z-index: 1; }
+  .cadre { display: block; aspect-ratio: 5 / 2; }
+  .cadre :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* Fond provisoire, en attendant une photo : titre et phrase de la rubrique. */
+  .provisoire { height: 100%; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center;
+    background: radial-gradient(120% 140% at 50% 0%, var(--encre-3), var(--encre) 70%); }
+  .provisoire b { font: 800 clamp(30px, 6vw, 64px)/1 var(--f-display); letter-spacing: -.01em; }
+  .provisoire span { color: var(--sourd); font-size: clamp(15px, 1.8vw, 19px); max-width: 34ch; }
+
+  /* Sous l'image : flèches de part et d'autre du nom de la rubrique, comme chez Antoine VIT. */
+  .legende { display: grid; grid-template-columns: 44px minmax(0, 22rem) 44px; justify-content: center; align-items: center; gap: 8px; padding-top: 10px; }
+  .legende button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--sourd); cursor: pointer; transition: color .15s, background .15s; }
+  .legende button:hover { color: var(--or); background: var(--encre-2); }
+  .legende path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .titres { display: grid; text-align: center; }
+  .titre { grid-area: 1 / 1; font: 700 clamp(18px, 2.4vw, 22px)/44px var(--f-display); color: var(--texte); text-decoration: none; opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+  .titre.on { opacity: 1; visibility: visible; transition: opacity .6s .4s, visibility 0s; }
+  .titre:hover { color: var(--or); }
+</style>

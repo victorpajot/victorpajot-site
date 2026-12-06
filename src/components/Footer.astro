@@ -3,25 +3,11 @@ import T from '@/components/T.astro';
 import { site } from '@/data/site';
 const year = new Date().getFullYear();
 ---
-<footer class="site-footer">
-  <div class="wrap inner">
-    <div>
-      <p class="name">Victor <span>Pajot</span></p>
-      <p class="muted"><T en="Lighting Supervisor · Illumination Studio Paris" fr="Superviseur lighting · Illumination Studio Paris" /></p>
-    </div>
-    <div class="contact">
-      <span class="kicker">Contact</span>
-      <a href={`mailto:${site.email}`}>{site.email}</a>
-    </div>
-  </div>
-  <p class="wrap copy">
-    <span>© Victor Pajot <span data-year>{year}</span></span>
-    <span aria-hidden="true"> · </span>
-    <a href="/mentions-legales/"><T en="Legal notice & privacy" fr="Mentions légales & confidentialité" /></a>
-    <span aria-hidden="true"> · </span>
-    <span class="langs" role="group" aria-label="Langue – Language">
-      <button type="button" data-set-lang="fr" lang="fr">Français</button> / <button type="button" data-set-lang="en" lang="en">English</button>
-    </span>
+<footer class="site-footer wrap">
+  <p><T en="Lighting Supervisor at Illumination Studio Paris." fr="Superviseur lighting chez Illumination Studio Paris." /></p>
+  <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+  <p class="petit">
+    © <span data-year>{year}</span> Victor Pajot · <a href="/mentions-legales/"><T en="Legal notice & privacy" fr="Mentions légales & confidentialité" /></a>
   </p>
 </footer>
 
@@ -30,17 +16,10 @@ const year = new Date().getFullYear();
 </script>
 
 <style>
-  .site-footer { position: relative; z-index: 1; border-top: 1px solid var(--line); margin-top: clamp(3rem, 8vw, 6rem); padding: clamp(2rem, 5vw, 3rem) 0 1.5rem; font-size: .9rem; }
-  .site-footer::before { content: ''; position: absolute; top: -1px; left: 10%; right: 10%; height: 1px; background: linear-gradient(90deg, transparent, var(--cool), transparent); opacity: .6; }
-  .inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2rem; }
-  .name { font: 400 .8rem/1 var(--font-mono); letter-spacing: .32em; text-transform: uppercase; margin-bottom: .8rem; }
-  .name span { color: var(--warm); }
-  .contact { display: flex; flex-direction: column; align-items: flex-end; }
-  .contact .kicker { margin-bottom: .6rem; }
-  .copy { margin-top: 2rem; font-size: .75rem; color: var(--dim); }
-  .copy a { color: inherit; }
-  .copy a:hover { color: var(--warm); }
-  .langs button { font: inherit; color: inherit; background: none; border: 0; padding: .4em .1em; cursor: pointer; }
-  .langs button[aria-pressed='true'] { color: var(--ink); }
-  @media (max-width: 640px) { .contact { align-items: flex-start; } }
+  .site-footer { text-align: center; color: var(--sourd); font-size: 16px; padding-block: 48px 40px; margin-top: clamp(24px, 5vw, 56px); position: relative; }
+  .site-footer::before { content: ''; position: absolute; top: 0; left: 50%; width: 64px; height: 1px; background: var(--trait); transform: translateX(-50%); }
+  .site-footer p { margin: 0 0 10px; }
+  .petit { font-size: 15px; color: var(--pale); }
+  .petit a { color: inherit; }
+  .petit a:hover { color: var(--texte); }
 </style>

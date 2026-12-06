@@ -1,0 +1,105 @@
+---
+// Page d'un film : affiche (avec ses autres versions en fondu), fiche, bandes-annonces
+// (liens YouTube, pas de lecteur intégré : le site reste sans cookies) et « Mon travail
+// sur le film » (src/content/films/<slug>.fr.md / .en.md, masqué tant qu'il est vide).
+import { getEntry, render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import Poster from '@/components/Poster.astro';
+import T from '@/components/T.astro';
+import { films, studio } from '@/data/films';
+
+export function getStaticPaths() {
+  return films.map((film, i) => ({ params: { slug: film.slug }, props: { film, prev: films[i - 1], next: films[i + 1] } }));
+}
+const { film, prev, next } = Astro.props;
+
+// Un texte est « vide » s'il ne contient que des commentaires.
+const texte = async (lang: 'fr' | 'en') => {
+  const e = await getEntry('travail', `${film.slug}.${lang}`);
+  const body = (e?.body ?? '').replace(/<!--[\s\S]*?-->/g, '').trim();
+  if (!e || (!body && !e.data.points.length)) return null;
+  return { Content: body ? (await render(e)).Content : null, points: e.data.points };
+};
+const fr = await texte('fr');
+const en = await texte('en');
+const yt = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+---
+<Base title={film.fr} section="films" description={`${film.fr} (${film.en}, ${studio}${film.year !== '—' ? `, ${film.year}` : ''}) : ${film.role.fr}, Victor Pajot.`}>
+  <article class="wrap film">
+    <a class="retour" href="/filmographie/">← <T en="Filmography" fr="Filmographie" /></a>
+    <div class="grille">
+      <div class="affiche"><Poster film={film} eager compact sizes="(max-width: 760px) 80vw, 400px" /></div>
+      <div class="fiche">
+        <span class="kicker">{studio}{film.year !== '—' && ` · ${film.year}`}{film.kind && <> · <T {...film.kind} /></>}</span>
+        <h1><T en={film.en} fr={film.fr} /></h1>
+        {film.en !== film.fr && <p class="autre"><span data-lang="fr">{film.en}</span><span data-lang="en" lang="fr">{film.fr}</span></p>}
+        <dl>
+          <dt><T en="My role" fr="Mon poste" /></dt><dd class="role"><T {...film.role} /></dd>
+          {film.directors && <><dt><T en="Directed by" fr="Réalisation" /></dt><dd>{film.directors}</dd></>}
+        </dl>
+        {film.trailer && (
+          <div class="bandes">
+            {film.trailer.fr && <a class="bouton" href={yt(film.trailer.fr)} target="_blank" rel="noopener"><span class="play" aria-hidden="true">▶</span><T en="French trailer" fr="Bande-annonce (VF)" /></a>}
+            {film.trailer.en && <a class:list={['bouton', { second: film.trailer.fr }]} href={yt(film.trailer.en)} target="_blank" rel="noopener"><span class="play" aria-hidden="true">▶</span><T en="Trailer" fr="Bande-annonce (VO)" /></a>}
+            <small><T en="Opens on YouTube" fr="S'ouvre sur YouTube" /></small>
+          </div>
+        )}
+
+        {(fr || en) && (
+          <section class="travail">
+            <h2><T en="My work on the film" fr="Mon travail sur le film" /></h2>
+            {[['fr', fr ?? en], ['en', en ?? fr]].map(([lang, t]) => t && typeof t === 'object' && (
+              <div data-lang={lang} lang={t === fr ? 'fr' : 'en'}>
+                {t.Content && <t.Content />}
+                {t.points.length > 0 && <ul>{t.points.map((p) => <li>{p}</li>)}</ul>}
+              </div>
+            ))}
+          </section>
+        )}
+      </div>
+    </div>
+
+    <nav class="voisins" aria-label="Films">
+      {prev ? <a href={`/filmographie/${prev.slug}/`}><small>← <T en="Newer" fr="Plus récent" /></small><b><T en={prev.en} fr={prev.fr} /></b></a> : <span />}
+      {next ? <a class="suiv" href={`/filmographie/${next.slug}/`}><small><T en="Older" fr="Plus ancien" /> →</small><b><T en={next.en} fr={next.fr} /></b></a> : <span />}
+    </nav>
+    <p class="credits">Affiches © Universal Pictures / Illumination Entertainment.</p>
+  </article>
+</Base>
+
+<style>
+  .film { padding-top: clamp(20px, 4vw, 40px); padding-bottom: clamp(24px, 4vw, 40px); }
+  .retour { display: inline-block; margin-bottom: 20px; font: 700 13px/1.4 var(--f-mono); letter-spacing: .08em; color: var(--sourd); text-decoration: none; }
+  .retour:hover { color: var(--or); }
+  .grille { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+  .affiche { position: sticky; top: 24px; }
+  .fiche h1 { margin: 6px 0 4px; }
+  .autre { margin: 0 0 22px; color: var(--pale); font-style: italic; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; margin: 0 0 26px; }
+  dt { font: 700 12px/1.9 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--pale); }
+  dd { margin: 0; }
+  .role { color: var(--or); }
+  .bandes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+  .bouton { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; background: var(--or); color: var(--encre); font: 700 15px/1 var(--f-display); text-decoration: none; transition: transform .15s, background .15s; }
+  .bouton:hover { transform: translateY(-1px); background: #ffd866; }
+  .bouton.second { background: none; color: var(--texte); border: 1px solid var(--trait); }
+  .bouton.second:hover { border-color: var(--or); background: none; }
+  .play { font-size: 11px; }
+  .bandes small { color: var(--pale); font-size: 13px; }
+  .travail { margin-top: clamp(32px, 5vw, 48px); padding-top: 28px; border-top: 1px solid var(--trait); }
+  .travail h2 { margin: 0 0 14px; font-size: clamp(22px, 2.6vw, 28px); }
+  .travail :global(p) { color: var(--sourd); max-width: 62ch; }
+  .travail ul { padding-left: 1.1em; color: var(--sourd); }
+  .travail li::marker { color: var(--or); }
+  .voisins { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: clamp(40px, 6vw, 64px); }
+  .voisins a { display: grid; gap: 4px; padding: 16px 20px; border-radius: var(--r); background: var(--encre-2); border: 1px solid var(--trait); color: var(--texte); text-decoration: none; transition: border-color .15s; }
+  .voisins a:hover { border-color: var(--or); }
+  .voisins .suiv { text-align: right; }
+  .voisins small { font: 700 12px/1.4 var(--f-mono); letter-spacing: .08em; color: var(--pale); }
+  .voisins b { font: 700 18px/1.25 var(--f-display); }
+  .credits { margin-top: 2rem; font-size: .72rem; color: var(--pale); }
+  @media (max-width: 760px) {
+    .grille { grid-template-columns: minmax(0, 1fr); }
+    .affiche { position: static; max-width: 320px; }
+  }
+</style>

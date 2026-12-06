@@ -17,7 +17,11 @@ Site personnel de Victor Pajot, superviseur lighting. Site statique généré av
 | ------------------------------------------------ | ----------------------------------------------- |
 | changer le menu, l'e-mail, la description        | `src/data/site.ts`                              |
 | ajouter / corriger un film                       | `src/data/films.ts`                             |
+| écrire ce que j'ai fait sur un film | `src/content/films/<slug>.fr.md` et `.en.md` (modèle commenté dans chaque fichier ; bloc masqué tant qu'il est vide) |
+| changer la bande-annonce ou les réalisateurs d'un film | `src/data/films.ts` (`trailer: { en, fr }` = identifiant YouTube) |
 | ajouter l'affiche d'un film                      | `src/assets/films/<slug>.jpg` (le `slug` du film dans `films.ts`) ; sans fichier, un carton titre s'affiche |
+| ajouter / retirer une autre version d'affiche (fondu) | `src/assets/films/variantes/<slug>-1.jpg`, `-2.jpg`… (numérotation sans trou) |
+| changer une image de la bannière de l'accueil | `src/data/bannieres.ts` + fichier dans `src/assets/bannieres/` (sans image : fond provisoire) ; après une nouvelle affiche, `node scripts/make_banners.mjs` refait la bannière Filmographie |
 | changer le texte d'une masterclass               | `src/data/masterclass.ts`                       |
 | publier le PDF d'une masterclass                 | `public/files/masterclass/<slug>.pdf` ; le lien de téléchargement apparaît tout seul |
 | ajouter un site recommandé (page Ressources)     | `src/data/links.ts`                             |
@@ -25,15 +29,14 @@ Site personnel de Victor Pajot, superviseur lighting. Site statique généré av
 | ajouter des photos                               | déposer l'image dans `src/assets/photos/`, puis une ligne dans `src/data/photos.json` : `{ "file": "photos/nom.jpg", "fr": "légende", "en": "caption" }` |
 | changer le parcours (CV)                         | `src/pages/parcours.astro` (liste `jobs`)       |
 | changer un texte de page                         | `src/pages/<page>.astro`                        |
-| couleurs, polices, grain, vignettage             | `src/styles/global.css` (bloc `:root`)          |
-| effets de lentille (flare, ghosts, bokeh)        | `src/components/Lens.astro`                     |
+| couleurs, polices                                | `src/styles/global.css` (bloc `:root`) ; polices dans `public/fonts/` |
 | image d'aperçu au partage d'un lien              | `scripts/make_share.mjs`, puis `node scripts/make_share.mjs` |
 | en-têtes envoyés par Cloudflare                  | `public/_headers`                               |
 
 ## Principes
 
 - **Langues** : tout le site se lit en français et en anglais. Langue du navigateur, ou choix FR / EN (en-tête et pied de page), mémorisé. Texte court : `<T en="…" fr="…" />` ; paragraphe : deux blocs voisins `data-lang="fr"` et `data-lang="en"`. Tout nouveau texte existe dans les deux langues.
-- **Ambiance** : fond nuit, tungstène (`--warm`) et bleu anamorphique (`--cool`). Grain et vignettage sur tout le site, flare qui suit la souris dans les en-têtes, aberration chromatique au survol des affiches et des photos. Si le visiteur demande moins d'animations, tout est figé.
+- **Style** : même famille qu'alphalyca.com : fond d'encre, texte crème, deux teintes (or `--or`, bleu ciel `--ciel`), panneaux arrondis, polices Bricolage Grotesque, Atkinson Hyperlegible et JetBrains Mono (licence OFL, servies par le site). Aucun effet animé.
 - **Images** : les sources restent dans `src/assets/` ; le site ne publie que des WebP redimensionnés (affiches 600 px de large au plus, photos 2000 px).
 - **Cookies** : aucun, aucune mesure d'audience. `no-transform` dans `public/_headers` empêche Cloudflare d'injecter son script de statistiques.
 - **Données perso** : seulement l'e-mail. Ni adresse ni téléphone.

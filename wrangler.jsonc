@@ -11,6 +11,8 @@
   //   { "pattern": "victorpajot.com", "custom_domain": true },
   //   { "pattern": "www.victorpajot.com", "custom_domain": true }
   // ],
+  // Requis par `wrangler preview` (aperçus des branches autres que main). Le bloc peut rester vide.
+  "previews": {},
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
