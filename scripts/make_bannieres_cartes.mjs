@@ -41,8 +41,8 @@ const nom = (base, k) => (k === 0 ? base : `${base}-${k + 1}`);
 const looksRessources = Array.from({ length: LOOKS }, (_, k) => MC.map(([slug, titre, annee, v]) => mc(slug, titre, v[k], annee)));
 const totalQuiz = looksRessources[0].reduce((n, m) => n + m.quiz, 0);
 const pageRessources = (cols, W, H, t, ressources) => `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face { font-family: B; font-weight: 500 800; src: url(${url('public/fonts/bricolage-grotesque-500-800.woff2')}); }
-@font-face { font-family: M; font-weight: 500 700; src: url(${url('public/fonts/jetbrains-mono-500-700.woff2')}); }
+@font-face { font-family: B; font-weight: 500 800; src: url(${url('public/fonts/lato-latin-400.woff2')}); }
+@font-face { font-family: M; font-weight: 500 700; src: url(${url('public/fonts/lato-latin-700.woff2')}); }
 html, body { margin: 0; width: ${W}px; height: ${H}px; background: ${FOND}; }
 .g { box-sizing: border-box; width: ${W}px; height: ${H}px; display: grid; grid-template-columns: repeat(${cols}, 1fr); grid-auto-rows: 1fr; gap: ${filet(W)}px; }
 .c { position: relative; overflow: hidden; background: #1C2240; min-height: 0; }
@@ -73,8 +73,8 @@ const looksProjets = [
   [AV(3), AL(4), AV(2)],
 ];
 const pageProjets = (cartes, cols, W, H, t) => `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face { font-family: B; font-weight: 500 800; src: url(${url('public/fonts/bricolage-grotesque-500-800.woff2')}); }
-@font-face { font-family: M; font-weight: 500 700; src: url(${url('public/fonts/jetbrains-mono-500-700.woff2')}); }
+@font-face { font-family: B; font-weight: 500 800; src: url(${url('public/fonts/lato-latin-400.woff2')}); }
+@font-face { font-family: M; font-weight: 500 700; src: url(${url('public/fonts/lato-latin-700.woff2')}); }
 html, body { margin: 0; width: ${W}px; height: ${H}px; background: ${FOND}; }
 .g { box-sizing: border-box; width: ${W}px; height: ${H}px; display: grid; grid-template-columns: repeat(${cols}, 1fr); ${cols === 1 ? 'grid-template-rows: 1.45fr 1.45fr .7fr;' : 'grid-auto-rows: 1fr;'} gap: ${filet(W)}px; }
 .c { position: relative; display: flex; flex-direction: column; overflow: hidden; background: #1C2240; min-height: 0; }

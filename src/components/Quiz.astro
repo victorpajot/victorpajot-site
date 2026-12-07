@@ -150,7 +150,7 @@ const notees = data.questions.filter((q) => q.t !== 'court').length;
   .q.juste { border-color: #3d8b5a; }
   .q.faux { border-color: #a2483f; }
   .enonce { margin: 0 0 12px; font-weight: 600; }
-  .enonce::before { content: counter(q) '. '; font: 700 13px/1 var(--f-mono); color: var(--or); }
+  .enonce::before { content: counter(q) '.'; margin-right: .45em; font: 700 13px/1 var(--f-mono); color: var(--or); }
   .consigne { font-weight: 400; color: var(--pale); font-size: 14px; }
   figure { margin: 0 0 12px; }
   figure img { max-width: min(100%, 360px); border-radius: 6px; }
