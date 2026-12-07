@@ -1,19 +1,15 @@
-/* Polices servies par le site (licence OFL), les mêmes que alphalyca.com. */
-@font-face { font-family: "Bricolage Grotesque"; font-weight: 500 800; font-display: swap; src: url(/fonts/bricolage-grotesque-500-800.woff2) format("woff2"); }
-@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url(/fonts/atkinson-hyperlegible-400.woff2) format("woff2"); }
-@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url(/fonts/atkinson-hyperlegible-700.woff2) format("woff2"); }
-@font-face { font-family: "JetBrains Mono"; font-weight: 500 700; font-display: swap; src: url(/fonts/jetbrains-mono-500-700.woff2) format("woff2"); }
-
-/* ESSAI (branche essai-typo) : la typographie du site d'Antoine VIT, Lato pour les titres et les
-   étiquettes, Oxygen pour le texte. Trois familles « VP » font correspondre les graisses demandées
-   par le site (800 pour les titres, 700 pour les noms et les étiquettes) aux graisses d'Antoine VIT
-   (titres en Lato Light, étiquettes en Lato Bold), sans toucher aux composants.
-   Pour revenir en arrière : remettre les trois variables --f-* d'origine plus bas. */
+/* Polices servies par le site (licence OFL), les mêmes que antoine-vit.com : Lato pour les titres
+   et les étiquettes, Oxygen pour le texte (choix de Victor, 2026-12-07).
+   Les trois familles « VP » font correspondre les graisses demandées par les composants à celles
+   voulues : 800 (grands titres, nom du site) = Lato Light, 700 et moins (noms, menus) = Lato Regular,
+   étiquettes = Lato Bold, texte = Oxygen Regular (le Light était peu lisible en petit sur fond sombre).
+   JetBrains Mono ne sert plus que de secours pour les flèches et les coches, absentes de Lato. */
 @font-face { font-family: "VP Titre"; font-weight: 750 900; font-display: swap; src: url(/fonts/lato-latin-300.woff2) format("woff2"); }
 @font-face { font-family: "VP Titre"; font-weight: 100 749; font-display: swap; src: url(/fonts/lato-latin-400.woff2) format("woff2"); }
-@font-face { font-family: "VP Texte"; font-weight: 100 500; font-display: swap; src: url(/fonts/oxygen-latin-300.woff2) format("woff2"); }
+@font-face { font-family: "VP Texte"; font-weight: 100 500; font-display: swap; src: url(/fonts/oxygen-latin-400.woff2) format("woff2"); }
 @font-face { font-family: "VP Texte"; font-weight: 501 900; font-display: swap; src: url(/fonts/oxygen-latin-700.woff2) format("woff2"); }
 @font-face { font-family: "VP Etiquette"; font-weight: 100 900; font-display: swap; src: url(/fonts/lato-latin-700.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 500 700; font-display: swap; src: url(/fonts/jetbrains-mono-500-700.woff2) format("woff2"); }
 
 /* Fond d'encre, texte crème, deux teintes : le tungstène (accent principal) et un bleu ciel (liens secondaires). */
 :root {
@@ -29,9 +25,9 @@
   --ciel: #8FD3FF;
   --wrap: 1120px;
   --r: 18px;
-  --f-display: "VP Titre", "Avenir Next", "Segoe UI", system-ui, sans-serif;          /* avant l'essai : "Bricolage Grotesque" */
-  --f-body: "VP Texte", "Segoe UI", system-ui, sans-serif;                            /* avant l'essai : "Atkinson Hyperlegible" */
-  --f-mono: "VP Etiquette", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;  /* avant l'essai : "JetBrains Mono" seule */
+  --f-display: "VP Titre", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --f-body: "VP Texte", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "VP Etiquette", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

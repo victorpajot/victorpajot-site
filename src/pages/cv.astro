@@ -42,6 +42,8 @@ const photo = src ? await getImage({ src, width: 480, height: 640, fit: 'cover',
     .titre { margin: 1mm 0 0; font-size: 11.5pt; color: #444; }
     .contact { text-align: right; font-size: 9.5pt; line-height: 1.6; }
     .contact a { color: #1b1d2a; text-decoration: none; }
+    /* Téléphone : le contact passe sous le nom (la page imprimée et le PDF ne changent pas). */
+    @media screen and (max-width: 600px) { header { flex-wrap: wrap; } .contact { flex-basis: 100%; text-align: left; } }
     h2 { font-size: 9pt; letter-spacing: .16em; text-transform: uppercase; color: #a57a17; margin: 6mm 0 2.5mm; }
     .resume { margin: 0; color: #333; }
     .job { display: grid; grid-template-columns: 26mm 1fr; gap: 4mm; padding: 2.4mm 0; border-top: 1px solid #e6e2d8; break-inside: avoid; }

@@ -38,7 +38,7 @@ Site personnel de Victor Pajot, superviseur lighting. Site statique généré av
 ## Principes
 
 - **Langues** : tout le site se lit en français et en anglais. Langue du navigateur, ou choix FR / EN (en-tête et pied de page), mémorisé. Texte court : `<T en="…" fr="…" />` ; paragraphe : deux blocs voisins `data-lang="fr"` et `data-lang="en"`. Tout nouveau texte existe dans les deux langues.
-- **Style** : même famille qu'alphalyca.com : fond d'encre, texte crème, deux teintes (or `--or`, bleu ciel `--ciel`), panneaux arrondis, polices Bricolage Grotesque, Atkinson Hyperlegible et JetBrains Mono (licence OFL, servies par le site). Aucun effet animé.
+- **Style** : même famille qu'alphalyca.com : fond d'encre, texte crème, deux teintes (or `--or`, bleu ciel `--ciel`), panneaux arrondis, polices Lato (titres, étiquettes) et Oxygen (texte), les mêmes que antoine-vit.com (licence OFL, servies par le site ; correspondance des graisses en tête de `src/styles/global.css`). Aucun effet animé.
 - **Images** : les sources restent dans `src/assets/` ; le site ne publie que des WebP redimensionnés (affiches 600 px de large au plus, photos 2000 px).
 - **Cookies** : aucun, aucune mesure d'audience. `no-transform` dans `public/_headers` empêche Cloudflare d'injecter son script de statistiques.
 - **Données perso** : seulement l'e-mail. Ni adresse ni téléphone.

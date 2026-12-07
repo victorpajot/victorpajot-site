@@ -17,8 +17,8 @@ const ampoule = (taille, verre = '#F2C94C') => `<svg viewBox="0 0 24 24" width="
   <path d="M10.2 11.2l1 1.2 .8-1.2 .8 1.2 1-1.2M12 12.4v4.8" stroke="#0E1020" stroke-width="1.1"/>
   <path d="M9.4 19.4h5.2M10.2 21.7h3.6" stroke="#F2ECD8" stroke-width="1.6"/></svg>`;
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face { font-family: B; font-weight: 500 800; src: url(${url('public/fonts/bricolage-grotesque-500-800.woff2')}); }
-@font-face { font-family: M; font-weight: 500 700; src: url(${url('public/fonts/jetbrains-mono-500-700.woff2')}); }
+@font-face { font-family: B; font-weight: 500 800; src: url(${url('public/fonts/lato-latin-300.woff2')}); }
+@font-face { font-family: M; font-weight: 500 700; src: url(${url('public/fonts/lato-latin-700.woff2')}); }
 html, body { margin: 0; width: 1200px; height: 630px; }
 body { box-sizing: border-box; padding: 76px 84px; display: flex; flex-direction: column; justify-content: space-between;
   background: radial-gradient(90% 120% at 82% 18%, #1D2340 0%, #0E1020 62%); color: #F2ECD8; }
