@@ -5,8 +5,11 @@
 // tirés au hasard se suivent en fondu (2,1 s chacun) ; le nom de la rubrique, lui, ne bouge pas.
 // La première image à l'ouverture du site est tirée au hasard. Aucun stockage : simple tirage.
 // Les images ne sont chargées qu'au moment de servir (data-src / data-srcset).
-// Défilement en pause quand la souris est dessus, quand l'onglet est caché ou quand le visiteur
-// a demandé moins d'animations. Flèches et balayage au doigt : rubrique voisine.
+// Défilement en pause quand la souris est dessus, quand un doigt est posé sur l'image, quand l'onglet
+// est caché ou quand le visiteur a demandé moins d'animations. Flèches et balayage au doigt : rubrique
+// voisine, et le compte repart de zéro une fois la nouvelle image affichée en entier.
+// Clic pendant un fondu automatique vers une autre rubrique : pendant les 0,6 premières secondes, le
+// clic va encore à la rubrique qu'on voyait en visant (classe « arrive » sur la nouvelle).
 import { getImage } from 'astro:assets';
 import T from '@/components/T.astro';
 import { bannieres } from '@/data/bannieres';
@@ -117,6 +120,8 @@ const premier = list[0];
   if (root) {
     const DUREE = 2100;      // temps d'affichage d'un look
     const PAR_PASSAGE = 2;   // looks montrés à chaque passage sur une rubrique
+    const FONDU = 700;       // durée du fondu (la même que dans le style, plus bas)
+    const GRACE = 600;       // après un changement automatique de rubrique, un clic va encore à l'ancienne
     const diapos = [...root.querySelectorAll<HTMLElement>('.diapo')];
     const titres = [...root.querySelectorAll<HTMLElement>('.titre')];
     const nb = titres.length;
@@ -124,11 +129,12 @@ const premier = list[0];
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Chargement d'un look au moment de servir ; la promesse est tenue quand l'image est prête.
-    const charge = (d: HTMLElement) => {
+    const charge = (d: HTMLElement, discret = false) => {
       const img = d.querySelector('img');
       if (!img) return Promise.resolve();
       if (!d.dataset.pret) {
         d.dataset.pret = '1';
+        if (discret) img.fetchPriority = 'low';
         (window as unknown as { poseLook: (d: HTMLElement) => void }).poseLook(d);
       }
       return img.decode().catch(() => {});
@@ -150,26 +156,48 @@ const premier = list[0];
     };
 
     let cur = diapos.find((d) => d.classList.contains('on'));
-    let theme = 0, vus = 1, timer = 0, hover = false, jeton = 0;
+    let theme = 0, vus = 1, timer = 0, grace = 0, hover = false, appui = false, jeton = 0;
     let prochain: { d: HTMLElement; t: number; debut: boolean };
+    const enPause = () => hover || appui || document.hidden;
 
     // Le look suivant est tiré et chargé d'avance, pour que le fondu parte à l'heure.
     const prevoir = () => {
       const debut = vus >= Math.min(PAR_PASSAGE, parTheme[theme].length);
       const t = debut ? (theme + 1) % nb : theme;
       prochain = { d: pioche(t), t, debut };
-      charge(prochain.d);
+      // Les rubriques voisines aussi (le look qu'une flèche montrerait), en basse priorité, pour qu'une
+      // flèche réponde tout de suite. Rien de plus si le visiteur économise ses données.
+      charge(prochain.d).then(() => {
+        if ((navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+        [1, nb - 1].forEach((k) => {
+          const v = (theme + k) % nb;
+          if (v === theme || v === prochain.t) return;
+          if (!sacs[v].length) sacs[v] = melange(v);
+          charge(sacs[v][0], true);
+        });
+      });
     };
-    const arm = () => {
+    const arm = (delai = DUREE) => {
       clearTimeout(timer);
-      if (reduce || hover || document.hidden) return;
-      timer = window.setTimeout(() => affiche(prochain.d, prochain.t, prochain.debut), DUREE);
+      if (reduce || enPause()) return;
+      timer = window.setTimeout(() => affiche(prochain.d, prochain.t, prochain.debut, true), delai);
     };
-    const affiche = async (d: HTMLElement, t: number, debut: boolean) => {
+    // auto : changement fait par le défilement (vrai) ou demandé par le visiteur (flèche, balayage).
+    const affiche = async (d: HTMLElement, t: number, debut: boolean, auto = false) => {
       const j = ++jeton;
       clearTimeout(timer);
       await Promise.race([charge(d), new Promise((r) => setTimeout(r, 1500))]);
       if (j !== jeton) return;
+      // Le visiteur a posé la souris ou le doigt entre-temps : on ne change rien sous lui.
+      if (auto && enPause()) return;
+      // Changement automatique de rubrique : pendant GRACE ms, la nouvelle image et le nouveau titre
+      // laissent passer les clics vers ceux qu'on voyait en visant (encore affichés dessous).
+      clearTimeout(grace);
+      root.querySelectorAll('.arrive').forEach((el) => el.classList.remove('arrive'));
+      if (auto && t !== theme) {
+        [d, titres[t]].forEach((el) => el.classList.add('arrive'));
+        grace = window.setTimeout(() => [d, titres[t]].forEach((el) => el.classList.remove('arrive')), GRACE);
+      }
       vus = debut ? 1 : vus + 1;
       theme = t; cur = d;
       // Le titre ne change que si la rubrique change : il reste en place entre deux looks.
@@ -180,7 +208,10 @@ const premier = list[0];
         else { el.setAttribute('aria-hidden', 'true'); el.tabIndex = -1; }
       }));
       prevoir();
-      arm();
+      // Le compte ne part que lorsque l'image est vraiment là. Après une flèche ou un balayage, il part
+      // de la fin du fondu : la rubrique choisie reste affichée en entier pendant toute la durée.
+      await charge(d);
+      if (j === jeton) arm(auto ? DUREE : DUREE + FONDU);
     };
     // Flèches et balayage : rubrique voisine, avec un nouveau tirage.
     const rubrique = (dir: number) => {
@@ -202,12 +233,14 @@ const premier = list[0];
     document.addEventListener('visibilitychange', arm);
     let x0: number | null = null;
     const scene = root.querySelector('.scene')!;
-    scene.addEventListener('touchstart', (e) => { x0 = (e as TouchEvent).touches[0].clientX; }, { passive: true });
+    // Doigt posé sur l'image : le défilement attend, pour que l'image ne change pas sous le doigt.
+    scene.addEventListener('touchstart', (e) => { x0 = (e as TouchEvent).touches[0].clientX; appui = true; clearTimeout(timer); }, { passive: true });
     scene.addEventListener('touchend', (e) => {
-      if (x0 === null) return;
-      const dx = (e as TouchEvent).changedTouches[0].clientX - x0; x0 = null;
-      if (Math.abs(dx) > 45) rubrique(dx < 0 ? 1 : -1);
+      appui = false;
+      const dx = x0 === null ? 0 : (e as TouchEvent).changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 45) rubrique(dx < 0 ? 1 : -1); else arm();
     }, { passive: true });
+    scene.addEventListener('touchcancel', () => { appui = false; x0 = null; arm(); }, { passive: true });
     arm();
   }
 </script>
@@ -219,6 +252,8 @@ const premier = list[0];
      du fondu (pas de passage par le fond entre deux images). */
   .diapo { grid-area: 1 / 1; display: block; background: var(--encre-2); opacity: 0; visibility: hidden; transition: opacity 0s .7s, visibility 0s .7s; color: var(--texte); text-decoration: none; }
   .diapo.on { opacity: 1; visibility: visible; transition: opacity .7s cubic-bezier(.37, 0, .63, 1), visibility 0s; z-index: 1; }
+  /* Début d'un fondu automatique vers une autre rubrique : les clics vont encore à la rubrique qu'on voyait. */
+  .diapo.arrive, .titre.arrive { pointer-events: none; }
   /* Plein écran : la bannière occupe la hauteur de la fenêtre, moins l'en-tête et le nom de la rubrique. */
   .cadre { display: block; height: max(320px, calc(100svh - var(--haut-banniere, 190px))); }
   .cadre picture { display: contents; }
@@ -242,7 +277,7 @@ const premier = list[0];
   .legende button:hover { color: var(--or); background: var(--encre-2); }
   .legende path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .titres { display: grid; text-align: center; }
-  .titre { grid-area: 1 / 1; font: 700 clamp(18px, 2.4vw, 22px)/44px var(--f-display); color: var(--texte); text-decoration: none; opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+  .titre { grid-area: 1 / 1; font: 700 clamp(18px, 2.4vw, 22px)/44px var(--f-display); color: var(--texte); text-decoration: none; opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .6s; }
   .titre.on { opacity: 1; visibility: visible; transition: opacity .6s .4s, visibility 0s; }
   .titre:hover { color: var(--or); }
 </style>
