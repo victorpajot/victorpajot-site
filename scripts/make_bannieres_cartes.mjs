@@ -2,7 +2,7 @@
 // par Playwright, aux polices du site.
 // Masterclass : des cartes au dessin de la page Masterclass (image 16:9 en haut, numéro, titre, date, texte,
 // quiz). Ordinateur : les sept masterclass et une case de synthèse ; téléphone : deux grandes cartes par look.
-// Projets : grille plein cadre de grandes cases titrées.
+// Projets : une carte par projet (captures, titre, genre, adresse, texte), nettement séparées.
 // Usage : node scripts/make_bannieres_cartes.mjs
 // Sortie : src/assets/bannieres/{ressources,projets}[-2..-4]-{paysage,portrait,portrait-court}.jpg, en haute
 // définition (paysage 3840 x 2288 ; téléphone 1500 x 2440 et 1500 x 2070, le site choisit le format le plus proche
@@ -89,35 +89,51 @@ li { padding: ${t * 0.07}px ${t * 0.17}px; border-radius: ${t * 0.12}px; backgro
   : `<p class="d"><span>${c.date}</span><span class="q">Quiz · ${c.quiz} questions</span></p>${texte ? `<p class="x">${c.texte}</p>` : ''}${tags ? `<ul>${c.tags.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}`}</div></div>`).join('')}
 ${synthese ? `<div class="c s"><i>${masterclasses.length}</i><span>masterclass</span><i>${totalQuiz}</i><span>questions de quiz</span></div>` : ''}</div></body></html>`;
 
-// Projets : même principe, plein cadre. Une case par capture, plus une case texte pour AM (pas de visuel).
-const pr = (dir, n, titre, genre, lien) => ({ img: `scripts/sources/projets/${dir}/${n}.webp`, titre, genre, lien });
-const AL = (n) => pr('alphalyca', n, 'Alpha Lyca', 'Jeu', 'alphalyca.com');
-const AV = (n) => pr('antoine-vit', n, 'Antoine VIT', 'Site web', 'antoine-vit.com');
-// Quatre looks (les deux premières cases servent aussi à la version téléphone).
+// Projets : une carte par projet, au même dessin que les masterclass (captures en haut, puis titre, genre,
+// adresse et texte de src/data/projects.ts). Les cartes sont séparées par un filet sombre plus large que le
+// reste, pour qu'un titre se lise avec SES captures et pas avec celles du projet voisin.
+//  ordinateur : trois colonnes, Alpha Lyca et Antoine VIT avec deux captures chacun, AM en colonne de texte
+//  téléphone  : Alpha Lyca, Antoine VIT (une capture chacun) puis AM en bandeau
+const { projects } = await import(pathToFileURL(path.join(root, 'src/data/projects.ts')).href);
+const projet = (slug) => projects.find((x) => x.slug === slug);
+const carteProjet = (slug, dir, caps) => {
+  const x = projet(slug);
+  return { imgs: caps.map((n) => `scripts/sources/projets/${dir}/${n}.webp`), titre: x.name, genre: x.tag.fr, lien: new URL(x.href).hostname.replace(/^www\./, ''), texte: x.fr };
+};
+const AL = (...caps) => carteProjet('alphalyca', 'alphalyca', caps);
+const AV = (...caps) => carteProjet('antoine-vit', 'antoine-vit', caps);
+// Quatre looks : numéros des captures de chaque projet (la première sert aussi à la version téléphone).
 const looksProjets = [
-  [AL(1), AV(3), AL(6)],
-  [AV(2), AL(3), AV(1)],
-  [AL(2), AV(1), AL(5)],
-  [AV(3), AL(4), AV(2)],
+  [AL(1, 6), AV(3, 1)],
+  [AL(3, 2), AV(2, 3)],
+  [AL(2, 5), AV(1, 3)],
+  [AL(4, 1), AV(3, 2)],
 ];
-const pageProjets = (cartes, cols, W, H, t) => `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face { font-family: B; font-weight: 500 800; src: url(${url('public/fonts/lato-latin-400.woff2')}); }
-@font-face { font-family: M; font-weight: 500 700; src: url(${url('public/fonts/lato-latin-700.woff2')}); }
-html, body { margin: 0; width: ${W}px; height: ${H}px; background: ${FOND}; }
-.g { box-sizing: border-box; width: ${W}px; height: ${H}px; display: grid; grid-template-columns: repeat(${cols}, 1fr); ${cols === 1 ? 'grid-template-rows: 1.45fr 1.45fr .7fr;' : 'grid-auto-rows: 1fr;'} gap: ${filet(W)}px; }
-.c { position: relative; display: flex; flex-direction: column; overflow: hidden; background: #1C2240; min-height: 0; }
-.c img { display: block; flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: top; }
-.t { padding: ${t * 0.45}px ${bord(W, t)}px ${W > 1500 ? t * 0.5 : t * 0.7}px; border-top: 2px solid #2A3156; }
-.t b { display: block; font: 800 ${t}px/1.05 B; color: #F4EBDD; }
-.l { display: flex; align-items: center; gap: ${t * 0.3}px; margin-top: ${t * 0.3}px; font: 700 ${t * 0.36}px/1 M; letter-spacing: .08em; text-transform: uppercase; }
-.a { color: #B9BEDA; }
-.q { padding: ${t * 0.16}px ${t * 0.3}px; border: 2px solid #F2C14E; border-radius: 999px; color: #F2C14E; white-space: nowrap; }
-.s { display: flex; flex-direction: column; justify-content: center; padding: ${bord(W, t) * 1.15}px; box-sizing: border-box; }
-.s i { font: 800 ${t * (cols === 1 ? 1.5 : 2.3)}px/1 B; font-style: normal; color: #F2C14E; }
-.s b { font: 800 ${t * 0.62}px/1.2 B; color: #F4EBDD; margin-top: ${t * 0.2}px; }
-.s span { font: 700 ${t * 0.36}px/1.4 M; letter-spacing: .08em; text-transform: uppercase; color: #B9BEDA; margin-top: ${t * 0.4}px; }
-</style></head><body><div class="g">${cartes.map((c) => `<div class="c"><img src="${url(c.img)}"><div class="t"><b>${c.titre}</b><div class="l"><span class="q">${c.genre}</span><span class="a">${c.lien}</span></div></div></div>`).join('')}
-<div class="c s"><i>AM</i><b>Gestionnaire d'assets USD versionnés</b><span>Pipeline USD · Python · code ouvert prochainement</span></div></div></body></html>`;
+const ECART = (W) => (W > 1500 ? 36 : 52); // filet entre deux projets (px de mise en page)
+const pageProjets = (cartes, large, W, H, t) => `<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: L; font-weight: 300; src: url(${url('public/fonts/lato-latin-300.woff2')}); }
+@font-face { font-family: L; font-weight: 700; src: url(${url('public/fonts/lato-latin-700.woff2')}); }
+@font-face { font-family: O; font-weight: 400; src: url(${url('public/fonts/oxygen-latin-400.woff2')}); }
+html, body { margin: 0; width: ${W}px; height: ${H}px; background: ${FILET_MC}; }
+.g { box-sizing: border-box; width: ${W}px; height: ${H}px; display: grid; gap: ${ECART(W)}px; ${large ? 'grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .62fr); grid-template-rows: minmax(0, 1fr);' : 'grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.45fr) minmax(0, 1.45fr) minmax(0, .62fr);'} }
+.c { display: flex; flex-direction: column; overflow: hidden; background: #151A30; min-height: 0; box-sizing: border-box; border: 3px solid #2C3358; }
+.v { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3px; background: #2C3358; }
+.v img { display: block; flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: top; }
+.b { padding: ${t * 0.42}px ${bord(W, t)}px ${bord(W, t) * 0.8}px; border-top: 3px solid #2C3358; }
+h2 { margin: 0; font: 300 ${t}px/1.1 L; color: #F2ECD8; }
+.l { display: flex; align-items: center; gap: ${t * 0.3}px; margin-top: ${t * 0.26}px; font: 700 ${t * 0.31}px/1 L; letter-spacing: .08em; text-transform: uppercase; }
+.a { color: #7B7FA0; }
+.q { padding: ${t * 0.13}px ${t * 0.27}px; border: 2px solid #F2C94C; border-radius: 999px; color: #F2C94C; white-space: nowrap; }
+.x { margin: ${t * 0.36}px 0 0; font: 400 ${t * 0.42}px/1.45 O; color: #A9ACC8; }
+.b .x { min-height: 4.35em; } /* trois lignes : les deux cartes gardent la même hauteur de texte */
+.s { justify-content: center; padding: ${large ? bord(W, t) * 1.1 : 0}px ${bord(W, t)}px; box-sizing: border-box; }
+.s i { font: 300 ${t * (large ? 2.6 : 1.5)}px/1 L; font-style: normal; color: #F2C94C; }
+.s .l { margin-top: ${large ? t * 0.5 : t * 0.22}px; }
+${large ? '' : `.s { flex-direction: row; align-items: center; justify-content: flex-start; gap: ${t * 0.5}px; } .s div { min-width: 0; } .s b { display: block; font: 300 ${t * 0.56}px/1.2 L; color: #F2ECD8; }`}
+</style></head><body><div class="g">${cartes.map((c) => `<div class="c"><div class="v">${c.imgs.slice(0, large ? 2 : 1).map((i) => `<img src="${url(i)}">`).join('')}</div><div class="b"><h2>${c.titre}</h2><div class="l"><span class="q">${c.genre}</span><span class="a">${c.lien}</span></div>${large ? `<p class="x">${c.texte}</p>` : ''}</div></div>`).join('')}
+${large
+  ? `<div class="c s"><i>${projet('am').name}</i><div class="l"><span class="q">${projet('am').tag.fr}</span></div><p class="x">${projet('am').fr}</p></div>`
+  : `<div class="c s"><i>${projet('am').name}</i><div><b>Gestionnaire d'assets USD versionnés</b><div class="l"><span class="q">${projet('am').tag.fr}</span><span class="a">Python</span></div></div></div>`}</div></body></html>`;
 
 const b = await chromium.launch();
 // Une page par format : mise en page identique, rendue plus finement (deviceScaleFactor).
@@ -141,19 +157,19 @@ for (let k = 0; k < LOOKS; k++) {
   await rendreRessources(`${nom('ressources', k)}-portrait`, 1, 1200, HAUT, 78, duo, { mode: 'duo', tags: false, synthese: false });
   await rendreRessources(`${nom('ressources', k)}-portrait-court`, 1, 1200, COURT, 74, duo, { mode: 'duo', texte: false, tags: false, synthese: false });
 }
-const rendreProjets = async (nom, cartes, cols, W, H, t) => {
+const rendreProjets = async (nom, cartes, large, W, H, t) => {
   const p = page(nom);
   await p.setViewportSize({ width: W, height: H });
   const tmp = path.join(os.tmpdir(), `banniere-${nom}.html`);
-  fs.writeFileSync(tmp, pageProjets(cartes, cols, W, H, t));
+  fs.writeFileSync(tmp, pageProjets(cartes, large, W, H, t));
   await p.goto(pathToFileURL(tmp).href, { waitUntil: 'load' });
   await p.evaluate(() => document.fonts.ready);
   await p.screenshot({ path: `src/assets/bannieres/${nom}.jpg`, type: 'jpeg', quality: 90 });
   console.log(`src/assets/bannieres/${nom}.jpg`);
 };
 for (let k = 0; k < LOOKS; k++) {
-  await rendreProjets(`${nom('projets', k)}-paysage`, looksProjets[k], 2, 2400, 1430, 62);
-  await rendreProjets(`${nom('projets', k)}-portrait`, looksProjets[k].slice(0, 2), 1, 1200, HAUT, 54);
-  await rendreProjets(`${nom('projets', k)}-portrait-court`, looksProjets[k].slice(0, 2), 1, 1200, COURT, 54);
+  await rendreProjets(`${nom('projets', k)}-paysage`, looksProjets[k], true, 2400, 1430, 62);
+  await rendreProjets(`${nom('projets', k)}-portrait`, looksProjets[k], false, 1200, HAUT, 78);
+  await rendreProjets(`${nom('projets', k)}-portrait-court`, looksProjets[k], false, 1200, COURT, 74);
 }
 await b.close();
