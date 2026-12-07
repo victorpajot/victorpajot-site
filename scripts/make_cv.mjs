@@ -21,6 +21,7 @@ const p = await b.newPage();
 for (const lang of ['fr', 'en']) {
   await p.goto(`http://localhost:${port}/cv/?lang=${lang}`, { waitUntil: 'networkidle' });
   await p.emulateMedia({ media: 'print' });
+  await p.evaluate(() => document.fonts.ready);   // Lato et Oxygen chargées avant l'impression
   await p.pdf({ path: `public/files/cv-victor-pajot-${lang}.pdf`, format: 'A4', printBackground: true, preferCSSPageSize: true, scale: 0.86 });
   console.log(`public/files/cv-victor-pajot-${lang}.pdf`);
 }
