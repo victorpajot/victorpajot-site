@@ -1,0 +1,149 @@
+---
+// Section « HDRI » de la page Masterclass : HDRI prises par Victor, téléchargeables en EXR,
+// avec une visionneuse 3D (src/scripts/hdri-viewer.ts, three.js servi par le site, chargé au clic).
+// Données : src/data/hdri.ts ; fichiers et aperçus : scripts/make_hdri.py.
+import T from '@/components/T.astro';
+import { hdris } from '@/data/hdri';
+import infos from '@/data/hdri-infos.json';
+
+const items = hdris.map((h) => {
+  const i = (infos as Record<string, { width: number; height: number; bytes: number; ev: number; expo: number }>)[h.slug];
+  const mo = (i.bytes / 1e6).toFixed(1);
+  return { ...h, ...i, exr: `/files/hdri/${h.slug}.exr`, img: `/hdri/${h.slug}`, mo };
+});
+---
+<section id="hdri" class="wrap section hdri">
+  <span class="kicker">HDRI</span>
+  <h2><T en="My HDRIs" fr="Mes HDRI" /></h2>
+  <p class="intro" data-lang="fr">Quatre HDRI que j'ai shootées en 2017 et utilisées pendant les masterclass. Latlong {items[0].width}×{items[0].height}, EXR half float. Libres d'utilisation sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a> : merci de créditer « Victor Pajot ».</p>
+  <p class="intro" data-lang="en" lang="en">Four HDRIs I shot in 2017 and used during the masterclasses. Latlong {items[0].width}×{items[0].height}, half-float EXR. Free to use under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>: please credit “Victor Pajot”.</p>
+
+  <div class="grid hdri-grid">
+    {items.map((h, n) => (
+      <article class="card hd">
+        <button type="button" class="apercu" data-hdri={h.slug} data-titre={h.title} data-exr={h.exr} data-expo={h.expo} data-mo={h.mo}>
+          <img src={`${h.img}.webp`} srcset={`${h.img}-480.webp 480w, ${h.img}.webp 960w`} sizes="(max-width: 760px) 100vw, 540px" width="960" height="480" alt="" loading="lazy" decoding="async" />
+          <span class="voir"><T en="View in 3D" fr="Voir en 3D" /></span>
+        </button>
+        <div class="corps">
+          <h3>{h.title}</h3>
+          <p class="lieu"><T {...h.lieu} /></p>
+          <p class="specs">{h.width}×{h.height} · EXR half · {h.ev} EV</p>
+          <div class="foot">
+            <a class="dl" href={h.exr} download={`victor-pajot-${h.slug}.exr`}>EXR <span><T en={`${h.mo} MB`} fr={`${h.mo.replace('.', ',')} Mo`} /></span></a>
+            <button type="button" class="ouvrir3d" data-ouvre={n}><T en="3D viewer" fr="Visionneuse 3D" /> <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <dialog class="hdri-dlg" aria-labelledby="hdri-titre">
+    <div class="vue" data-vue></div>
+    <p class="etat" data-etat></p>
+    <header>
+      <h3 id="hdri-titre" data-titre></h3>
+      <button type="button" class="fermer" data-fermer><T en="Close" fr="Fermer" /> <span aria-hidden="true">✕</span></button>
+    </header>
+    <div class="reglages">
+      <label class="expo"><span><T en="Exposure" fr="Exposition" /></span> <input type="range" min="-5" max="5" step="0.1" value="0" data-ev /> <output data-ev-val>+0.0 EV</output></label>
+      <label class="bascule"><input type="checkbox" checked data-boules /> <T en="Chrome and grey balls" fr="Boules chrome et grise" /></label>
+      <a class="dl" data-dl href="#" download><T en="Download EXR" fr="Télécharger l'EXR" /></a>
+    </div>
+    <p class="aide"><T en="Drag to look around, scroll or pinch to zoom." fr="Glisser pour tourner, molette ou pincement pour zoomer." /></p>
+  </dialog>
+</section>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('.hdri-dlg')!;
+  const vue = dlg.querySelector<HTMLElement>('[data-vue]')!;
+  const etat = dlg.querySelector<HTMLElement>('[data-etat]')!;
+  const expo = dlg.querySelector<HTMLInputElement>('[data-ev]')!;
+  const expoVal = dlg.querySelector<HTMLOutputElement>('[data-ev-val]')!;
+  const boules = dlg.querySelector<HTMLInputElement>('[data-boules]')!;
+  const dl = dlg.querySelector<HTMLAnchorElement>('[data-dl]')!;
+  const fr = () => document.documentElement.dataset.lang !== 'en';
+  let viewer: typeof import('@/scripts/hdri-viewer') | null = null;
+  let base = 0;
+
+  const montrerExpo = () => {
+    const v = Number(expo.value);
+    expoVal.textContent = `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} EV`;
+    viewer?.exposition(base + v);
+  };
+
+  async function ouvrir(b: HTMLElement) {
+    const d = b.dataset;
+    dlg.querySelector('[data-titre]')!.textContent = d.titre!;
+    dl.href = d.exr!;
+    dl.download = `victor-pajot-${d.hdri}.exr`;
+    base = Number(d.expo);
+    expo.value = '0';
+    dlg.showModal();
+    etat.hidden = false;
+    etat.textContent = fr() ? `Chargement de l'EXR (${d.mo!.replace('.', ',')} Mo)…` : `Loading EXR (${d.mo} MB)…`;
+    try {
+      viewer ??= await import('@/scripts/hdri-viewer');
+      await viewer.ouvrir(vue, d.exr!);
+      viewer.boules(boules.checked);
+      montrerExpo();
+      etat.hidden = true;
+    } catch (e) {
+      console.error(e);
+      etat.textContent = fr() ? 'Affichage 3D impossible sur cet appareil (WebGL indisponible).' : '3D view unavailable on this device (no WebGL).';
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('.apercu').forEach((b) => b.addEventListener('click', () => ouvrir(b)));
+  document.querySelectorAll<HTMLElement>('[data-ouvre]').forEach((b) => b.addEventListener('click', () => ouvrir(document.querySelectorAll<HTMLElement>('.apercu')[Number(b.dataset.ouvre)])));
+  expo.addEventListener('input', montrerExpo);
+  boules.addEventListener('change', () => viewer?.boules(boules.checked));
+  dlg.querySelector('[data-fermer]')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => viewer?.fermer());
+</script>
+
+<style>
+  .hdri { border-top: 1px solid var(--trait); }
+  .intro { max-width: 760px; margin-top: 1rem; color: var(--sourd); }
+  .hdri-grid { margin-top: 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); }
+  .hd { padding: 0; overflow: hidden; }
+  .apercu { position: relative; display: block; width: 100%; aspect-ratio: 2 / 1; padding: 0; border: 0; background: #000; cursor: pointer; overflow: hidden; }
+  .apercu img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+  .apercu:hover img { transform: scale(1.03); }
+  .voir { position: absolute; right: 12px; bottom: 10px; padding: 5px 9px; border-radius: 4px; background: rgba(0, 0, 0, .6); color: var(--or); font: 700 .7rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .corps { display: flex; flex-direction: column; flex: 1; padding: 18px 22px 20px; }
+  .hd h3 { font-size: 1.6rem; font-weight: 800; }
+  .lieu { margin: .3rem 0 .2rem; color: var(--sourd); font-size: .92rem; }
+  .specs { margin: 0; font: 700 .7rem/1.4 var(--f-mono); color: var(--pale); letter-spacing: .08em; }
+  .foot { margin-top: auto; padding-top: 1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; }
+  .dl { display: inline-flex; gap: .6rem; align-items: baseline; font-size: .85rem; color: var(--or); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: .15rem; }
+  .dl span { font: 700 .68rem var(--f-mono); color: var(--pale); }
+  .ouvrir3d { margin-left: auto; padding: 0; border: 0; background: none; color: var(--or); font: 400 .85rem var(--f-body); cursor: pointer; }
+  .ouvrir3d span { display: inline-block; transition: transform .3s; }
+  .ouvrir3d:hover span { transform: translateX(4px); }
+
+  .hdri-dlg { width: min(1200px, 94vw); height: min(760px, 88vh); max-width: none; max-height: none; padding: 0; border: 1px solid var(--trait); border-radius: var(--r); background: #000; color: var(--texte); overflow: hidden; }
+  .hdri-dlg::backdrop { background: rgba(5, 6, 14, .82); }
+  .hdri-dlg[open] { display: block; }
+  .vue { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+  .vue:active { cursor: grabbing; }
+  .vue :global(canvas) { display: block; width: 100%; height: 100%; }
+  .etat { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: 700 .8rem var(--f-mono); color: var(--sourd); letter-spacing: .08em; pointer-events: none; }
+  .etat[hidden] { display: none; }
+  .hdri-dlg header { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 1rem; padding: 14px 18px; background: linear-gradient(rgba(0, 0, 0, .65), transparent); pointer-events: none; }
+  .hdri-dlg h3 { font-size: 1.3rem; }
+  .fermer { margin-left: auto; pointer-events: auto; padding: 6px 12px; border: 1px solid var(--trait); border-radius: 999px; background: rgba(14, 16, 32, .7); color: var(--texte); font: 700 .72rem var(--f-mono); letter-spacing: .06em; cursor: pointer; }
+  .reglages { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.6rem; padding: 16px 18px 30px; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); font-size: .85rem; }
+  .expo { display: flex; align-items: center; gap: .6rem; }
+  .expo input { width: min(220px, 40vw); accent-color: var(--or); }
+  .expo output { min-width: 5.5em; font: 700 .72rem var(--f-mono); color: var(--or); }
+  .bascule { display: flex; align-items: center; gap: .45rem; cursor: pointer; }
+  .bascule input { accent-color: var(--or); }
+  .reglages .dl { margin-left: auto; }
+  .aide { position: absolute; left: 18px; bottom: 8px; margin: 0; font-size: .7rem; color: var(--pale); pointer-events: none; }
+  @media (max-width: 760px) {
+    .hdri-dlg { width: 100vw; height: 100dvh; border-radius: 0; border: 0; }
+    .reglages .dl { margin-left: 0; }
+  }
+</style>

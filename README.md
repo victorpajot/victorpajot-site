@@ -27,6 +27,7 @@ Site personnel de Victor Pajot, superviseur lighting. Site statique généré av
 | Quiz d'une masterclass | `src/data/quiz/<slug>.json` (questions, options, index des bonnes réponses `ok`, réponses attendues `ans`, questions ouvertes `reflexion`) ; images dans `public/quiz/<slug>/` |
 | publier le PDF d'une masterclass                 | `public/files/masterclass/<slug>.pdf` ; le lien de téléchargement apparaît tout seul |
 | ajouter un site recommandé (page Masterclass)     | `src/data/links.ts`                             |
+| HDRI de la page Masterclass (EXR, aperçus, visionneuse 3D) | noms et lieux dans `src/data/hdri.ts`, puis `python3 scripts/make_hdri.py <dossier des EXR>` (copie les EXR dans `public/files/hdri/`, aperçus dans `public/hdri/`) ; visionneuse : `src/scripts/hdri-viewer.ts` (three.js servi par le site, chargé au clic) |
 | ajouter / modifier un projet                     | `src/data/projects.ts` (sans `href` : pas de lien) |
 | ajouter des photos                               | déposer l'image dans `src/assets/photos/`, puis une ligne dans `src/data/photos.json` : `{ "file": "photos/nom.jpg", "fr": "légende", "en": "caption" }` |
 | changer le parcours (CV)                         | `src/pages/parcours.astro` (liste `jobs`)       |
@@ -42,7 +43,7 @@ Site personnel de Victor Pajot, superviseur lighting. Site statique généré av
 - **Images** : les sources restent dans `src/assets/` ; le site ne publie que des WebP redimensionnés (affiches 600 px de large au plus, photos 2000 px).
 - **Cookies** : aucun, aucune mesure d'audience. `no-transform` dans `public/_headers` empêche Cloudflare d'injecter son script de statistiques.
 - **Données perso** : seulement l'e-mail. Ni adresse ni téléphone.
-- **Masterclass** : on ne publie que les PDF des slides, jamais les fichiers tiers du Drive (guides, packs HDRI, extraits de films).
+- **Masterclass** : on ne publie que les PDF des slides, jamais les fichiers tiers du Drive (guides, extraits de films). Exception : les HDRI du dossier MASTERCLASS 02 › FILES › HDRI, prises par Victor, partagées sous CC BY 4.0 (section HDRI de la page Masterclass).
 
 ## Mise en ligne (Cloudflare)
 

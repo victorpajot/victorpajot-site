@@ -1,0 +1,34 @@
+{
+  "bains-arabes": {
+    "width": 1000,
+    "height": 500,
+    "bytes": 2001306,
+    "max": 36.2,
+    "ev": 10.8,
+    "expo": 0.82
+  },
+  "grenade-balcon": {
+    "width": 1000,
+    "height": 500,
+    "bytes": 1505037,
+    "max": 113.5,
+    "ev": 15.8,
+    "expo": 1.53
+  },
+  "sierra-de-las-nieves": {
+    "width": 1000,
+    "height": 500,
+    "bytes": 1749749,
+    "max": 50.2,
+    "ev": 13.2,
+    "expo": 1.63
+  },
+  "london-rose-flat": {
+    "width": 1000,
+    "height": 500,
+    "bytes": 4008331,
+    "max": 31.0,
+    "ev": 14.6,
+    "expo": -0.21
+  }
+}

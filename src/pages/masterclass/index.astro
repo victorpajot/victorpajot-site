@@ -4,6 +4,7 @@ import path from 'node:path';
 import Base from '@/layouts/Base.astro';
 import PageHead from '@/components/PageHead.astro';
 import T from '@/components/T.astro';
+import HdriSection from '@/components/HdriSection.astro';
 import { masterclasses } from '@/data/masterclass';
 import { links } from '@/data/links';
 
@@ -62,6 +63,8 @@ const items = masterclasses.map((m) => {
     </div>
     <p class="credit-emily"><T en="Female heads in the slides and thumbnails: " fr="Têtes féminines des slides et des vignettes : " /><a href="https://vgl.ict.usc.edu/Data/DigitalEmily2/" target="_blank" rel="noopener">Digital Emily 2</a>, USC Institute for Creative Technologies · Digital Human League.</p>
   </section>
+
+  <HdriSection />
 
   <section id="liens" class="wrap section links">
     <span class="kicker"><T en="Links" fr="Liens" /></span>
