@@ -57,7 +57,7 @@ def ecrire(nom, paysage, portrait, court=None):
 # Films : une affiche par film, sans doublon, dans l'ordre de src/data/films.ts.
 # Paysage : grille de 5 colonnes. Avec dix films, deux rangées de cinq affiches ; s'il manque une case
 # pour finir une rangée (neuf films), la tuile Mac Guff la complète.
-# Portrait : neuf films en 3 x 3 ; dix films en trois rangées de 3, 4 et 3 affiches.
+# Portrait : neuf films en 3 x 3 ; dix films en trois rangées (voir PLANS plus bas).
 # Bord à bord : les affiches remplissent tout le cadre, recadrées de quelques % au plus.
 import re
 # Lignes commentées de films.ts ignorées (films retirés du site), ainsi que les films sans affiche.
@@ -110,8 +110,12 @@ def rangees(liste, plan, taille, variante=0):
 LOOKS = 4
 nom = lambda base, k: base if k == 0 else f'{base}-{k + 1}'
 paysage = longs if len(longs) % 5 == 0 else longs + ['mac-guff-ligne']
-PLANS = {10: [3, 4, 3]}              # nombre de films -> affiches par rangée sur téléphone
-portrait = (lambda t, k: rangees(longs, PLANS[len(longs)], t, k)) if len(longs) in PLANS else (lambda t, k: grille(longs, 3, t, k))
+# Téléphone, dix films : le plan dépend du format, pour ne pas rogner les titres des affiches (format 2:3).
+# Format haut : les deux films les plus récents en grand, puis deux rangées de quatre (rognage 8 % en largeur,
+# comme l'ancienne grille 3 x 3 ; un plan 3 + 4 + 3 y couperait 15 % et entamerait les titres).
+# Format court : 3 + 4 + 3, sans rognage.
+PLANS = {10: {PORTRAIT_HAUT: [2, 4, 4], PORTRAIT_COURT: [3, 4, 3]}}
+portrait = (lambda t, k: rangees(longs, PLANS[len(longs)][t], t, k)) if len(longs) in PLANS else (lambda t, k: grille(longs, 3, t, k))
 for k in range(LOOKS):
     ecrire(nom('filmographie', k), grille(paysage, 5, PAYSAGE, k), portrait(PORTRAIT_HAUT, k), portrait(PORTRAIT_COURT, k))
 
