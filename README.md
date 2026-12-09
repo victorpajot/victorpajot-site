@@ -44,7 +44,7 @@ Site personnel de Victor Pajot, superviseur lighting. Site statique généré av
 - **Images** : les sources restent dans `src/assets/` ; le site ne publie que des WebP redimensionnés (affiches 600 px de large au plus, photos 2000 px).
 - **Cookies** : aucun, aucune mesure d'audience. `no-transform` dans `public/_headers` empêche Cloudflare d'injecter son script de statistiques.
 - **Données perso** : seulement l'e-mail. Ni adresse ni téléphone.
-- **Masterclass** : on ne publie que les PDF des slides, jamais les fichiers tiers du Drive (guides, extraits de films). Exception : les HDRI du dossier MASTERCLASS 02 › FILES › HDRI, prises par Victor, partagées sous CC BY 4.0 (section HDRI de la page Ressources).
+- **Masterclass** : on ne publie que les PDF des slides, jamais les fichiers tiers du Drive (guides, extraits de films). Exception : les HDRI du dossier MASTERCLASS 02 › FILES › HDRI, prises par Victor, partagées en CC0 (domaine public) (section HDRI de la page Ressources).
 
 ## Mise en ligne (Cloudflare)
 
