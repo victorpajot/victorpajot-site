@@ -11,7 +11,7 @@ import { links } from '@/data/links';
 
 const quizzes = import.meta.glob<{ default: { questions: unknown[] } }>('/src/data/quiz/*.json', { eager: true });
 
-// Les cartes mènent au lecteur de slides ; le PDF se télécharge depuis le lecteur.
+// Les cartes mènent au lecteur de slides (le PDF n'est plus proposé : il perd les animations).
 const items = masterclasses.map((m) => {
   // Lecteur de slides : présent si scripts/make_masterclass.py a produit src/data/slides/<slug>.json.
   const lecteur = fs.existsSync(path.resolve(`src/data/slides/${m.slug}.json`)) ? `/masterclass/${m.slug}/` : null;
@@ -29,7 +29,7 @@ const sommaire = [
   { href: '#liens', en: 'Links', fr: 'Liens', den: `${links.length} recommended sites`, dfr: `${links.length} sites recommandés` },
 ];
 ---
-<Base title="Ressources" section="ressources" description="Ressources pour comprendre le rendu : masterclass données à l'ATI (Université Paris 8) avec slides, PDF et quiz corrigés, HDRI à télécharger en EXR et sites recommandés.">
+<Base title="Ressources" section="ressources" description="Ressources pour comprendre le rendu : masterclass données à l'ATI (Université Paris 8) avec slides animées et quiz corrigés, HDRI à télécharger en EXR et sites recommandés.">
   <PageHead kicker={{ en: 'Resources', fr: 'Ressources' }} title={{ en: 'Understanding rendering', fr: 'Comprendre le rendu' }}>
     <p data-lang="fr">Ce que je partage pour comprendre le rendu et mieux régler son moteur : les masterclass que j'ai données à l'ATI avec leurs quiz, les HDRI que j'ai shootées et les sites que je recommande.</p>
     <p data-lang="en" lang="en">What I share to understand rendering and tune a renderer better: the masterclasses I taught at ATI with their quizzes, the HDRIs I shot and the sites I recommend.</p>

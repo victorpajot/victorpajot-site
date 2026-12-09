@@ -1,6 +1,6 @@
 // Masterclass « Rendu » données à l'ATI (Université Paris 8), écrites à partir de 2017.
-// PDF : déposer public/files/masterclass/<slug>.pdf. Tant que le fichier manque, la carte
-// indique « PDF bientôt disponible » (vérifié à la compilation).
+// Une masterclass sans lecteur (pas de src/data/slides/<slug>.json) affiche « Bientôt disponible » sur sa carte.
+// Les PDF de public/files/masterclass/ ne sont plus proposés (ils perdent les animations), sauf sans JavaScript.
 export interface Masterclass {
   slug: string;
   title: string;

@@ -25,7 +25,7 @@ Site personnel de Victor Pajot, superviseur lighting. Site statique généré av
 | changer le texte d'une masterclass               | `src/data/masterclass.ts`                       |
 | publier une masterclass en lecteur de slides (GIF animés) | exporter la présentation en PDF **et** en PPTX, puis `python3 scripts/make_masterclass.py <slug> export.pdf export.pptx` (le `slug` de `masterclass.ts`) ; vérifier le contenu au regard du NDA avant de publier |
 | Quiz d'une masterclass | `src/data/quiz/<slug>.json` (questions, options, index des bonnes réponses `ok`, réponses attendues `ans`, questions ouvertes `reflexion`) ; images dans `public/quiz/<slug>/` |
-| publier le PDF d'une masterclass                 | `public/files/masterclass/<slug>.pdf` ; le lien « Version PDF » apparaît tout seul dans le lecteur |
+| publier le PDF d'une masterclass                 | `public/files/masterclass/<slug>.pdf` ; plus proposé sur le site (il perd les animations), sauf en secours pour un navigateur sans JavaScript |
 | rubrique Ressources (`/ressources/` : sommaire, masterclass, HDRI, liens) | `src/pages/ressources/index.astro` ; les lecteurs de masterclass restent sous `/masterclass/<slug>/` ; anciennes adresses dans `public/_redirects` |
 | ajouter un site recommandé (page Ressources)      | `src/data/links.ts`                             |
 | HDRI de la page Ressources (EXR, aperçus, visionneuse 3D) | noms et lieux dans `src/data/hdri.ts`, puis `python3 scripts/make_hdri.py <dossier des EXR>` (copie les EXR dans `public/files/hdri/`, aperçus dans `public/hdri/`) ; visionneuse : `src/scripts/hdri-viewer.ts` (three.js servi par le site, chargé au clic) |
