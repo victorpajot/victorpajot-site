@@ -1,7 +1,7 @@
 // Bannières de l'accueil pour Masterclass et Projets, lisibles sur téléphone. Rendu HTML imprimé en JPEG
 // par Playwright, aux polices du site.
 // Masterclass : des cartes au dessin de la page Masterclass (image 16:9 en haut, numéro, titre, date, texte,
-// quiz). Ordinateur : les sept masterclass et une case de synthèse ; téléphone : deux grandes cartes par look.
+// quiz). Ordinateur : les sept masterclass et une case de synthèse ; téléphone : quatre cartes par look.
 // Projets : une carte par projet (captures, titre, genre, adresse, texte), nettement séparées.
 // Usage : node scripts/make_bannieres_cartes.mjs
 // Sortie : src/assets/bannieres/{ressources,projets}[-2..-4]-{paysage,portrait,portrait-court}.jpg, en haute
@@ -49,19 +49,22 @@ const fiche = (slug, n) => {
 };
 // Ordinateur : les sept masterclass, avec une image différente à chaque look, plus la case de synthèse.
 const looksRessources = Array.from({ length: LOOKS }, (_, k) => MC.map(([slug, , , v]) => fiche(slug, v[k])));
-// Téléphone : deux grandes cartes par look, comme sur la page Masterclass ([slug, n° de vignette]).
-const DUOS = [
-  [['sampling', 2], ['shading', 1]],
-  [['global-illumination', 3], ['hair', 5]],
-  [['color-management', 3], ['volumetrics', 1]],
-  [['sources-lumineuses', 5], ['volumetrics', 4]],
+// Téléphone : quatre cartes par look, en deux colonnes ([slug, n° de vignette]). Les sept masterclass
+// tournent d'un look à l'autre ; images choisies avec le sujet au centre, car la case les recadre.
+const QUATUORS = [
+  [['sampling', 2], ['global-illumination', 3], ['color-management', 3], ['sources-lumineuses', 5]],
+  [['shading', 1], ['volumetrics', 1], ['hair', 5], ['sampling', 2]],
+  [['global-illumination', 6], ['color-management', 3], ['sources-lumineuses', 9], ['shading', 3]],
+  [['volumetrics', 4], ['hair', 4], ['sampling', 4], ['global-illumination', 1]],
 ];
 const totalQuiz = looksRessources[0].reduce((n, m) => n + m.quiz, 0);
 const FILET_MC = '#0C0E1A'; // même filet sombre que les montages de photos
 // Cartes au dessin de la page Masterclass : image 16:9 entière en haut, numéro, puis titre, date, texte, mots-clés.
 //  mode « grille » (ordinateur) : image au format 16:9 exact, le texte remplit le reste de la case
-//  mode « duo » (téléphone)    : le texte prend sa hauteur, l'image remplit le reste (rognage de quelques %)
-const pageRessources = (cols, W, H, t, cartes, { mode, texte = true, tags = true, synthese = true }) => `<!doctype html><html><head><meta charset="utf-8"><style>
+//  mode « duo » (téléphone)    : le texte prend sa hauteur, l'image remplit le reste (recadrée)
+//  fx, fd : taille du texte et de la ligne date + quiz par rapport au titre ; lignes : hauteur réservée au texte, pour aligner les cartes ;
+//  marge : marge intérieure des textes (px), plus serrée quand les cartes sont en deux colonnes
+const pageRessources = (cols, W, H, t, cartes, { mode, texte = true, tags = true, synthese = true, fx = 0.42, fd = 0.31, lignes = 0, marge = bord(W, t) }) => `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face { font-family: L; font-weight: 300; src: url(${url('public/fonts/lato-latin-300.woff2')}); }
 @font-face { font-family: L; font-weight: 700; src: url(${url('public/fonts/lato-latin-700.woff2')}); }
 @font-face { font-family: O; font-weight: 400; src: url(${url('public/fonts/oxygen-latin-400.woff2')}); }
@@ -70,12 +73,12 @@ html, body { margin: 0; width: ${W}px; height: ${H}px; background: ${FILET_MC}; 
 .c { display: flex; flex-direction: column; overflow: hidden; background: #151A30; min-height: 0; }
 .v { position: relative; background: #000; overflow: hidden; ${mode === 'grille' ? 'aspect-ratio: 16 / 9; flex: none;' : 'flex: 1; min-height: 0;'} }
 .v img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.n { position: absolute; left: ${bord(W, t) * 0.55}px; top: ${bord(W, t) * 0.5}px; padding: ${t * 0.1}px ${t * 0.17}px; border-radius: ${t * 0.1}px; background: rgba(0,0,0,.6); font: 700 ${t * 0.3}px/1 L; letter-spacing: .15em; color: #F2C94C; }
-.b { display: flex; flex-direction: column; ${mode === 'grille' ? 'flex: 1; min-height: 0;' : ''} padding: ${t * 0.42}px ${bord(W, t)}px ${bord(W, t) * 0.8}px; }
-h2 { margin: 0; font: 300 ${t}px/1.1 L; color: #F2ECD8; }
-.d { display: flex; align-items: center; justify-content: space-between; margin: ${t * 0.12}px 0 0; font: 700 ${t * 0.31}px/1 L; letter-spacing: .08em; color: #7B7FA0; }
+.n { position: absolute; left: ${marge * 0.55}px; top: ${marge * 0.5}px; padding: ${t * 0.1}px ${t * 0.17}px; border-radius: ${t * 0.1}px; background: rgba(0,0,0,.6); font: 700 ${t * 0.3}px/1 L; letter-spacing: .15em; color: #F2C94C; }
+.b { display: flex; flex-direction: column; ${mode === 'grille' ? 'flex: 1; min-height: 0;' : ''} padding: ${t * 0.42}px ${marge}px ${marge * 0.8}px; }
+h2 { margin: 0; font: 300 ${t}px/1.1 L; color: #F2ECD8; white-space: nowrap; }
+.d { display: flex; align-items: center; justify-content: space-between; margin: ${t * 0.12}px 0 0; font: 700 ${t * fd}px/1 L; letter-spacing: .08em; color: #7B7FA0; }
 .q { padding: ${t * 0.13}px ${t * 0.27}px; border: 2px solid #F2C94C; border-radius: 999px; color: #F2C94C; letter-spacing: .06em; white-space: nowrap; }
-.x { margin: ${t * 0.36}px 0 0; font: 400 ${t * 0.42}px/1.45 O; color: #A9ACC8; }
+.x { margin: ${t * 0.36}px 0 0; font: 400 ${t * fx}px/1.45 O; color: #A9ACC8; ${lignes ? `min-height: ${lignes * 1.45}em;` : ''} }
 ul { list-style: none; margin: ${t * 0.36}px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: ${t * 0.13}px; }
 li { padding: ${t * 0.07}px ${t * 0.17}px; border-radius: ${t * 0.12}px; background: #1D2340; color: #8FD3FF; font: 700 ${t * 0.27}px/1.5 L; }
 .p { margin-top: auto; padding-top: ${t * 0.3}px; font: 700 ${t * 0.3}px/1 L; }
@@ -152,10 +155,10 @@ const rendreRessources = async (nom, cols, W, H, t, liste, opts) => {
   console.log(`src/assets/bannieres/${nom}.jpg`);
 };
 for (let k = 0; k < LOOKS; k++) {
-  const duo = DUOS[k].map(([slug, n]) => fiche(slug, n));
+  const quatre = QUATUORS[k].map(([slug, n]) => fiche(slug, n));
   await rendreRessources(`${nom('ressources', k)}-paysage`, 4, 2400, 1430, 60, looksRessources[k], { mode: 'grille', tags: false });
-  await rendreRessources(`${nom('ressources', k)}-portrait`, 1, 1200, HAUT, 78, duo, { mode: 'duo', tags: false, synthese: false });
-  await rendreRessources(`${nom('ressources', k)}-portrait-court`, 1, 1200, COURT, 74, duo, { mode: 'duo', texte: false, tags: false, synthese: false });
+  await rendreRessources(`${nom('ressources', k)}-portrait`, 2, 1200, HAUT, 54, quatre, { mode: 'duo', tags: false, synthese: false, fx: 0.64, fd: 0.42, lignes: 4, marge: 40 });
+  await rendreRessources(`${nom('ressources', k)}-portrait-court`, 2, 1200, COURT, 54, quatre, { mode: 'duo', tags: false, synthese: false, fx: 0.56, fd: 0.42, lignes: 3, marge: 40 });
 }
 const rendreProjets = async (nom, cartes, large, W, H, t) => {
   const p = page(nom);

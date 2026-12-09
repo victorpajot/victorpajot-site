@@ -2,7 +2,8 @@
 // Bannière de l'accueil (src/data/bannieres.ts) : une rubrique à la fois, en plein écran,
 // nom de la rubrique sous l'image entre deux flèches.
 // Chaque rubrique a plusieurs versions (« looks »). À chaque passage sur une rubrique, deux looks
-// tirés au hasard se suivent en fondu (2,1 s chacun) ; le nom de la rubrique, lui, ne bouge pas.
+// tirés au hasard se suivent en fondu (2,1 s chacun ; trois pour une rubrique qui a `parPassage: 3`) ;
+// le nom de la rubrique, lui, ne bouge pas.
 // La première image à l'ouverture du site est tirée au hasard. Aucun stockage : simple tirage.
 // Les images ne sont chargées qu'au moment de servir (data-src / data-srcset).
 // Défilement en pause quand la souris est dessus, quand un doigt est posé sur l'image, quand l'onglet
@@ -108,7 +109,7 @@ const premier = list[0];
     <button type="button" data-dir="-1"><span class="sr-only"><T en="Previous" fr="Précédente" /></span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
     <span class="titres" aria-live="polite">
       {bannieres.map((b, i) => (
-        <a class:list={['titre', { on: i === 0 }]} href={b.href} tabindex={i === 0 ? undefined : -1} aria-hidden={i === 0 ? undefined : 'true'}><T en={b.en} fr={b.fr} /></a>
+        <a class:list={['titre', { on: i === 0 }]} href={b.href} data-passage={b.parPassage} tabindex={i === 0 ? undefined : -1} aria-hidden={i === 0 ? undefined : 'true'}><T en={b.en} fr={b.fr} /></a>
       ))}
     </span>
     <button type="button" data-dir="1"><span class="sr-only"><T en="Next" fr="Suivante" /></span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
@@ -119,13 +120,14 @@ const premier = list[0];
   const root = document.querySelector('.banniere');
   if (root) {
     const DUREE = 2100;      // temps d'affichage d'un look
-    const PAR_PASSAGE = 2;   // looks montrés à chaque passage sur une rubrique
+    const PAR_PASSAGE = 2;   // looks montrés à chaque passage sur une rubrique (sauf `parPassage` dans bannieres.ts)
     const FONDU = 700;       // durée du fondu (la même que dans le style, plus bas)
     const GRACE = 600;       // après un changement automatique de rubrique, un clic va encore à l'ancienne
     const diapos = [...root.querySelectorAll<HTMLElement>('.diapo')];
     const titres = [...root.querySelectorAll<HTMLElement>('.titre')];
     const nb = titres.length;
     const parTheme = titres.map((_, t) => diapos.filter((d) => Number(d.dataset.theme) === t));
+    const parPassage = titres.map((el, t) => Math.min(Number(el.dataset.passage) || PAR_PASSAGE, parTheme[t].length));
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Chargement d'un look au moment de servir ; la promesse est tenue quand l'image est prête.
@@ -140,19 +142,24 @@ const premier = list[0];
       return img.decode().catch(() => {});
     };
 
-    // Tirage sans remise : chaque rubrique a un sac de looks mélangés, vidé deux par deux.
-    // On voit donc tous les looks avant d'en revoir un, et jamais le même deux fois de suite.
+    // Tirage sans remise : chaque rubrique a un sac de looks mélangés, vidé passage après passage.
+    // On voit donc tous les looks avant d'en revoir un, jamais le même deux fois de suite, et jamais
+    // deux fois le même dans un passage (enCours : les looks déjà montrés pendant le passage en cours).
     const sacs: HTMLElement[][] = parTheme.map(() => []);
     const derniers: (HTMLElement | undefined)[] = [];
+    const enCours: HTMLElement[][] = parTheme.map(() => []);
     const melange = (t: number) => {
       const m = [...parTheme[t]];
       for (let i = m.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [m[i], m[j]] = [m[j], m[i]]; }
       if (m.length > 1 && m[0] === derniers[t]) m.push(m.shift()!);
       return m;
     };
-    const pioche = (t: number) => {
-      if (!sacs[t].length) sacs[t] = melange(t);
-      return (derniers[t] = sacs[t].shift()!);
+    const pioche = (t: number, debut = false) => {
+      if (debut) enCours[t] = [];
+      if (!sacs[t].length) { const m = melange(t); sacs[t] = [...m.filter((d) => !enCours[t].includes(d)), ...m.filter((d) => enCours[t].includes(d))]; }
+      const d = (derniers[t] = sacs[t].shift()!);
+      enCours[t].push(d);
+      return d;
     };
 
     let cur = diapos.find((d) => d.classList.contains('on'));
@@ -162,9 +169,9 @@ const premier = list[0];
 
     // Le look suivant est tiré et chargé d'avance, pour que le fondu parte à l'heure.
     const prevoir = () => {
-      const debut = vus >= Math.min(PAR_PASSAGE, parTheme[theme].length);
+      const debut = vus >= parPassage[theme];
       const t = debut ? (theme + 1) % nb : theme;
-      prochain = { d: pioche(t), t, debut };
+      prochain = { d: pioche(t, debut), t, debut };
       // Les rubriques voisines aussi (le look qu'une flèche montrerait), en basse priorité, pour qu'une
       // flèche réponde tout de suite. Rien de plus si le visiteur économise ses données.
       charge(prochain.d).then(() => {
@@ -216,12 +223,14 @@ const premier = list[0];
     // Flèches et balayage : rubrique voisine, avec un nouveau tirage.
     const rubrique = (dir: number) => {
       sacs[prochain.t].unshift(prochain.d);   // look prévu mais pas montré : il reste à voir
+      enCours[prochain.t] = enCours[prochain.t].filter((d) => d !== prochain.d);
       const t = (theme + dir + nb) % nb;
-      affiche(pioche(t), t, true);
+      affiche(pioche(t, true), t, true);
     };
 
     if (!cur) { cur = pioche(0); charge(cur); cur.classList.add('on'); }
     derniers[0] = cur;
+    enCours[0] = [cur];
     sacs[0] = melange(0).filter((d) => d !== cur);
     prevoir();
 
