@@ -57,7 +57,7 @@ def ecrire(nom, paysage, portrait, court=None):
 # Films : une affiche par film, sans doublon, dans l'ordre de src/data/films.ts.
 # Paysage : grille de 5 colonnes. Avec dix films, deux rangées de cinq affiches ; s'il manque une case
 # pour finir une rangée (neuf films), la tuile Mac Guff la complète.
-# Portrait : neuf films en 3 x 3 ; dix films en trois rangées (voir PLANS plus bas).
+# Portrait : toujours 3 x 3 ; avec dix films, un film ancien différent manque à chaque look (voir neuf()).
 # Bord à bord : les affiches remplissent tout le cadre, recadrées de quelques % au plus.
 import re
 # Lignes commentées de films.ts ignorées (films retirés du site), ainsi que les films sans affiche.
@@ -86,38 +86,21 @@ def grille(liste, cols, taille, variante=0):
     return out
 
 
-def rangees(liste, plan, taille, variante=0):
-    """Rangées de longueurs différentes (plan = nombre d'affiches par rangée) : la hauteur d'une rangée
-    suit la largeur de ses affiches, pour que toutes gardent le même format."""
-    W, H = taille
-    gap = max(8, round(W * FILET / 3840 * 2))
-    poids = [1 / n for n in plan]
-    ys, y = [0], 0
-    for p in poids:
-        y += (H + gap) * p / sum(poids)
-        ys.append(round(y))
-    out = Image.new('RGB', taille, (21, 26, 48))
-    k = 0
-    for r, n in enumerate(plan):
-        xs = [round(c * (W + gap) / n) for c in range(n + 1)]
-        for c in range(n):
-            out.paste(ImageOps.fit(affiche(liste[k], variante), (xs[c + 1] - xs[c] - gap, ys[r + 1] - ys[r] - gap), Image.LANCZOS), (xs[c], ys[r]))
-            k += 1
-    return out
-
-
 # Quatre looks : les mêmes films, avec leurs affiches successives.
 LOOKS = 4
 nom = lambda base, k: base if k == 0 else f'{base}-{k + 1}'
 paysage = longs if len(longs) % 5 == 0 else longs + ['mac-guff-ligne']
-# Téléphone, dix films : le plan dépend du format, pour ne pas rogner les titres des affiches (format 2:3).
-# Format haut : les deux films les plus récents en grand, puis deux rangées de quatre (rognage 8 % en largeur,
-# comme l'ancienne grille 3 x 3 ; un plan 3 + 4 + 3 y couperait 15 % et entamerait les titres).
-# Format court : 3 + 4 + 3, sans rognage.
-PLANS = {10: {PORTRAIT_HAUT: [2, 4, 4], PORTRAIT_COURT: [3, 4, 3]}}
-portrait = (lambda t, k: rangees(longs, PLANS[len(longs)][t], t, k)) if len(longs) in PLANS else (lambda t, k: grille(longs, 3, t, k))
+# Téléphone : toujours neuf affiches de même taille (3 x 3). Avec dix films, chaque look laisse de côté un
+# des quatre films les plus anciens, à tour de rôle (le plus ancien au premier look) ; les films récents
+# sont dans tous les looks. Demandé par Victor, qui ne voulait pas d'affiches de tailles différentes.
+ANCIENS = 4
+def neuf(k):
+    if len(longs) <= 9:
+        return longs
+    absent = longs[-1 - k % ANCIENS]
+    return [s for s in longs if s != absent][:9]
 for k in range(LOOKS):
-    ecrire(nom('filmographie', k), grille(paysage, 5, PAYSAGE, k), portrait(PORTRAIT_HAUT, k), portrait(PORTRAIT_COURT, k))
+    ecrire(nom('filmographie', k), grille(paysage, 5, PAYSAGE, k), grille(neuf(k), 3, PORTRAIT_HAUT, k), grille(neuf(k), 3, PORTRAIT_COURT, k))
 
 # Masterclass et Projets : cartes titrées, voir scripts/make_bannieres_cartes.mjs.
 
