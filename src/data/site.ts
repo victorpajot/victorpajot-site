@@ -4,7 +4,7 @@ export const site = {
   taglineFr: 'Superviseur lighting',
   taglineEn: 'Lighting Supervisor',
   description:
-    "Victor Pajot, superviseur lighting chez Illumination Studio Paris depuis 2018. Filmographie, parcours, masterclass de rendu et projets personnels. Lighting supervisor at Illumination Studio Paris.",
+    "Victor Pajot, superviseur lighting chez Illumination Studio Paris depuis 2018. Filmographie, parcours, masterclass de rendu, HDRI et projets personnels. Lighting supervisor at Illumination Studio Paris.",
   email: 'victorpajot@gmail.com',
   // Profil LinkedIn (vide = lien masqué).
   linkedin: 'https://www.linkedin.com/in/victorpajot',
@@ -14,7 +14,7 @@ export const site = {
 // Menu principal : libellé anglais / français, adresse, rubrique (pour surligner l'entrée en cours).
 export const nav = [
   { href: '/filmographie/', en: 'Films & career', fr: 'Films & parcours', section: 'films' },
-  { href: '/masterclass/', en: 'Masterclasses', fr: 'Masterclass', section: 'masterclass' },
+  { href: '/ressources/', en: 'Resources', fr: 'Ressources', section: 'ressources' },
   { href: '/projets/', en: 'Projects', fr: 'Projets', section: 'projets' },
   { href: '/photos/', en: 'Photos', fr: 'Photos', section: 'photos' },
 ];

@@ -3,8 +3,9 @@
 // Masterclass : des cartes au dessin de la page Masterclass (image 16:9 en haut, numéro, titre, date, texte,
 // quiz). Ordinateur : les sept masterclass et une case de synthèse ; téléphone : quatre cartes par look.
 // Projets : une carte par projet (captures, titre, genre, adresse, texte), nettement séparées.
+// HDRI : les quatre panoramas bord à bord, nom et caractéristiques posés dessus (deux looks).
 // Usage : node scripts/make_bannieres_cartes.mjs
-// Sortie : src/assets/bannieres/{ressources,projets}[-2..-4]-{paysage,portrait,portrait-court}.jpg, en haute
+// Sortie : src/assets/bannieres/{ressources,projets}[-2..-4] et hdri[-2]-{paysage,portrait,portrait-court}.jpg, en haute
 // définition (paysage 3840 x 2288 ; téléphone 1500 x 2440 et 1500 x 2070, le site choisit le format le plus proche
 // du cadre : mise en page en 2400 et 1200 px, rendue à l'échelle 1,6 et 1,25).
 // Bord à bord, comme les photos : aucune marge extérieure, coins droits, filet fin entre les cases.
@@ -92,6 +93,50 @@ li { padding: ${t * 0.07}px ${t * 0.17}px; border-radius: ${t * 0.12}px; backgro
   : `<p class="d"><span>${c.date}</span><span class="q">Quiz · ${c.quiz} questions</span></p>${texte ? `<p class="x">${c.texte}</p>` : ''}${tags ? `<ul>${c.tags.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}`}</div></div>`).join('')}
 ${synthese ? `<div class="c s"><i>${masterclasses.length}</i><span>masterclass</span><i>${totalQuiz}</i><span>questions de quiz</span></div>` : ''}</div></body></html>`;
 
+// HDRI : les panoramas de la section HDRI de la page Ressources (src/data/hdri.ts, aperçus de public/hdri/),
+// bord à bord, 2 x 2 sur ordinateur et empilés sur téléphone. Nom, lieu et caractéristiques posés en bas de
+// chaque panorama. D'un look à l'autre, l'ordre change et chaque panorama est tourné vers un autre cap
+// (`caps` : centre de la vue, de 0 à 1 sur la largeur du latlong, qui boucle).
+const { hdris } = await import(pathToFileURL(path.join(root, 'src/data/hdri.ts')).href);
+const infosHdri = JSON.parse(fs.readFileSync('src/data/hdri-infos.json', 'utf8'));
+const hdri = (slug, cap) => {
+  const h = hdris.find((x) => x.slug === slug), i = infosHdri[slug];
+  return { img: `public/hdri/${slug}.webp`, titre: h.title, lieu: h.lieu.fr, specs: `${i.width}×${i.height} · EXR half · ${String(i.ev).replace('.', ',')} EV`, mo: (i.bytes / 1e6).toFixed(1).replace('.', ','), cap, num: String(hdris.indexOf(h) + 1).padStart(2, '0') };
+};
+const looksHdri = [
+  [hdri('bains-arabes', 0.5), hdri('grenade-balcon', 0.5), hdri('sierra-de-las-nieves', 0.5), hdri('london-rose-flat', 0.5)],
+  [hdri('sierra-de-las-nieves', 0), hdri('london-rose-flat', 0), hdri('bains-arabes', 0), hdri('grenade-balcon', 0)],
+];
+// `bref` (téléphone) : texte plus gros, lieu seul sous le nom (les caractéristiques seraient illisibles).
+const pageHdri = (cols, W, H, t, cartes, bref = false) => {
+  const g = filet(W), rangs = Math.ceil(cartes.length / cols);
+  const w = (W - (cols - 1) * g) / cols, h = (H - (rangs - 1) * g) / rangs;
+  // Le panorama (2:1) couvre la case. Largeur arrondie à 20 px pour tomber sur des pixels entiers aux deux
+  // échelles de rendu : sinon un filet apparaît au raccord entre deux copies.
+  const iw = Math.ceil(Math.max(w, 2 * h) / 20) * 20, ih = iw / 2;
+  const m = bord(W, t);
+  return `<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: L; font-weight: 300; src: url(${url('public/fonts/lato-latin-300.woff2')}); }
+@font-face { font-family: L; font-weight: 700; src: url(${url('public/fonts/lato-latin-700.woff2')}); }
+html, body { margin: 0; width: ${W}px; height: ${H}px; background: ${FILET_MC}; }
+.g { width: ${W}px; height: ${H}px; display: grid; grid-template-columns: repeat(${cols}, ${w}px); grid-auto-rows: ${h}px; gap: ${g}px; }
+.c { position: relative; overflow: hidden; background: #000; }
+.r { position: absolute; top: ${-(ih - h) / 2}px; height: ${ih}px; width: ${3 * iw}px; display: flex; }
+.r img { width: ${iw}px; height: ${ih}px; flex: none; display: block; }
+.r img + img { margin-left: -2px; }
+.o { position: absolute; inset: auto 0 0 0; height: ${bref ? 72 : 55}%; background: linear-gradient(transparent, rgba(8, 9, 20, ${bref ? 0.9 : 0.82})); }
+.n { position: absolute; left: ${m * 0.55}px; top: ${m * 0.5}px; padding: ${t * 0.1}px ${t * 0.17}px; border-radius: ${t * 0.1}px; background: rgba(0,0,0,.6); font: 700 ${t * 0.3}px/1 L; letter-spacing: .15em; color: #F2C94C; }
+.b { position: absolute; left: ${m}px; right: ${m}px; bottom: ${m * 0.8}px; display: flex; align-items: flex-end; justify-content: space-between; gap: ${t * 0.5}px; }
+h2 { margin: 0; font: 300 ${t}px/1.1 L; color: #F2ECD8; white-space: nowrap; }
+.d { margin: ${t * 0.16}px 0 0; font: 700 ${t * (bref ? 0.36 : 0.31)}px/1.3 L; letter-spacing: .08em; text-transform: uppercase; color: #C9CBE0; white-space: nowrap; }
+.q { flex: none; padding: ${t * 0.13}px ${t * 0.27}px; border: 2px solid #F2C94C; border-radius: 999px; background: rgba(8, 9, 20, .45); color: #F2C94C; font: 700 ${t * (bref ? 0.36 : 0.31)}px/1 L; letter-spacing: .06em; white-space: nowrap; }
+</style></head><body><div class="g">${cartes.map((c) => {
+    // La vue est centrée sur le cap : trois copies côte à côte, celle du milieu sert de repère.
+    const gauche = Math.round(-(iw + c.cap * iw - w / 2) / 20) * 20;
+    return `<div class="c"><div class="r" style="left:${gauche}px">${`<img src="${url(c.img)}">`.repeat(3)}</div><div class="o"></div><span class="n">${c.num}</span><div class="b"><div><h2>${c.titre}</h2><p class="d">${bref ? c.lieu : `${c.lieu} · ${c.specs}`}</p></div><span class="q">EXR · ${c.mo} Mo</span></div></div>`;
+  }).join('')}</div></body></html>`;
+};
+
 // Projets : une carte par projet, au même dessin que les masterclass (captures en haut, puis titre, genre,
 // adresse et texte de src/data/projects.ts). Les cartes sont séparées par un filet sombre plus large que le
 // reste, pour qu'un titre se lise avec SES captures et pas avec celles du projet voisin.
@@ -174,5 +219,20 @@ for (let k = 0; k < LOOKS; k++) {
   await rendreProjets(`${nom('projets', k)}-paysage`, looksProjets[k], true, 2400, 1430, 62);
   await rendreProjets(`${nom('projets', k)}-portrait`, looksProjets[k], false, 1200, HAUT, 78);
   await rendreProjets(`${nom('projets', k)}-portrait-court`, looksProjets[k], false, 1200, COURT, 74);
+}
+const rendreHdri = async (nom, cols, W, H, t, cartes, bref) => {
+  const p = page(nom);
+  await p.setViewportSize({ width: W, height: H });
+  const tmp = path.join(os.tmpdir(), `banniere-${nom}.html`);
+  fs.writeFileSync(tmp, pageHdri(cols, W, H, t, cartes, bref));
+  await p.goto(pathToFileURL(tmp).href, { waitUntil: 'load' });
+  await p.evaluate(() => document.fonts.ready);
+  await p.screenshot({ path: `src/assets/bannieres/${nom}.jpg`, type: 'jpeg', quality: 90 });
+  console.log(`src/assets/bannieres/${nom}.jpg`);
+};
+for (let k = 0; k < looksHdri.length; k++) {
+  await rendreHdri(`${nom('hdri', k)}-paysage`, 2, 2400, 1430, 68, looksHdri[k]);
+  await rendreHdri(`${nom('hdri', k)}-portrait`, 1, 1200, HAUT, 88, looksHdri[k], true);
+  await rendreHdri(`${nom('hdri', k)}-portrait-court`, 1, 1200, COURT, 84, looksHdri[k], true);
 }
 await b.close();

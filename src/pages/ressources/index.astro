@@ -6,35 +6,54 @@ import PageHead from '@/components/PageHead.astro';
 import T from '@/components/T.astro';
 import HdriSection from '@/components/HdriSection.astro';
 import { masterclasses } from '@/data/masterclass';
+import { hdris } from '@/data/hdri';
 import { links } from '@/data/links';
 
 const quizzes = import.meta.glob<{ default: { questions: unknown[] } }>('/src/data/quiz/*.json', { eager: true });
 
-// Un PDF n'est proposé que s'il existe dans public/files/masterclass/.
-const pdfDir = path.resolve('public/files/masterclass');
+// Les cartes mènent au lecteur de slides ; le PDF se télécharge depuis le lecteur.
 const items = masterclasses.map((m) => {
-  const file = path.join(pdfDir, `${m.slug}.pdf`);
-  const exists = fs.existsSync(file);
-  const size = exists ? `${(fs.statSync(file).size / 1e6).toFixed(1)} Mo` : '';
   // Lecteur de slides : présent si scripts/make_masterclass.py a produit src/data/slides/<slug>.json.
   const lecteur = fs.existsSync(path.resolve(`src/data/slides/${m.slug}.json`)) ? `/masterclass/${m.slug}/` : null;
   // Vignette : scripts/make_vignettes.py (cadrages dans src/data/vignettes.json).
   const vignettes: string[] = [];
   for (let n = 1; fs.existsSync(path.resolve(`public/masterclass/${m.slug}/vignette-${n}.webp`)); n++) vignettes.push(`/masterclass/${m.slug}/vignette-${n}`);
   const quiz = quizzes[`/src/data/quiz/${m.slug}.json`]?.default.questions.length ?? 0;
-  return { ...m, pdf: exists ? `/files/masterclass/${m.slug}.pdf` : null, size, lecteur, vignettes, quiz };
+  return { ...m, lecteur, vignettes, quiz };
 });
+const questions = items.reduce((n, m) => n + m.quiz, 0);
+// Sommaire en haut de page : une entrée par partie (ancre, nom, contenu).
+const sommaire = [
+  { href: '#masterclass', en: 'Masterclasses & quizzes', fr: 'Masterclass & quiz', den: `${items.length} masterclasses · ${questions} quiz questions`, dfr: `${items.length} masterclass · ${questions} questions de quiz` },
+  { href: '#hdri', en: 'HDRIs', fr: 'HDRI', den: `${hdris.length} EXR files · CC BY 4.0`, dfr: `${hdris.length} fichiers EXR · CC BY 4.0` },
+  { href: '#liens', en: 'Links', fr: 'Liens', den: `${links.length} recommended sites`, dfr: `${links.length} sites recommandés` },
+];
 ---
-<Base title="Masterclass" section="masterclass" description="Masterclass de rendu données à l'ATI (Université Paris 8) : sampling, illumination globale, color management, sources lumineuses, shading, volumétriques, hair. Slides, PDF et quiz corrigés.">
-  <PageHead kicker={{ en: 'Masterclasses', fr: 'Masterclass' }} title={{ en: 'Understanding rendering', fr: 'Comprendre le rendu' }}>
-    <p data-lang="fr">Les masterclass de rendu que j'ai données à l'ATI (Université Paris 8) entre 2017 et 2019, pour comprendre ce que fait le moteur de rendu et mieux le régler. Chacune se termine par un <strong>quiz</strong> corrigé à chaque réponse, directement dans le navigateur.</p>
-    <p data-lang="fr" class="note">Supports en français, datés de cette époque : les principes restent valables, les interfaces et versions de moteurs ont évolué.</p>
-    <p data-lang="en" lang="en">The rendering masterclasses I taught at ATI (Université Paris 8) between 2017 and 2019, to understand what the renderer does and tune it better. Each one ends with a <strong>quiz</strong>, graded right in your browser.</p>
-    <p data-lang="en" lang="en" class="note">Slides in French, dating from that time: the principles still hold, interfaces and renderer versions have moved on.</p>
+<Base title="Ressources" section="ressources" description="Ressources pour comprendre le rendu : masterclass données à l'ATI (Université Paris 8) avec slides, PDF et quiz corrigés, HDRI à télécharger en EXR et sites recommandés.">
+  <PageHead kicker={{ en: 'Resources', fr: 'Ressources' }} title={{ en: 'Understanding rendering', fr: 'Comprendre le rendu' }}>
+    <p data-lang="fr">Ce que je partage pour comprendre le rendu et mieux régler son moteur : les masterclass que j'ai données à l'ATI avec leurs quiz, les HDRI que j'ai shootées et les sites que je recommande.</p>
+    <p data-lang="en" lang="en">What I share to understand rendering and tune a renderer better: the masterclasses I taught at ATI with their quizzes, the HDRIs I shot and the sites I recommend.</p>
   </PageHead>
 
-  <section class="wrap section">
-    <div class="grid">
+  <nav class="wrap sommaire" aria-label="Sommaire">
+    {sommaire.map((s, i) => (
+      <a href={s.href}>
+        <span class="num">{String(i + 1).padStart(2, '0')}</span>
+        <span class="nom"><T en={s.en} fr={s.fr} /></span>
+        <span class="quoi"><T en={s.den} fr={s.dfr} /></span>
+        <span class="fl" aria-hidden="true">↓</span>
+      </a>
+    ))}
+  </nav>
+
+  <section id="masterclass" class="wrap section">
+    <span class="kicker"><T en="Masterclasses" fr="Masterclass" /></span>
+    <h2><T en="Masterclasses and their quizzes" fr="Les masterclass et leurs quiz" /></h2>
+    <p class="intro" data-lang="fr">Les masterclass de rendu que j'ai données à l'ATI (Université Paris 8) entre 2017 et 2019, pour comprendre ce que fait le moteur de rendu et mieux le régler. Chacune se termine par un <strong>quiz</strong> corrigé à chaque réponse, directement dans le navigateur.</p>
+    <p class="intro note" data-lang="fr">Supports en français, datés de cette époque : les principes restent valables, les interfaces et versions de moteurs ont évolué.</p>
+    <p class="intro" data-lang="en" lang="en">The rendering masterclasses I taught at ATI (Université Paris 8) between 2017 and 2019, to understand what the renderer does and tune it better. Each one ends with a <strong>quiz</strong>, graded right in your browser.</p>
+    <p class="intro note" data-lang="en" lang="en">Slides in French, dating from that time: the principles still hold, interfaces and renderer versions have moved on.</p>
+    <div class="grid mc-grid">
       {items.map((m, i) => (
         <article class="card mc">
           {m.vignettes.length > 0 && (
@@ -48,13 +67,13 @@ const items = masterclasses.map((m) => {
             </div>
           )}
           <div class="corps">
-            <h2>{m.lecteur ? <a class="ouvrir" href={m.lecteur}>{m.title}</a> : m.title}</h2>
+            <h3>{m.lecteur ? <a class="ouvrir" href={m.lecteur}>{m.title}</a> : m.title}</h3>
             <p class="date"><T {...m.date} /></p>
             <p class="muted"><T en={m.en} fr={m.fr} /></p>
             <ul class="tags">{m.topics.map((t) => <li>{t}</li>)}</ul>
             <div class="foot">
               {m.quiz > 0 && <span class="badge-quiz">Quiz · {m.quiz} questions</span>}
-              {m.pdf ? <a class="dl" href={m.pdf} target="_blank" rel="noopener">PDF <span>{m.size}</span></a> : !m.lecteur && <span class="soon"><T en="PDF coming soon" fr="PDF bientôt disponible" /></span>}
+              {!m.lecteur && <span class="soon"><T en="Coming soon" fr="Bientôt disponible" /></span>}
               {m.lecteur && <span class="go" aria-hidden="true">→</span>}
             </div>
           </div>
@@ -125,7 +144,7 @@ const items = masterclasses.map((m) => {
   .mc:hover .vignette img { transform: scale(1.04); }
   .vignette .num { position: absolute; left: 12px; top: 10px; padding: 3px 7px; border-radius: 4px; background: rgba(0, 0, 0, .6); }
   .corps { display: flex; flex-direction: column; flex: 1; padding: 20px 22px 22px; }
-  .mc h2 { font-size: 2rem; margin-bottom: .1rem; }
+  .mc h3 { font-size: 2rem; font-weight: 800; margin-bottom: .1rem; }
   .ouvrir { color: inherit; text-decoration: none; outline: none; }
   .ouvrir::after { content: ''; position: absolute; inset: 0; z-index: 1; }
   .num { font: 700 .7rem/1 var(--f-mono); color: var(--or); letter-spacing: .15em; }
@@ -133,12 +152,20 @@ const items = masterclasses.map((m) => {
   .badge-quiz { padding: .3rem .65rem; border-radius: 999px; border: 1px solid var(--or); color: var(--or); font: 700 .7rem/1 var(--f-mono); letter-spacing: .06em; }
   .go { margin-left: auto; font: 700 1.2rem/1 var(--f-display); color: var(--or); transition: transform .3s; }
   .mc:hover .go { transform: translateX(4px); }
-  .dl { position: relative; z-index: 2; }
-  :global(.page-head) .note, .note { font-size: .9rem; color: var(--pale); }
+  .sommaire { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-top: clamp(12px, 3vw, 28px); }
+  .sommaire a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1rem; align-items: center; padding: 18px 20px; border: 1px solid var(--trait); border-radius: var(--r); background: var(--encre-2); color: var(--texte); text-decoration: none; transition: transform .15s ease, border-color .15s ease; }
+  .sommaire a:hover { border-color: var(--or); transform: translateY(-2px); }
+  .sommaire .nom { grid-column: 1; font: 800 26px/1.15 var(--f-display); }
+  .sommaire .quoi { grid-column: 1; font-size: .85rem; color: var(--sourd); }
+  .sommaire .num { grid-column: 1; }
+  .sommaire .fl { grid-column: 2; grid-row: 1 / span 3; font: 700 1.2rem/1 var(--f-display); color: var(--or); transition: transform .3s; }
+  .sommaire a:hover .fl { transform: translateY(4px); }
+  @media (max-width: 760px) { .sommaire { grid-template-columns: 1fr; gap: 10px; } }
+  .intro { max-width: 760px; margin: 1rem 0 0; color: var(--sourd); }
+  .intro.note { font-size: .9rem; color: var(--pale); }
+  .mc-grid { margin-top: 2rem; }
   .date { font: 700 .72rem/1 var(--f-mono); color: var(--pale); letter-spacing: .08em; margin-bottom: 1rem; }
   .foot { margin-top: auto; padding-top: 1.4rem; }
-  .dl { display: inline-flex; gap: .6rem; align-items: baseline; font-size: .85rem; color: var(--or); border-bottom: 1px solid currentColor; padding-bottom: .15rem; }
-  .dl span { font: 700 .68rem var(--f-mono); color: var(--pale); }
   .soon { font: 700 .7rem/1 var(--f-mono); color: var(--pale); letter-spacing: .06em; }
 
   .credit-emily { margin-top: 1.4rem; font-size: .82rem; color: var(--pale); }

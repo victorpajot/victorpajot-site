@@ -1,3 +1,19 @@
-# Ancienne adresse de la rubrique Masterclass (lu par Cloudflare au déploiement)
-/ressources /masterclass/ 301
-/ressources/* /masterclass/:splat 301
+# Lu par Cloudflare au déploiement.
+# La rubrique s'appelle Ressources (page /ressources/) ; elle s'est appelée Masterclass du 6 au 9 décembre 2026.
+/masterclass /ressources/ 301
+/masterclass/ /ressources/ 301
+# Lecteurs de masterclass : toujours sous /masterclass/<slug>/ (anciennes adresses sous /ressources/).
+/ressources/color-management /masterclass/color-management/ 301
+/ressources/color-management/ /masterclass/color-management/ 301
+/ressources/global-illumination /masterclass/global-illumination/ 301
+/ressources/global-illumination/ /masterclass/global-illumination/ 301
+/ressources/hair /masterclass/hair/ 301
+/ressources/hair/ /masterclass/hair/ 301
+/ressources/sampling /masterclass/sampling/ 301
+/ressources/sampling/ /masterclass/sampling/ 301
+/ressources/shading /masterclass/shading/ 301
+/ressources/shading/ /masterclass/shading/ 301
+/ressources/sources-lumineuses /masterclass/sources-lumineuses/ 301
+/ressources/sources-lumineuses/ /masterclass/sources-lumineuses/ 301
+/ressources/volumetrics /masterclass/volumetrics/ 301
+/ressources/volumetrics/ /masterclass/volumetrics/ 301

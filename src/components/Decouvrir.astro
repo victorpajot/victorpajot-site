@@ -9,7 +9,9 @@ import { media } from '@/lib/media';
 
 interface Props { current: string }
 const { current } = Astro.props;
-const list = bannieres.filter((b) => !current.startsWith(b.href)).map((b) => ({ ...b, meta: b.image ? media(b.image) : undefined }));
+// Les lecteurs de masterclass (/masterclass/<slug>/) font partie de la rubrique Ressources.
+const ici = current.startsWith('/masterclass/') ? '/ressources/' : current;
+const list = bannieres.filter((b) => !ici.startsWith(b.href.split('#')[0])).map((b) => ({ ...b, meta: b.image ? media(b.image) : undefined }));
 ---
 {list.length >= 2 && (
   <aside class="decouvrir wrap" aria-labelledby="decouvrir-titre">
