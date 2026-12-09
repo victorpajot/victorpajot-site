@@ -118,7 +118,7 @@ seule = lambda n: ImageOps.fit(charger(ROOT / f'src/assets/photos/{n}.jpg'), POR
 PHOTOS = [
     (['heure-bleue', 'tempete', 'coucher-soleil-nuages'], 'heure-bleue'),
     (['gecko', 'coucher-soleil-02', 'araignee'], 'tempete'),
-    (['coucher-soleil-01', 'araignee', 'coucher-soleil-filaos'], 'coucher-soleil-nuages'),
+    (['ciel-rose-foret', 'araignee', 'coucher-soleil-filaos'], 'coucher-soleil-nuages'),
     (['tempete', 'gecko', 'heure-bleue'], 'gecko'),
 ]
 for k, (trois, une) in enumerate(PHOTOS):
