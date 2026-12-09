@@ -55,7 +55,9 @@ def ecrire(nom, paysage, portrait, court=None):
 
 
 # Films : une affiche par film, sans doublon, dans l'ordre de src/data/films.ts.
-# Paysage : grille 5 x 2 (9 films + la tuile Mac Guff). Portrait : grille 3 x 3 (les 9 films).
+# Paysage : grille de 5 colonnes. Avec dix films, deux rangées de cinq affiches ; s'il manque une case
+# pour finir une rangée (neuf films), la tuile Mac Guff la complète.
+# Portrait : neuf films en 3 x 3 ; dix films en trois rangées de 3, 4 et 3 affiches.
 # Bord à bord : les affiches remplissent tout le cadre, recadrées de quelques % au plus.
 import re
 # Lignes commentées de films.ts ignorées (films retirés du site), ainsi que les films sans affiche.
@@ -84,11 +86,34 @@ def grille(liste, cols, taille, variante=0):
     return out
 
 
+def rangees(liste, plan, taille, variante=0):
+    """Rangées de longueurs différentes (plan = nombre d'affiches par rangée) : la hauteur d'une rangée
+    suit la largeur de ses affiches, pour que toutes gardent le même format."""
+    W, H = taille
+    gap = max(8, round(W * FILET / 3840 * 2))
+    poids = [1 / n for n in plan]
+    ys, y = [0], 0
+    for p in poids:
+        y += (H + gap) * p / sum(poids)
+        ys.append(round(y))
+    out = Image.new('RGB', taille, (21, 26, 48))
+    k = 0
+    for r, n in enumerate(plan):
+        xs = [round(c * (W + gap) / n) for c in range(n + 1)]
+        for c in range(n):
+            out.paste(ImageOps.fit(affiche(liste[k], variante), (xs[c + 1] - xs[c] - gap, ys[r + 1] - ys[r] - gap), Image.LANCZOS), (xs[c], ys[r]))
+            k += 1
+    return out
+
+
 # Quatre looks : les mêmes films, avec leurs affiches successives.
 LOOKS = 4
 nom = lambda base, k: base if k == 0 else f'{base}-{k + 1}'
+paysage = longs if len(longs) % 5 == 0 else longs + ['mac-guff-ligne']
+PLANS = {10: [3, 4, 3]}              # nombre de films -> affiches par rangée sur téléphone
+portrait = (lambda t, k: rangees(longs, PLANS[len(longs)], t, k)) if len(longs) in PLANS else (lambda t, k: grille(longs, 3, t, k))
 for k in range(LOOKS):
-    ecrire(nom('filmographie', k), grille(longs + ['mac-guff-ligne'], 5, PAYSAGE, k), grille(longs, 3, PORTRAIT_HAUT, k), grille(longs, 3, PORTRAIT_COURT, k))
+    ecrire(nom('filmographie', k), grille(paysage, 5, PAYSAGE, k), portrait(PORTRAIT_HAUT, k), portrait(PORTRAIT_COURT, k))
 
 # Masterclass et Projets : cartes titrées, voir scripts/make_bannieres_cartes.mjs.
 
