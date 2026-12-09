@@ -24,7 +24,7 @@ const list = await Promise.all(bannieres.flatMap((b, theme) => {
     // Grilles : second format pour téléphone, moins haut ; le script choisit le plus proche du cadre.
     const c = base ? media(`${base}-portrait-court.jpg`) : undefined;
     return {
-      ...b, theme,
+      ...b, theme, sansPortrait: !!base && !!b.sansTelephone?.includes(base),
       paysage: src ? await getImage({ src, widths: [640, 960, 1440, 2400, 3840], format: 'webp' }) : undefined,
       portrait: p ? await getImage({ src: p, widths: [600, 900, 1200, 1500], format: 'webp' }) : undefined,
       court: c ? await getImage({ src: c, widths: [600, 900, 1200, 1500], format: 'webp' }) : undefined,
@@ -39,7 +39,7 @@ const premier = list[0];
 <div class="banniere wrap">
   <div class="scene" data-bannieres>
     {list.map((b) => (
-      <a class="diapo" data-theme={b.theme} href={b.href} aria-hidden="true" tabindex="-1">
+      <a class="diapo" data-theme={b.theme} data-sans-portrait={b.sansPortrait ? '' : undefined} href={b.href} aria-hidden="true" tabindex="-1">
         <span class="sr-only"><T en={b.en} fr={b.fr} /></span>
         <span class="cadre">
           {b.paysage ? (
@@ -91,7 +91,9 @@ const premier = list[0];
     };
     (() => {
       const scene = document.currentScript.previousElementSibling;
-      const looks = scene.querySelectorAll('.diapo[data-theme="0"]');
+      const haut = matchMedia('(orientation: portrait)').matches;
+      const tous = [...scene.querySelectorAll('.diapo[data-theme="0"]')];
+      const looks = tous.filter((d) => !(haut && d.hasAttribute('data-sans-portrait')));
       const d = looks[Math.floor(Math.random() * looks.length)];
       if (!d) return;
       const img = d.querySelector('img');
@@ -127,7 +129,13 @@ const premier = list[0];
     const titres = [...root.querySelectorAll<HTMLElement>('.titre')];
     const nb = titres.length;
     const parTheme = titres.map((_, t) => diapos.filter((d) => Number(d.dataset.theme) === t));
-    const parPassage = titres.map((el, t) => Math.min(Number(el.dataset.passage) || PAR_PASSAGE, parTheme[t].length));
+    // Certains looks ne se montrent pas sur un écran en hauteur (`sansTelephone` dans bannieres.ts).
+    const enHauteur = matchMedia('(orientation: portrait)');
+    const looksDe = (t: number) => {
+      const ok = parTheme[t].filter((d) => !(enHauteur.matches && d.hasAttribute('data-sans-portrait')));
+      return ok.length ? ok : parTheme[t];
+    };
+    const parPassage = (t: number) => Math.min(Number(titres[t].dataset.passage) || PAR_PASSAGE, looksDe(t).length);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Chargement d'un look au moment de servir ; la promesse est tenue quand l'image est prête.
@@ -149,13 +157,14 @@ const premier = list[0];
     const derniers: (HTMLElement | undefined)[] = [];
     const enCours: HTMLElement[][] = parTheme.map(() => []);
     const melange = (t: number) => {
-      const m = [...parTheme[t]];
+      const m = [...looksDe(t)];
       for (let i = m.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [m[i], m[j]] = [m[j], m[i]]; }
       if (m.length > 1 && m[0] === derniers[t]) m.push(m.shift()!);
       return m;
     };
     const pioche = (t: number, debut = false) => {
       if (debut) enCours[t] = [];
+      sacs[t] = sacs[t].filter((d) => looksDe(t).includes(d));
       if (!sacs[t].length) { const m = melange(t); sacs[t] = [...m.filter((d) => !enCours[t].includes(d)), ...m.filter((d) => enCours[t].includes(d))]; }
       const d = (derniers[t] = sacs[t].shift()!);
       enCours[t].push(d);
@@ -169,7 +178,7 @@ const premier = list[0];
 
     // Le look suivant est tiré et chargé d'avance, pour que le fondu parte à l'heure.
     const prevoir = () => {
-      const debut = vus >= parPassage[theme];
+      const debut = vus >= parPassage(theme);
       const t = debut ? (theme + 1) % nb : theme;
       prochain = { d: pioche(t, debut), t, debut };
       // Les rubriques voisines aussi (le look qu'une flèche montrerait), en basse priorité, pour qu'une
