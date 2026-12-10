@@ -8,6 +8,7 @@ import HdriSection from '@/components/HdriSection.astro';
 import { masterclasses } from '@/data/masterclass';
 import { hdris } from '@/data/hdri';
 import { links } from '@/data/links';
+import { cours } from '@/data/cours';
 
 const quizzes = import.meta.glob<{ default: { questions: unknown[] } }>('/src/data/quiz/*.json', { eager: true });
 
@@ -22,17 +23,23 @@ const items = masterclasses.map((m) => {
   return { ...m, lecteur, vignettes, quiz };
 });
 const questions = items.reduce((n, m) => n + m.quiz, 0);
+// Cours interactifs : captures en fondu (public/cours/<slug>/N.webp).
+const coursItems = cours.map((c) => {
+  const captures: string[] = [];
+  for (let n = 1; fs.existsSync(path.resolve(`public/cours/${c.slug}/${n}.webp`)); n++) captures.push(`/cours/${c.slug}/${n}`);
+  return { ...c, captures };
+});
 // Sommaire en haut de page : une entrée par partie (ancre, nom, contenu).
 const sommaire = [
-  { href: '#masterclass', en: 'Masterclasses & quizzes', fr: 'Masterclass & quiz', den: `${items.length} masterclasses · ${questions} quiz questions`, dfr: `${items.length} masterclass · ${questions} questions de quiz` },
+  { href: '#formations', en: 'Lighting training', fr: 'Formations lighting', den: `${cours.length} interactive course · ${items.length} masterclasses · ${questions} quiz questions`, dfr: `${cours.length} cours interactif · ${items.length} masterclass · ${questions} questions de quiz` },
   { href: '#hdri', en: 'HDRIs', fr: 'HDRI', den: `${hdris.length} EXR files · CC0`, dfr: `${hdris.length} fichiers EXR · CC0` },
   { href: '#liens', en: 'Links', fr: 'Liens', den: `${links.length} recommended sites`, dfr: `${links.length} sites recommandés` },
 ];
 ---
-<Base title="Ressources" section="ressources" description="Ressources pour comprendre le rendu : masterclass données à l'ATI (Université Paris 8) avec slides animées et quiz corrigés, HDRI à télécharger en EXR et sites recommandés.">
+<Base title="Ressources" section="ressources" description="Ressources pour comprendre le rendu : formations lighting (Ray Tracing in One Weekend en cours interactif, masterclass données à l'ATI (Université Paris 8) avec slides animées et quiz corrigés), HDRI à télécharger en EXR et sites recommandés.">
   <PageHead kicker={{ en: 'Resources', fr: 'Ressources' }} title={{ en: 'Understanding rendering', fr: 'Comprendre le rendu' }}>
-    <p data-lang="fr">Ce que je partage pour comprendre le rendu et mieux régler son moteur : les masterclass que j'ai données à l'ATI avec leurs quiz, les HDRI que j'ai shootées et les sites que je recommande.</p>
-    <p data-lang="en" lang="en">What I share to understand rendering and tune a renderer better: the masterclasses I taught at ATI with their quizzes, the HDRIs I shot and the sites I recommend.</p>
+    <p data-lang="fr">Ce que je partage pour comprendre le rendu et mieux régler son moteur : un cours interactif de ray tracing, les masterclass que j'ai données à l'ATI avec leurs quiz, les HDRI que j'ai shootées et les sites que je recommande.</p>
+    <p data-lang="en" lang="en">What I share to understand rendering and tune a renderer better: an interactive ray tracing course, the masterclasses I taught at ATI with their quizzes, the HDRIs I shot and the sites I recommend.</p>
   </PageHead>
 
   <nav class="wrap sommaire" aria-label="Sommaire">
@@ -46,9 +53,42 @@ const sommaire = [
     ))}
   </nav>
 
-  <section id="masterclass" class="wrap section">
-    <span class="kicker"><T en="Masterclasses" fr="Masterclass" /></span>
-    <h2><T en="Masterclasses and their quizzes" fr="Les masterclass et leurs quiz" /></h2>
+  <section id="formations" class="wrap section">
+    <span class="kicker"><T en="Lighting training" fr="Formations lighting" /></span>
+    <h2><T en="Interactive courses, masterclasses and quizzes" fr="Cours interactifs, masterclass et quiz" /></h2>
+
+    <div id="cours" class="partie">
+    <h3 class="sous-titre"><T en="Interactive courses" fr="Cours interactifs" /></h3>
+    <p class="intro" data-lang="fr">Des cours qui tournent dans le navigateur, sur ordinateur comme sur téléphone, avec un moteur de rendu réel à manipuler à chaque étape.</p>
+    <p class="intro" data-lang="en" lang="en">Courses that run in the browser, on desktop and phone, with a real renderer to play with at every step.</p>
+    <div class="grid mc-grid">
+      {coursItems.map((c) => (
+        <article class="card mc cours">
+          {c.captures.length > 0 && (
+            <div class="vignette" data-fondu={c.captures.length > 1 ? '' : undefined}>
+              {c.captures.map((v, k) => k === 0 ? (
+                <img class="on" src={`${v}.webp`} srcset={`${v}-480.webp 480w, ${v}.webp 960w, ${v}-1600.webp 1600w`} sizes="(max-width: 760px) 100vw, 780px" width="960" height="540" alt="" decoding="async" />
+              ) : (
+                <img data-src={`${v}.webp`} data-srcset={`${v}-480.webp 480w, ${v}.webp 960w, ${v}-1600.webp 1600w`} sizes="(max-width: 760px) 100vw, 780px" width="960" height="540" alt="" decoding="async" />
+              ))}
+            </div>
+          )}
+          <div class="corps">
+            <h3><a class="ouvrir" href={c.href} target="_blank" rel="noopener">{c.name}</a></h3>
+            <p class="muted"><T en={c.en} fr={c.fr} /></p>
+            <ul class="tags">{c.topics.map((t) => <li>{t}</li>)}</ul>
+            <div class="foot">
+              <span class="url">{c.href.replace(/^https:\/\//, '').replace(/\/$/, '')} ↗</span>
+              {c.code && <a class="code" href={c.code} target="_blank" rel="noopener">Code ↗</a>}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+    </div>
+
+    <div id="masterclass" class="partie">
+    <h3 class="sous-titre"><T en="Masterclasses and their quizzes" fr="Les masterclass et leurs quiz" /></h3>
     <p class="intro" data-lang="fr">Les masterclass de rendu que j'ai données à l'ATI (Université Paris 8) entre 2017 et 2019, pour comprendre ce que fait le moteur de rendu et mieux le régler. Chacune se termine par un <strong>quiz</strong> corrigé à chaque réponse, directement dans le navigateur.</p>
     <p class="intro note" data-lang="fr">Supports en français, datés de cette époque : les principes restent valables, les interfaces et versions de moteurs ont évolué.</p>
     <p class="intro" data-lang="en" lang="en">The rendering masterclasses I taught at ATI (Université Paris 8) between 2017 and 2019, to understand what the renderer does and tune it better. Each one ends with a <strong>quiz</strong>, graded right in your browser.</p>
@@ -81,6 +121,7 @@ const sommaire = [
       ))}
     </div>
     <p class="credit-emily"><T en="Female heads in the slides and thumbnails: " fr="Têtes féminines des slides et des vignettes : " /><a href="https://vgl.ict.usc.edu/Data/DigitalEmily2/" target="_blank" rel="noopener">Digital Emily 2</a>, USC Institute for Creative Technologies · Digital Human League.</p>
+    </div>
   </section>
 
   <HdriSection />
@@ -136,6 +177,15 @@ const sommaire = [
 
 <style>
   .mc { position: relative; padding: 0; overflow: hidden; }
+  .partie { scroll-margin-top: 1rem; }
+  .partie + .partie { margin-top: clamp(40px, 6vw, 72px); }
+  .sous-titre { margin: clamp(18px, 3vw, 28px) 0 .6rem; font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 800; }
+  .cours { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .cours .vignette { aspect-ratio: 16 / 9; height: 100%; }
+  .cours .url { font: 700 .75rem/1 var(--f-mono); color: var(--or); letter-spacing: .06em; }
+  .cours .code { position: relative; z-index: 2; font: 700 .75rem/1 var(--f-mono); letter-spacing: .06em; color: var(--texte); text-decoration: none; }
+  .cours .code:hover { color: var(--or); }
+  @media (max-width: 760px) { .cours { grid-template-columns: 1fr; } .cours .vignette { height: auto; } }
   .mc:has(.ouvrir):hover { border-color: var(--or); transform: translateY(-2px); }
   .mc:has(.ouvrir:focus-visible) { outline: 2px solid var(--or); outline-offset: 2px; }
   .vignette { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }

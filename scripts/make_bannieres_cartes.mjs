@@ -1,16 +1,15 @@
-// Bannières de l'accueil pour Masterclass et Projets, lisibles sur téléphone. Rendu HTML imprimé en JPEG
+// Bannières de l'accueil pour Masterclass et HDRI, lisibles sur téléphone. Rendu HTML imprimé en JPEG
 // par Playwright, aux polices du site.
 // Masterclass : des cartes au dessin de la page Masterclass (image 16:9 en haut, numéro, titre, date, texte,
 // quiz). Ordinateur : les sept masterclass et une case de synthèse ; téléphone : quatre cartes par look.
-// Projets : une carte par projet (captures, titre, genre, adresse, texte), nettement séparées.
 // HDRI : les quatre panoramas bord à bord, nom et caractéristiques posés dessus (deux looks).
 // Usage : node scripts/make_bannieres_cartes.mjs
-// Sortie : src/assets/bannieres/{ressources,projets}[-2..-4] et hdri[-2]-{paysage,portrait,portrait-court}.jpg, en haute
+// Sortie : src/assets/bannieres/ressources[-2..-4] et hdri[-2]-{paysage,portrait,portrait-court}.jpg, en haute
 // définition (paysage 3840 x 2288 ; téléphone 1500 x 2440 et 1500 x 2070, le site choisit le format le plus proche
 // du cadre : mise en page en 2400 et 1200 px, rendue à l'échelle 1,6 et 1,25).
 // Bord à bord, comme les photos : aucune marge extérieure, coins droits, filet fin entre les cases.
 // Images sources en haute définition dans scripts/sources/ (vignettes : scripts/make_vignettes.py ;
-// projets : captures 1920 x 1080 des sites).
+// Ray tracing, Alpha Lyca et Antoine VIT : scripts/make_bannieres_captures.py).
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -137,54 +136,6 @@ h2 { margin: 0; font: 300 ${t}px/1.1 L; color: #F2ECD8; white-space: nowrap; }
   }).join('')}</div></body></html>`;
 };
 
-// Projets : une carte par projet, au même dessin que les masterclass (captures en haut, puis titre, genre,
-// adresse et texte de src/data/projects.ts). Les cartes sont séparées par un filet sombre plus large que le
-// reste, pour qu'un titre se lise avec SES captures et pas avec celles du projet voisin.
-//  ordinateur : quatre colonnes, Alpha Lyca, Ray tracing et Antoine VIT avec deux captures chacun, AM en colonne de texte
-//  téléphone  : Alpha Lyca, Ray tracing, Antoine VIT (une capture chacun) puis AM en bandeau
-const { projects } = await import(pathToFileURL(path.join(root, 'src/data/projects.ts')).href);
-const projet = (slug) => projects.find((x) => x.slug === slug);
-const carteProjet = (slug, dir, caps, pos = 'top') => {
-  const x = projet(slug);
-  return { pos, imgs: caps.map((n) => `scripts/sources/projets/${dir}/${n}.webp`), titre: x.name, genre: x.tag.fr, lien: new URL(x.href).hostname.replace(/^www\./, ''), texte: x.fr };
-};
-const AL = (...caps) => carteProjet('alphalyca', 'alphalyca', caps);
-const AV = (...caps) => carteProjet('antoine-vit', 'antoine-vit', caps);
-// Ray tracing : captures cadrées au centre, où se trouve le rendu (le haut n'est que la barre de titre).
-const RT = (...caps) => carteProjet('raytracing', 'raytracing', caps, 'center');
-// Quatre looks : numéros des captures de chaque projet (la première sert aussi à la version téléphone).
-const looksProjets = [
-  [AL(1, 6), RT(1, 2), AV(3, 1)],
-  [AL(3, 2), RT(2, 3), AV(2, 3)],
-  [AL(2, 5), RT(3, 1), AV(1, 3)],
-  [AL(4, 1), RT(1, 4), AV(3, 2)],
-];
-const ECART = (W) => (W > 1500 ? 36 : 52); // filet entre deux projets (px de mise en page)
-const pageProjets = (cartes, large, W, H, t) => `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face { font-family: L; font-weight: 300; src: url(${url('public/fonts/lato-latin-300.woff2')}); }
-@font-face { font-family: L; font-weight: 700; src: url(${url('public/fonts/lato-latin-700.woff2')}); }
-@font-face { font-family: O; font-weight: 400; src: url(${url('public/fonts/oxygen-latin-400.woff2')}); }
-html, body { margin: 0; width: ${W}px; height: ${H}px; background: ${FILET_MC}; }
-.g { box-sizing: border-box; width: ${W}px; height: ${H}px; display: grid; gap: ${ECART(W)}px; ${large ? 'grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .62fr); grid-template-rows: minmax(0, 1fr);' : 'grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.45fr) minmax(0, 1.45fr) minmax(0, 1.45fr) minmax(0, .62fr);'} }
-.c { display: flex; flex-direction: column; overflow: hidden; background: #151A30; min-height: 0; box-sizing: border-box; border: 3px solid #2C3358; }
-.v { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3px; background: #2C3358; }
-.v img { display: block; flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: top; }
-.b { padding: ${t * 0.42}px ${bord(W, t)}px ${bord(W, t) * 0.8}px; border-top: 3px solid #2C3358; }
-h2 { margin: 0; font: 300 ${t}px/1.1 L; color: #F2ECD8; }
-.l { display: flex; flex-wrap: wrap; row-gap: ${t * 0.2}px; align-items: center; gap: ${t * 0.3}px; margin-top: ${t * 0.26}px; font: 700 ${t * 0.31}px/1 L; letter-spacing: .08em; text-transform: uppercase; }
-.a { color: #7B7FA0; }
-.q { padding: ${t * 0.13}px ${t * 0.27}px; border: 2px solid #F2C94C; border-radius: 999px; color: #F2C94C; white-space: nowrap; }
-.x { margin: ${t * 0.36}px 0 0; font: 400 ${t * 0.42}px/1.45 O; color: #A9ACC8; }
-.b .x { min-height: 4.35em; } /* trois lignes : les deux cartes gardent la même hauteur de texte */
-.s { justify-content: center; padding: ${large ? bord(W, t) * 1.1 : 0}px ${bord(W, t)}px; box-sizing: border-box; }
-.s i { font: 300 ${t * (large ? 2.6 : 1.5)}px/1 L; font-style: normal; color: #F2C94C; }
-.s .l { margin-top: ${large ? t * 0.5 : t * 0.22}px; }
-${large ? '' : `.s { flex-direction: row; align-items: center; justify-content: flex-start; gap: ${t * 0.5}px; } .s div { min-width: 0; } .s b { display: block; font: 300 ${t * 0.56}px/1.2 L; color: #F2ECD8; }`}
-</style></head><body><div class="g">${cartes.map((c) => `<div class="c"><div class="v">${c.imgs.slice(0, large ? 2 : 1).map((i) => `<img src="${url(i)}" style="object-position: ${c.pos}">`).join('')}</div><div class="b"><h2>${c.titre}</h2><div class="l"><span class="q">${c.genre}</span><span class="a">${c.lien}</span></div>${large ? `<p class="x">${c.texte}</p>` : ''}</div></div>`).join('')}
-${large
-  ? `<div class="c s"><i>${projet('am').name}</i><div class="l"><span class="q">${projet('am').tag.fr}</span></div><p class="x">${projet('am').fr}</p></div>`
-  : `<div class="c s"><i>${projet('am').name}</i><div><b>Gestionnaire d'assets USD versionnés</b><div class="l"><span class="q">${projet('am').tag.fr}</span><span class="a">Python</span></div></div></div>`}</div></body></html>`;
-
 const b = await chromium.launch();
 // Une page par format : mise en page identique, rendue plus finement (deviceScaleFactor).
 const pages = { paysage: await b.newPage({ deviceScaleFactor: 1.6 }), portrait: await b.newPage({ deviceScaleFactor: 1.25 }) };
@@ -206,21 +157,6 @@ for (let k = 0; k < LOOKS; k++) {
   await rendreRessources(`${nom('ressources', k)}-paysage`, 4, 2400, 1430, 60, looksRessources[k], { mode: 'grille', tags: false });
   await rendreRessources(`${nom('ressources', k)}-portrait`, 2, 1200, HAUT, 54, quatre, { mode: 'duo', tags: false, synthese: false, fx: 0.64, fd: 0.42, lignes: 4, marge: 40 });
   await rendreRessources(`${nom('ressources', k)}-portrait-court`, 2, 1200, COURT, 54, quatre, { mode: 'duo', tags: false, synthese: false, fx: 0.56, fd: 0.42, lignes: 3, marge: 40 });
-}
-const rendreProjets = async (nom, cartes, large, W, H, t) => {
-  const p = page(nom);
-  await p.setViewportSize({ width: W, height: H });
-  const tmp = path.join(os.tmpdir(), `banniere-${nom}.html`);
-  fs.writeFileSync(tmp, pageProjets(cartes, large, W, H, t));
-  await p.goto(pathToFileURL(tmp).href, { waitUntil: 'load' });
-  await p.evaluate(() => document.fonts.ready);
-  await p.screenshot({ path: `src/assets/bannieres/${nom}.jpg`, type: 'jpeg', quality: 90 });
-  console.log(`src/assets/bannieres/${nom}.jpg`);
-};
-for (let k = 0; k < LOOKS; k++) {
-  await rendreProjets(`${nom('projets', k)}-paysage`, looksProjets[k], true, 2400, 1430, 62);
-  await rendreProjets(`${nom('projets', k)}-portrait`, looksProjets[k], false, 1200, HAUT, 68); // titres réduits : quatre cartes depuis Ray tracing
-  await rendreProjets(`${nom('projets', k)}-portrait-court`, looksProjets[k], false, 1200, COURT, 62);
 }
 const rendreHdri = async (nom, cols, W, H, t, cartes, bref) => {
   const p = page(nom);

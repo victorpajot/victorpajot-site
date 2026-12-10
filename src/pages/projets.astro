@@ -14,19 +14,17 @@ const captures = (slug: string) => {
   return out;
 };
 ---
-<Base title="Projets" section="projets" description="Projets personnels de Victor Pajot : Alpha Lyca (jeu sur l'histoire des sciences), Ray tracing (Ray Tracing in One Weekend de Peter Shirley en application web), le site du peintre Antoine VIT et AM, gestionnaire d'assets USD versionnés en Python.">
+<Base title="Projets" section="projets" description="Projets personnels de Victor Pajot : Alpha Lyca (jeu sur l'histoire des sciences) et le site du peintre Antoine VIT.">
   <PageHead kicker={{ en: 'Personal projects', fr: 'Projets personnels' }} title={{ en: 'After hours', fr: 'Hors studio' }}>
-    <p data-lang="fr">Ce que je construis à côté : un jeu, des sites, une application web, des outils de pipeline.</p>
-    <p data-lang="en" lang="en">What I build on the side: a game, websites, a web app, pipeline tools.</p>
+    <p data-lang="fr">Ce que je construis à côté : un jeu et un site.</p>
+    <p data-lang="en" lang="en">What I build on the side: a game and a website.</p>
   </PageHead>
   <section class="wrap section">
     <div class="grid projects">
       {projects.map((p) => {
-        // Un seul lien : toute la carte est le lien. Avec `code` : la carte reste un article, le titre porte le lien
-        // principal (étendu à toute la carte) et le lien vers le code passe au-dessus.
-        const Tag = p.href && !p.code ? 'a' : 'article';
+        const Tag = p.href ? 'a' : 'article';
         return (
-          <Tag class:list={['card', 'project', { soon: !p.href, double: p.code }]} href={Tag === 'a' ? p.href : undefined} target={Tag === 'a' ? '_blank' : undefined} rel={Tag === 'a' ? 'noopener' : undefined}>
+          <Tag id={p.slug} class:list={['card', 'project', { soon: !p.href }]} href={p.href} target={p.href ? '_blank' : undefined} rel={p.href ? 'noopener' : undefined}>
             {captures(p.slug).length > 0 && (
               <span class="vignette" data-fondu>
                 {captures(p.slug).map((v, k) => k === 0 ? (
@@ -37,14 +35,9 @@ const captures = (slug: string) => {
               </span>
             )}
             <span class="kicker"><T {...p.tag} /></span>
-            <h2>{p.code ? <a class="etendu" href={p.href} target="_blank" rel="noopener">{p.name}</a> : p.name}</h2>
+            <h2>{p.name}</h2>
             <p class="muted"><T en={p.en} fr={p.fr} /></p>
-            {p.href && (
-              <span class="url">
-                {p.href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')} ↗
-                {p.code && <a class="code" href={p.code} target="_blank" rel="noopener">Code ↗</a>}
-              </span>
-            )}
+            {p.href && <span class="url">{p.href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')} ↗</span>}
           </Tag>
         );
       })}
@@ -86,12 +79,6 @@ const captures = (slug: string) => {
   .vignette img.on { opacity: 1; }
   .project:hover .vignette img { transform: scale(1.03); }
   .project { overflow: hidden; }
-  .double { position: relative; }
-  .double:hover { border-color: var(--or); transform: translateY(-2px); }
-  .etendu { color: inherit; text-decoration: none; }
-  .etendu::after { content: ''; position: absolute; inset: 0; z-index: 1; }
-  .code { position: relative; z-index: 2; margin-left: 1.4rem; color: var(--texte); text-decoration: none; }
-  .code:hover { color: var(--or); }
   .soon { border-style: dashed; }
   .soon:hover { transform: none; }
 </style>
