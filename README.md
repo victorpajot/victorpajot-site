@@ -27,6 +27,7 @@ Site personnel de Victor Pajot, superviseur lighting. Site statique généré av
 | Quiz d'une masterclass | `src/data/quiz/<slug>.json` (questions, options, index des bonnes réponses `ok`, réponses attendues `ans`, questions ouvertes `reflexion`) ; images dans `public/quiz/<slug>/` |
 | publier le PDF d'une masterclass                 | `public/files/masterclass/<slug>.pdf` ; plus proposé sur le site (il perd les animations), sauf en secours pour un navigateur sans JavaScript |
 | rubrique Ressources (`/ressources/` : sommaire, masterclass, HDRI, liens) | `src/pages/ressources/index.astro` ; les lecteurs de masterclass restent sous `/masterclass/<slug>/` ; anciennes adresses dans `public/_redirects` |
+| page des masterclass (`/masterclass/`), présentées une par une | `src/pages/masterclass/index.astro` ; on y arrive par l'image 3D de la page Ressources et par la bannière de l'accueil |
 | ajouter un site recommandé (page Ressources)      | `src/data/links.ts`                             |
 | HDRI de la page Ressources (EXR, aperçus, visionneuse 3D) | noms et lieux dans `src/data/hdri.ts`, puis `python3 scripts/make_hdri.py <dossier des EXR>` (copie les EXR dans `public/files/hdri/`, aperçus dans `public/hdri/`) ; visionneuse : `src/scripts/hdri-viewer.ts` (three.js servi par le site, chargé au clic) |
 | ajouter / modifier un projet                     | `src/data/projects.ts` (sans `href` : pas de lien) ; captures dans `public/projets/<slug>/` |

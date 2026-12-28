@@ -53,10 +53,4 @@ export const masterclasses: Masterclass[] = [
     en: 'Rendering hair and fur: grooming, sampling and shading.',
     topics: ['Grooming', 'Guides', 'Sampling', 'Hair shading'],
   },
-  {
-    slug: 'layering', title: 'Layering', date: { en: 'September 2018', fr: 'Septembre 2018' },
-    fr: 'Découper une scène en layers, deep, AOV et Light Path Expressions.',
-    en: 'Splitting a scene into layers, deep data, AOVs and Light Path Expressions.',
-    topics: ['Layers', 'Deep', 'AOV', 'LPE'],
-  },
 ];

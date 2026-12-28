@@ -1,0 +1,93 @@
+---
+// Toutes les masterclass, présentées une par une (textes : src/data/masterclass.ts). On y arrive depuis
+// l'image 3D de la page Ressources et depuis la bannière de l'accueil.
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import T from '@/components/T.astro';
+import { masterclasses } from '@/data/masterclass';
+
+const quizzes = import.meta.glob<{ default: { questions: unknown[] } }>('/src/data/quiz/*.json', { eager: true });
+const decks = import.meta.glob<{ default: { slides: unknown[] } }>('/src/data/slides/*.json', { eager: true });
+
+const items = masterclasses.map((m) => {
+  // Lecteur de slides : présent si scripts/make_masterclass.py a produit src/data/slides/<slug>.json.
+  const slides = decks[`/src/data/slides/${m.slug}.json`]?.default.slides.length ?? 0;
+  // Vignettes : scripts/make_vignettes.py (cadrages dans src/data/vignettes.json).
+  const vignettes: string[] = [];
+  for (let n = 1; fs.existsSync(path.resolve(`public/masterclass/${m.slug}/vignette-${n}.webp`)); n++) vignettes.push(`/masterclass/${m.slug}/vignette-${n}`);
+  return { ...m, slides, vignettes, quiz: quizzes[`/src/data/quiz/${m.slug}.json`]?.default.questions.length ?? 0 };
+});
+---
+<Base title="Masterclass" section="ressources" description="Les masterclass de rendu données par Victor Pajot à l'Université Paris 8 (ATI) entre 2017 et 2019 : sampling, global illumination, color management, sources lumineuses, shading, volumetrics et hair, avec slides animées et quiz corrigés.">
+  <div class="wrap"><a class="retour" href="/ressources/#masterclass">← <T en="Resources" fr="Ressources" /></a></div>
+  <PageHead kicker={{ en: 'ATI · 2017 – 2019', fr: 'ATI · 2017 – 2019' }} title={{ en: 'Masterclasses & quizzes', fr: 'Masterclass & quiz' }}>
+    <p data-lang="fr">Les masterclass de rendu que j'ai données à l'Université Paris 8 (ATI) entre 2017 et 2019, pour comprendre ce que fait le moteur de rendu et mieux le régler. Chacune se termine par un quiz corrigé à chaque réponse.</p>
+    <p data-lang="en" lang="en">The rendering masterclasses I taught at Université Paris 8 (ATI) between 2017 and 2019, to understand what the renderer does and tune it better. Each one ends with a quiz, graded answer by answer.</p>
+    <p class="note" data-lang="fr">Supports en français, datés de cette époque : les principes restent valables, les interfaces et versions de moteurs ont évolué.</p>
+    <p class="note" data-lang="en" lang="en">Slides in French, dating from that time: the principles still hold, interfaces and renderer versions have moved on.</p>
+  </PageHead>
+
+  <section class="wrap liste">
+    {items.map((m, i) => (
+      <article id={m.slug} class:list={['card', 'mc', { sans: !m.slides }]}>
+        {m.vignettes.length > 0 && (
+          <div class="vignette" data-fondu={m.vignettes.length > 1 ? '' : undefined}>
+            {m.vignettes.map((v, k) => k === 0 ? (
+              <img class="on" src={`${v}.webp`} srcset={`${v}-480.webp 480w, ${v}.webp 960w`} sizes="(max-width: 760px) 100vw, 600px" width="960" height="540" alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+            ) : (
+              <img data-src={`${v}.webp`} data-srcset={`${v}-480.webp 480w, ${v}.webp 960w`} sizes="(max-width: 760px) 100vw, 600px" width="960" height="540" alt="" decoding="async" />
+            ))}
+          </div>
+        )}
+        <div class="corps">
+          <p class="date"><span class="num">{String(i + 1).padStart(2, '0')}</span> <T {...m.date} /></p>
+          <h2>{m.slides ? <a class="ouvrir" href={`/masterclass/${m.slug}/`}>{m.title}</a> : m.title}</h2>
+          <p class="muted"><T en={m.en} fr={m.fr} /></p>
+          <ul class="tags">{m.topics.map((t) => <li>{t}</li>)}</ul>
+          <div class="foot">
+            {m.slides > 0 && <span class="bouton"><T en={`Open the ${m.slides} slides →`} fr={`Ouvrir les ${m.slides} slides →`} /></span>}
+            {m.quiz > 0 && <a class="badge-quiz" href={`/masterclass/${m.slug}/#quiz`}>Quiz · {m.quiz} questions</a>}
+            {!m.slides && <span class="soon"><T en="Coming soon" fr="Bientôt disponible" /></span>}
+          </div>
+        </div>
+      </article>
+    ))}
+    <p class="credit-emily"><T en="Female heads in the slides and thumbnails: " fr="Têtes féminines des slides et des vignettes : " /><a href="https://vgl.ict.usc.edu/Data/DigitalEmily2/" target="_blank" rel="noopener">Digital Emily 2</a>, USC Institute for Creative Technologies · Digital Human League.</p>
+  </section>
+</Base>
+
+<script>
+  import '@/scripts/fondu';
+</script>
+
+<style>
+  .retour { display: inline-block; margin-top: 1.2rem; font: 700 .85rem/1.5 var(--f-mono); color: var(--sourd); text-decoration: none; }
+  .retour:hover { color: var(--or); }
+  .note { margin-top: .8rem !important; font-size: .9rem; color: var(--pale); }
+  .liste { display: grid; gap: clamp(18px, 2.6vw, 28px); padding-block: clamp(28px, 4vw, 48px) clamp(48px, 7vw, 88px); }
+  .mc { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); padding: 0; overflow: hidden; scroll-margin-top: 1rem; }
+  .mc.sans { grid-template-columns: minmax(0, 1fr); border-style: dashed; }
+  .mc:has(.ouvrir):hover { border-color: var(--or); }
+  .mc:has(.ouvrir:focus-visible) { outline: 2px solid var(--or); outline-offset: 2px; }
+  .vignette { position: relative; min-height: 100%; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+  .vignette img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease, transform .5s ease; }
+  .vignette img.on { opacity: 1; }
+  .mc:hover .vignette img { transform: scale(1.03); }
+  .corps { display: flex; flex-direction: column; padding: clamp(20px, 2.6vw, 30px); }
+  .date { margin: 0 0 .6rem; font: 700 .75rem/1.4 var(--f-mono); color: var(--pale); letter-spacing: .08em; }
+  .num { margin-right: .6em; color: var(--or); letter-spacing: .15em; }
+  .corps h2 { margin-bottom: .8rem; }
+  .corps .muted { margin: 0; }
+  .ouvrir { color: inherit; text-decoration: none; outline: none; }
+  .ouvrir::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+  .foot { margin-top: auto; padding-top: 1.6rem; display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1rem; }
+  .bouton { padding: .65em 1.1em; border-radius: .7em; background: var(--or); color: var(--encre); font: 700 .95rem/1.2 var(--f-mono); }
+  .badge-quiz { position: relative; z-index: 2; padding: .5rem .8rem; border-radius: 999px; border: 1px solid var(--or); color: var(--or); font: 700 .75rem/1 var(--f-mono); letter-spacing: .06em; text-decoration: none; }
+  .badge-quiz:hover { background: var(--or); color: var(--encre); }
+  .soon { font: 700 .75rem/1 var(--f-mono); color: var(--pale); letter-spacing: .06em; }
+  .credit-emily { margin: .4rem 0 0; font-size: .82rem; color: var(--pale); }
+  .credit-emily a { color: var(--ciel); }
+  @media (max-width: 760px) { .mc { grid-template-columns: minmax(0, 1fr); } .vignette { min-height: 0; } }
+</style>

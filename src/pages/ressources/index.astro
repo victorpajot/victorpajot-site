@@ -3,26 +3,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Base from '@/layouts/Base.astro';
 import PageHead from '@/components/PageHead.astro';
+import { getImage } from 'astro:assets';
 import T from '@/components/T.astro';
 import HdriSection from '@/components/HdriSection.astro';
 import { masterclasses } from '@/data/masterclass';
 import { hdris } from '@/data/hdri';
 import { links } from '@/data/links';
 import { cours } from '@/data/cours';
+import { media } from '@/lib/media';
 
 const quizzes = import.meta.glob<{ default: { questions: unknown[] } }>('/src/data/quiz/*.json', { eager: true });
 
-// Les cartes mènent au lecteur de slides (le PDF n'est plus proposé : il perd les animations).
-const items = masterclasses.map((m) => {
-  // Lecteur de slides : présent si scripts/make_masterclass.py a produit src/data/slides/<slug>.json.
-  const lecteur = fs.existsSync(path.resolve(`src/data/slides/${m.slug}.json`)) ? `/masterclass/${m.slug}/` : null;
-  // Vignette : scripts/make_vignettes.py (cadrages dans src/data/vignettes.json).
-  const vignettes: string[] = [];
-  for (let n = 1; fs.existsSync(path.resolve(`public/masterclass/${m.slug}/vignette-${n}.webp`)); n++) vignettes.push(`/masterclass/${m.slug}/vignette-${n}`);
-  const quiz = quizzes[`/src/data/quiz/${m.slug}.json`]?.default.questions.length ?? 0;
-  return { ...m, lecteur, vignettes, quiz };
-});
-const questions = items.reduce((n, m) => n + m.quiz, 0);
+// Masterclass : une seule image ici, le détail est sur /masterclass/ (choix de Victor, 2026-12-28).
+const publiees = masterclasses.filter((m) => fs.existsSync(path.resolve(`src/data/slides/${m.slug}.json`)));
+const questions = publiees.reduce((n, m) => n + (quizzes[`/src/data/quiz/${m.slug}.json`]?.default.questions.length ?? 0), 0);
+const titres3d = await Promise.all(['masterclass', 'masterclass-2'].map((n) => getImage({ src: media(`bannieres/${n}-paysage.jpg`)!, widths: [640, 960, 1440, 2240], format: 'webp' })));
 // Cours interactifs : captures en fondu (public/cours/<slug>/N.webp).
 const coursItems = cours.map((c) => {
   const captures: string[] = [];
@@ -31,7 +26,7 @@ const coursItems = cours.map((c) => {
 });
 // Sommaire en haut de page : une entrée par partie (ancre, nom, contenu).
 const sommaire = [
-  { href: '#formations', en: 'Lighting training', fr: 'Formations lighting', den: `${cours.length} interactive courses · ${items.length} masterclasses · ${questions} quiz questions`, dfr: `${cours.length} cours interactifs · ${items.length} masterclass · ${questions} questions de quiz` },
+  { href: '#formations', en: 'Lighting training', fr: 'Formations lighting', den: `${cours.length} interactive courses · ${publiees.length} masterclasses · ${questions} quiz questions`, dfr: `${cours.length} cours interactifs · ${publiees.length} masterclass · ${questions} questions de quiz` },
   { href: '#hdri', en: 'HDRIs', fr: 'HDRI', den: `${hdris.length} EXR files · CC0`, dfr: `${hdris.length} fichiers EXR · CC0` },
   { href: '#liens', en: 'Links', fr: 'Liens', den: `${links.length} recommended sites`, dfr: `${links.length} sites recommandés` },
 ];
@@ -90,38 +85,22 @@ const sommaire = [
 
     <div id="masterclass" class="partie">
     <h3 class="sous-titre"><T en="Masterclasses and their quizzes" fr="Les masterclass et leurs quiz" /></h3>
-    <p class="intro" data-lang="fr">Les masterclass de rendu que j'ai données à l'ATI (Université Paris 8) entre 2017 et 2019, pour comprendre ce que fait le moteur de rendu et mieux le régler. Chacune se termine par un <strong>quiz</strong> corrigé à chaque réponse, directement dans le navigateur.</p>
-    <p class="intro note" data-lang="fr">Supports en français, datés de cette époque : les principes restent valables, les interfaces et versions de moteurs ont évolué.</p>
-    <p class="intro" data-lang="en" lang="en">The rendering masterclasses I taught at ATI (Université Paris 8) between 2017 and 2019, to understand what the renderer does and tune it better. Each one ends with a <strong>quiz</strong>, graded right in your browser.</p>
-    <p class="intro note" data-lang="en" lang="en">Slides in French, dating from that time: the principles still hold, interfaces and renderer versions have moved on.</p>
-    <div class="grid mc-grid">
-      {items.map((m, i) => (
-        <article class="card mc">
-          {m.vignettes.length > 0 && (
-            <div class="vignette" data-fondu={m.vignettes.length > 1 ? '' : undefined}>
-              {m.vignettes.map((v, k) => k === 0 ? (
-                <img class="on" src={`${v}.webp`} srcset={`${v}-480.webp 480w, ${v}.webp 960w`} sizes="(max-width: 760px) 100vw, 380px" width="960" height="540" alt="" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
-              ) : (
-                <img data-src={`${v}.webp`} data-srcset={`${v}-480.webp 480w, ${v}.webp 960w`} sizes="(max-width: 760px) 100vw, 380px" width="960" height="540" alt="" decoding="async" />
-              ))}
-              <span class="num">{String(i + 1).padStart(2, '0')}</span>
-            </div>
-          )}
-          <div class="corps">
-            <h3>{m.lecteur ? <a class="ouvrir" href={m.lecteur}>{m.title}</a> : m.title}</h3>
-            <p class="date"><T {...m.date} /></p>
-            <p class="muted"><T en={m.en} fr={m.fr} /></p>
-            <ul class="tags">{m.topics.map((t) => <li>{t}</li>)}</ul>
-            <div class="foot">
-              {m.quiz > 0 && <span class="badge-quiz">Quiz · {m.quiz} questions</span>}
-              {!m.lecteur && <span class="soon"><T en="Coming soon" fr="Bientôt disponible" /></span>}
-              {m.lecteur && <span class="go" aria-hidden="true">→</span>}
-            </div>
-          </div>
-        </article>
-      ))}
-    </div>
-    <p class="credit-emily"><T en="Female heads in the slides and thumbnails: " fr="Têtes féminines des slides et des vignettes : " /><a href="https://vgl.ict.usc.edu/Data/DigitalEmily2/" target="_blank" rel="noopener">Digital Emily 2</a>, USC Institute for Creative Technologies · Digital Human League.</p>
+    <a class="card ensemble" href="/masterclass/">
+      <span class="vignette" data-fondu>
+        {titres3d.map((t, k) => k === 0 ? (
+          <img class="on" src={t.src} srcset={t.srcSet.attribute} sizes="(max-width: 1120px) 100vw, 1080px" width="3840" height="2288" alt="Masterclass ATI 2017 – 2019" decoding="async" />
+        ) : (
+          <img data-src={t.src} data-srcset={t.srcSet.attribute} sizes="(max-width: 1120px) 100vw, 1080px" width="3840" height="2288" alt="" decoding="async" />
+        ))}
+      </span>
+      <span class="bas">
+        <span class="mots">
+          <span class="phrase"><T en="The masterclasses I taught at Université Paris 8 (ATI)." fr="Les masterclass que j'ai données à l'Université Paris 8 (ATI)." /></span>
+          <span class="repere"><T en={`${publiees.length} masterclasses · ${questions} questions`} fr={`${publiees.length} masterclass · ${questions} questions`} /></span>
+        </span>
+        <span class="bouton"><T en="See the masterclasses →" fr="Voir les masterclass →" /></span>
+      </span>
+    </a>
     </div>
   </section>
 
@@ -146,34 +125,7 @@ const sommaire = [
 </Base>
 
 <script>
-  // Fondu entre les vignettes d'une tuile, toutes les 3 s, décalé d'une tuile à l'autre.
-  // Images suivantes chargées après la page, seulement quand la tuile est visible.
-  // Rien ne bouge si l'utilisateur a demandé moins d'animations.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const tuiles = [...document.querySelectorAll<HTMLElement>('[data-fondu]')];
-    const visibles = new Set<HTMLElement>();
-    const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? visibles.add(e.target as HTMLElement) : visibles.delete(e.target as HTMLElement))));
-    const demarrer = () => {
-      tuiles.forEach((t, n) => {
-        for (const img of t.querySelectorAll<HTMLImageElement>('img[data-src]')) {
-          img.srcset = img.dataset.srcset!;
-          img.src = img.dataset.src!;
-          img.removeAttribute('data-src');
-        }
-        io.observe(t);
-        setTimeout(() => setInterval(() => {
-          if (!visibles.has(t) || document.hidden) return;
-          const imgs = [...t.querySelectorAll<HTMLImageElement>('img')];
-          const k = imgs.findIndex((x) => x.classList.contains('on'));
-          const suiv = imgs[(k + 1) % imgs.length];
-          if (!suiv.complete) return;
-          imgs[k].classList.remove('on');
-          suiv.classList.add('on');
-        }, 3000), (n % 3) * 1000);
-      });
-    };
-    if (document.readyState === 'complete') demarrer(); else addEventListener('load', demarrer, { once: true });
-  }
+  import '@/scripts/fondu';
 </script>
 
 <style>
@@ -190,16 +142,12 @@ const sommaire = [
   .vignette img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease, transform .5s ease; }
   .vignette img.on { opacity: 1; }
   .mc:hover .vignette img { transform: scale(1.04); }
-  .vignette .num { position: absolute; left: 12px; top: 10px; padding: 3px 7px; border-radius: 4px; background: rgba(0, 0, 0, .6); }
   .corps { display: flex; flex-direction: column; flex: 1; padding: 20px 22px 22px; }
   .mc h3 { font-size: 2rem; font-weight: 800; margin-bottom: .1rem; }
   .ouvrir { color: inherit; text-decoration: none; outline: none; }
   .ouvrir::after { content: ''; position: absolute; inset: 0; z-index: 1; }
   .num { font: 700 .7rem/1 var(--f-mono); color: var(--or); letter-spacing: .15em; }
   .foot { margin-top: auto; padding-top: 1.4rem; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
-  .badge-quiz { padding: .3rem .65rem; border-radius: 999px; border: 1px solid var(--or); color: var(--or); font: 700 .7rem/1 var(--f-mono); letter-spacing: .06em; }
-  .go { margin-left: auto; font: 700 1.2rem/1 var(--f-display); color: var(--or); transition: transform .3s; }
-  .mc:hover .go { transform: translateX(4px); }
   .sommaire { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-top: clamp(12px, 3vw, 28px); }
   .sommaire a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1rem; align-items: center; padding: 18px 20px; border: 1px solid var(--trait); border-radius: var(--r); background: var(--encre-2); color: var(--texte); text-decoration: none; transition: transform .15s ease, border-color .15s ease; }
   .sommaire a:hover { border-color: var(--or); transform: translateY(-2px); }
@@ -209,15 +157,19 @@ const sommaire = [
   .sommaire .fl { grid-column: 2; grid-row: 1 / span 3; font: 700 1.2rem/1 var(--f-display); color: var(--or); transition: transform .3s; }
   .sommaire a:hover .fl { transform: translateY(4px); }
   @media (max-width: 760px) { .sommaire { grid-template-columns: 1fr; gap: 10px; } }
+  .ensemble { margin-top: 1.6rem; padding: 0; overflow: hidden; }
+  .ensemble .vignette { display: block; aspect-ratio: 2.1; }
+  .ensemble .vignette img { object-position: 50% 42%; }
+  .ensemble:hover .vignette img { transform: scale(1.02); }
+  .bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem 2rem; padding: 22px 24px 24px; }
+  .bas .mots { display: grid; gap: .5rem; }
+  .bas .phrase { font: 700 clamp(18px, 2.2vw, 24px)/1.35 var(--f-display); }
+  .bas .repere { font: 700 .78rem/1.4 var(--f-mono); letter-spacing: .06em; color: var(--or); }
+  .bas .bouton { padding: .7em 1.25em; border-radius: .7em; background: var(--or); color: var(--encre); font: 700 1rem/1.2 var(--f-mono); }
   .intro { max-width: 760px; margin: 1rem 0 0; color: var(--sourd); }
-  .intro.note { font-size: .9rem; color: var(--pale); }
   .mc-grid { margin-top: 2rem; }
   .date { font: 700 .72rem/1 var(--f-mono); color: var(--pale); letter-spacing: .08em; margin-bottom: 1rem; }
-  .foot { margin-top: auto; padding-top: 1.4rem; }
-  .soon { font: 700 .7rem/1 var(--f-mono); color: var(--pale); letter-spacing: .06em; }
 
-  .credit-emily { margin-top: 1.4rem; font-size: .82rem; color: var(--pale); }
-  .credit-emily a { color: var(--ciel); }
   .links { border-top: 1px solid var(--trait); }
   .link-list { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 1px solid var(--trait); }
   .link-list li { border-bottom: 1px solid var(--trait); }
