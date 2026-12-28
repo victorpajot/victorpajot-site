@@ -1,10 +1,10 @@
-"""Bannières et vignettes des trois cours interactifs (USD, IA, Ray tracing).
-Usage : python3 scripts/make_bannieres_cours.py <dossier des rendus> [ia]
+"""Bannières et vignettes des trois cours interactifs (USD, IA, Ray tracing), et bannière Masterclass.
+Usage : python3 scripts/make_bannieres_cours.py <dossier des rendus> [cours | ia | masterclass]
 Rendus attendus : ceux de scripts/cours/usd.py (PNG) et scripts/cours/raytracing.mjs (PPM). Les images
 de l'IA sont dessinées ici, dans le style de l'accueil de ia.victorpajot.com (visual-ia, tools/home-images) ;
-avec « ia » en second argument, seules celles-là sont refaites.
+« ia » ne refait que celles-là. « masterclass » : rendus de scripts/cours/masterclass.py, où le titre est modélisé.
 Sortie : src/assets/bannieres/<cours>[-2]-{paysage,portrait,portrait-court}.jpg et public/cours/<cours>/N*.webp.
-Aucun texte dans les images : titre, phrase et bouton sont posés par Banniere.astro (champ `texte` de
+Aucun texte dans les images des cours : titre, phrase et bouton sont posés par Banniere.astro (champ `texte` de
 src/data/bannieres.ts), à gauche en paysage, en haut sur téléphone. Le sujet reste donc à droite ou en bas."""
 import sys
 from pathlib import Path
@@ -103,16 +103,25 @@ def vignette(nom, im):
         im.resize((l, l * 9 // 16), Image.LANCZOS).save(d / f'{n}{suffixe}.webp', quality=86, method=6)
 
 
+def masterclass(dossier):
+    for nom in ('masterclass', 'masterclass-2'):
+        yield nom, *(Image.open(dossier / f'{nom}-{f}.png').convert('RGB') for f in ('paysage', 'portrait'))
+
+
 def main():
-    dossier = Path(sys.argv[1])
-    for nom, paysage, haut in (*ia(), *(() if sys.argv[2:] == ['ia'] else rendus(dossier))):
+    dossier, choix = Path(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else 'cours'
+    images = {'cours': lambda: (*ia(), *rendus(dossier)), 'ia': ia, 'masterclass': lambda: masterclass(dossier)}[choix]
+    for nom, paysage, haut in images():
         paysage, haut = (im if im.size == t else ImageOps.fit(im, t, Image.LANCZOS) for im, t in ((paysage, PAYSAGE), (haut, HAUT)))
-        court = haut.crop((0, HAUT[1] - COURT[1], *HAUT))  # le bas de l'image, où se trouve le sujet
+        # Format court : le bas de l'image, où se trouve le sujet ; pour Masterclass, le titre 3D est plus haut.
+        y = 130 if choix == 'masterclass' else HAUT[1] - COURT[1]
+        court = haut.crop((0, y, COURT[0], y + COURT[1]))
         for suffixe, im in (('paysage', paysage), ('portrait', haut), ('portrait-court', court)):
             dst = OUT / f'{nom}-{suffixe}.jpg'
             im.save(dst, quality=88, optimize=True, progressive=True)
             print(dst.relative_to(ROOT), im.size)
-        vignette(nom, paysage)
+        if choix != 'masterclass':
+            vignette(nom, paysage)
 
 
 main()

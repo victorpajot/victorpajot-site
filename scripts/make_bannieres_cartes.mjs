@@ -1,3 +1,4 @@
+// (Masterclass : plus utilisé depuis le 2026-12-28, voir scripts/cours/masterclass.py ; gardé pour y revenir.)
 // Bannières de l'accueil pour Masterclass et HDRI, lisibles sur téléphone. Rendu HTML imprimé en JPEG
 // par Playwright, aux polices du site.
 // Masterclass : des cartes au dessin de la page Masterclass (image 16:9 en haut, numéro, titre, date, texte,

@@ -14,14 +14,15 @@
 //          la toute première image à l'ouverture du site est tirée au hasard elle aussi.
 //          Les scripts scripts/make_bannieres.py, make_bannieres_cartes.mjs, make_bannieres_captures.py et make_bannieres_cours.py refont les fichiers.
 //  texte     titre, phrase, repère et bouton posés sur l'image (à gauche ; en haut sur téléphone) : l'image doit
-//            laisser cette place libre (scripts/make_bannieres_cours.py)
+//            laisser cette place libre (scripts/make_bannieres_cours.py). Sans `titre` (Masterclass : il est
+//            modélisé dans l'image), le reste se place en bas, au centre
 //  page      rubrique du site à laquelle se rattache une adresse externe (évite de la proposer dans
 //            « À découvrir aussi » sur cette même page)
 //  sansTelephone  versions de `looks` qu'on ne montre pas sur un écran en hauteur (téléphone) ; l'ordinateur les garde
 //  parPassage  nombre de versions montrées à chaque passage sur la rubrique (2 par défaut ; 2,1 s chacune)
 //  ajuste    « contain » : image entière, sans recadrage (plus utilisé : tout est monté bord à bord)
 //  position  cadrage CSS de l'image dans le format 5:2 (object-position), « center » par défaut
-interface Texte { titre: string; phrase: string; repere: string; bouton: string }
+interface Texte { titre?: string; phrase: string; repere: string; bouton: string }
 
 export interface Banniere {
   href: string;
@@ -65,7 +66,14 @@ export const bannieres: Banniere[] = [
       en: { titre: "Ray tracing, one ray at a time", phrase: "The Ray Tracing in One Weekend book series, with a real renderer in your browser.", repere: "3 books · 28 lessons", bouton: "Open the course" },
     },
   },
-  { href: '/ressources/#masterclass', en: 'Masterclasses & quizzes', fr: 'Masterclass & quiz', den: 'Rendering masterclasses and their graded quizzes.', dfr: 'Masterclass de rendu et leurs quiz corrigés.', image: 'bannieres/ressources-paysage.jpg', looks: ['bannieres/ressources', 'bannieres/ressources-2', 'bannieres/ressources-3', 'bannieres/ressources-4'], sansTelephone: ['bannieres/ressources-2', 'bannieres/ressources-3'] },
+  {
+    href: '/ressources/#masterclass', en: 'Masterclasses & quizzes', fr: 'Masterclass & quiz', den: 'Rendering masterclasses and their graded quizzes.', dfr: 'Masterclass de rendu et leurs quiz corrigés.',
+    image: 'bannieres/masterclass-paysage.jpg', looks: ['bannieres/masterclass', 'bannieres/masterclass-2'],
+    texte: {
+      fr: { phrase: "Les masterclass que j'ai données à l'Université Paris 8 (ATI).", repere: '7 masterclass · 140 questions', bouton: 'Voir les masterclass' },
+      en: { phrase: 'The masterclasses I taught at Université Paris 8 (ATI).', repere: '7 masterclasses · 140 questions', bouton: 'See the masterclasses' },
+    },
+  },
   { href: '/ressources/#hdri', en: 'HDRIs', fr: 'HDRI', den: 'Four HDRIs I shot, free to download as EXR.', dfr: "Quatre HDRI que j'ai shootées, à télécharger en EXR.", image: 'bannieres/hdri-paysage.jpg', looks: ['bannieres/hdri', 'bannieres/hdri-2'] },
   { href: '/projets/#alphalyca', en: 'Alpha Lyca', fr: 'Alpha Lyca', den: 'Tree of Knowledge, a free game about the history of science.', dfr: "Arbre des savoirs, un jeu libre sur l'histoire des sciences.", image: 'bannieres/alphalyca-paysage.jpg', looks: ['bannieres/alphalyca', 'bannieres/alphalyca-2'] },
   { href: '/projets/#antoine-vit', en: 'Antoine VIT', fr: 'Antoine VIT', den: 'The website of painter Antoine VIT.', dfr: 'Le site du peintre Antoine VIT.', image: 'bannieres/antoine-vit-paysage.jpg', looks: ['bannieres/antoine-vit', 'bannieres/antoine-vit-2'] },
