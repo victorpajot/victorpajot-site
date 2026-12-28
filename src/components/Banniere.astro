@@ -43,7 +43,7 @@ const premier = list[0];
     {list.map((b) => (
       <a class="diapo" data-theme={b.theme} data-sans-portrait={b.sansPortrait ? '' : undefined} href={b.href} target={externe(b.href) ? '_blank' : undefined} rel={externe(b.href) ? 'noopener' : undefined} aria-hidden="true" tabindex="-1">
         <span class="sr-only"><T en={b.en} fr={b.fr} /></span>
-        <span class="cadre" data-texte={b.texte ? '' : undefined}>
+        <span class="cadre" data-texte={b.texte && (b.texte.fr.titre ? 'cote' : 'bas')}>
           {b.paysage ? (
             <picture>
               {b.portrait && <source media="(orientation: portrait)" data-srcset={b.portrait.srcSet.attribute} data-ratio={b.ratio?.toFixed(3)} data-srcset-court={b.court?.srcSet.attribute} data-ratio-court={b.ratioCourt?.toFixed(3)} sizes="100vw" type="image/webp" />}
@@ -57,10 +57,10 @@ const premier = list[0];
           )}
           {b.texte && (['fr', 'en'] as const).map((l) => (
             <span class="mots" data-lang={l} lang={l === 'en' ? 'en' : undefined}>
-              <b>{b.texte![l].titre}</b>
+              {b.texte![l].titre && <b>{b.texte![l].titre}</b>}
               <span class="phrase">{b.texte![l].phrase}</span>
               <span class="repere">{b.texte![l].repere}</span>
-              <span class="bouton">{b.texte![l].bouton} ↗</span>
+              <span class="bouton">{b.texte![l].bouton} {externe(b.href) ? '↗' : '→'}</span>
             </span>
           ))}
         </span>
@@ -319,6 +319,13 @@ const premier = list[0];
     .repere { margin-top: .8em; font-size: clamp(12px, min(3.4cqw, 2.2cqh), 26px); }
     .bouton { margin-top: .9em; font-size: clamp(14px, min(4cqw, 2.6cqh), 30px); }
   }
+
+  /* Titre déjà dans l'image (Masterclass) : le reste se place en bas, au centre, sur le sol de la scène. */
+  .cadre[data-texte='bas']::after { background: linear-gradient(0deg, rgb(14 16 32 / .9) 0%, rgb(14 16 32 / .7) 20%, rgb(14 16 32 / 0) 42%); }
+  .cadre[data-texte='bas'] .mots { inset: auto 0 0 0; width: auto; padding: 0 6cqw 4.5cqh; align-items: center; text-align: center; }
+  .cadre[data-texte='bas'] .phrase { margin-top: 0; }
+  .cadre[data-texte='bas'] :is(.repere, .bouton) { margin-top: .8em; }
+  @media (orientation: portrait) { .cadre[data-texte='bas'] :global(img) { object-position: 50% 30%; } }
 
   /* Sous l'image : flèches de part et d'autre du nom de la rubrique, comme chez Antoine VIT. */
   .legende { display: grid; grid-template-columns: 44px minmax(0, 22rem) 44px; justify-content: center; align-items: center; gap: 8px; padding-top: 10px; }
