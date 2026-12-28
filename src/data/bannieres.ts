@@ -76,6 +76,6 @@ export const bannieres: Banniere[] = [
   },
   { href: '/ressources/#hdri', en: 'HDRIs', fr: 'HDRI', den: 'Four HDRIs I shot, free to download as EXR.', dfr: "Quatre HDRI que j'ai shootées, à télécharger en EXR.", image: 'bannieres/hdri-paysage.jpg', looks: ['bannieres/hdri', 'bannieres/hdri-2'] },
   { href: '/projets/#alphalyca', en: 'Alpha Lyca', fr: 'Alpha Lyca', den: 'Tree of Knowledge, a free game about the history of science.', dfr: "Arbre des savoirs, un jeu libre sur l'histoire des sciences.", image: 'bannieres/alphalyca-paysage.jpg', looks: ['bannieres/alphalyca', 'bannieres/alphalyca-2'] },
-  { href: '/projets/#antoine-vit', en: 'Antoine VIT', fr: 'Antoine VIT', den: 'The website of painter Antoine VIT.', dfr: 'Le site du peintre Antoine VIT.', image: 'bannieres/antoine-vit-paysage.jpg', looks: ['bannieres/antoine-vit', 'bannieres/antoine-vit-2'] },
+  { href: '/projets/#antoine-vit', en: 'Antoine VIT', fr: 'Antoine VIT', den: 'The website of painter Antoine VIT.', dfr: 'Le site du peintre Antoine VIT.', image: 'bannieres/antoine-vit-paysage.jpg', looks: ['bannieres/antoine-vit'] },
   { href: '/photos/', en: 'Photos', fr: 'Photos', den: 'A selection of my photographs.', dfr: 'Une sélection de mes photographies.', image: 'bannieres/photos-paysage.jpg', looks: ['bannieres/photos', 'bannieres/photos-2', 'bannieres/photos-3', 'bannieres/photos-4'] },
 ];

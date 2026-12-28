@@ -1,5 +1,5 @@
-"""Bannières de l'accueil faites de captures de sites : une bannière par élément (Alpha Lyca
-et Antoine VIT), deux looks chacune.
+"""Bannières de l'accueil faites de captures de sites : Alpha Lyca, deux looks.
+La bannière Antoine VIT, une seule capture, vient de make_banniere_antoine.mjs.
 Usage : python3 scripts/make_bannieres_captures.py
 Sources : captures 1920 x 1080 de scripts/sources/projets/<slug>/N.webp.
 Sortie : src/assets/bannieres/<nom>[-2]-{paysage,portrait,portrait-court}.jpg, mêmes formats que make_bannieres.py.
@@ -15,10 +15,8 @@ PAYSAGE, HAUT, COURT = (3840, 2288), (1500, 2440), (1500, 2070)
 FILET = 26
 
 # nom de fichier, dossier source, cadrage vertical (0 = haut de la capture, 0.5 = centre), captures par look.
-# Antoine VIT : captures 1 à 3 (la 4, Expositions, est terne).
 BANNIERES = [
     ('alphalyca', 'projets/alphalyca', 0.0, [[1, 2, 3, 4], [5, 6, 1, 3]]),
-    ('antoine-vit', 'projets/antoine-vit', 0.0, [[1, 2, 3], [3, 1, 2]]),
 ]
 
 
