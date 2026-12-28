@@ -11,8 +11,8 @@ export const jobs = [
   {
     from: '2018', to: { en: '2019', fr: '2019' }, company: 'Université Paris 8 · ATI',
     role: { en: 'Lighting Instructor', fr: 'Intervenant lighting' },
-    fr: ['Masterclass « Rendu » : sampling, color management, sources lumineuses, shading, volumétriques, hair, layering.'],
-    en: ['“Rendering” masterclass: sampling, color management, light sources, shading, volumetrics, hair, layering.'],
+    fr: ['Masterclass « Rendu » : sampling, color management, sources lumineuses, shading, volumétriques et hair.'],
+    en: ['“Rendering” masterclass: sampling, color management, light sources, shading, volumetrics and hair.'],
   },
   {
     from: '2013', to: { en: '2018', fr: '2018' }, company: 'Illumination Mac Guff',
