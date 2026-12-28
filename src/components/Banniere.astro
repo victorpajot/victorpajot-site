@@ -203,7 +203,9 @@ const premier = list[0];
         });
       });
     };
+    // Une rubrique à image unique reste affichée aussi longtemps que deux looks.
     const arm = (delai = DUREE) => {
+      if (parPassage(theme) === 1) delai += DUREE;
       clearTimeout(timer);
       if (reduce || enPause()) return;
       timer = window.setTimeout(() => affiche(prochain.d, prochain.t, prochain.debut, true), delai);
@@ -258,7 +260,7 @@ const premier = list[0];
       root.addEventListener('mouseenter', () => { hover = true; arm(); });
       root.addEventListener('mouseleave', () => { hover = false; arm(); });
     }
-    document.addEventListener('visibilitychange', arm);
+    document.addEventListener('visibilitychange', () => arm());
     let x0: number | null = null;
     const scene = root.querySelector('.scene')!;
     // Doigt posé sur l'image : le défilement attend, pour que l'image ne change pas sous le doigt.
