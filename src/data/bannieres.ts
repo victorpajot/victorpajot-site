@@ -70,8 +70,8 @@ export const bannieres: Banniere[] = [
     href: '/ressources/#masterclass', en: 'Masterclasses & quizzes', fr: 'Masterclass & quiz', den: 'Rendering masterclasses and their graded quizzes.', dfr: 'Masterclass de rendu et leurs quiz corrigés.',
     image: 'bannieres/masterclass-paysage.jpg', looks: ['bannieres/masterclass', 'bannieres/masterclass-2'],
     texte: {
-      fr: { phrase: "Les masterclass de rendu que j'ai données à l'ATI, avec un quiz corrigé pour chacune.", repere: '7 masterclass · 140 questions', bouton: 'Voir les masterclass' },
-      en: { phrase: 'The rendering masterclasses I taught at ATI, each with a graded quiz.', repere: '7 masterclasses · 140 questions', bouton: 'See the masterclasses' },
+      fr: { phrase: "Les masterclass que j'ai données à l'Université Paris 8 (ATI).", repere: '7 masterclass · 140 questions', bouton: 'Voir les masterclass' },
+      en: { phrase: 'The masterclasses I taught at Université Paris 8 (ATI).', repere: '7 masterclasses · 140 questions', bouton: 'See the masterclasses' },
     },
   },
   { href: '/ressources/#hdri', en: 'HDRIs', fr: 'HDRI', den: 'Four HDRIs I shot, free to download as EXR.', dfr: "Quatre HDRI que j'ai shootées, à télécharger en EXR.", image: 'bannieres/hdri-paysage.jpg', looks: ['bannieres/hdri', 'bannieres/hdri-2'] },
