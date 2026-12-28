@@ -16,7 +16,7 @@
 //  texte     titre, phrase, repère et bouton posés sur l'image (à gauche ; en haut sur téléphone) : l'image doit
 //            laisser cette place libre (scripts/make_bannieres_cours.py). Sans `titre` (Masterclass : il est
 //            modélisé dans l'image), le reste se place en bas, au centre
-//  page      rubrique du site à laquelle se rattache une adresse externe (évite de la proposer dans
+//  page      rubrique du site à laquelle se rattache une adresse externe ou une sous-page (évite de la proposer dans
 //            « À découvrir aussi » sur cette même page)
 //  sansTelephone  versions de `looks` qu'on ne montre pas sur un écran en hauteur (téléphone) ; l'ordinateur les garde
 //  parPassage  nombre de versions montrées à chaque passage sur la rubrique (2 par défaut ; 2,1 s chacune)
@@ -67,7 +67,7 @@ export const bannieres: Banniere[] = [
     },
   },
   {
-    href: '/ressources/#masterclass', en: 'Masterclasses & quizzes', fr: 'Masterclass & quiz', den: 'Rendering masterclasses and their graded quizzes.', dfr: 'Masterclass de rendu et leurs quiz corrigés.',
+    href: '/masterclass/', page: '/ressources/', en: 'Masterclasses & quizzes', fr: 'Masterclass & quiz', den: 'Rendering masterclasses and their graded quizzes.', dfr: 'Masterclass de rendu et leurs quiz corrigés.',
     image: 'bannieres/masterclass-paysage.jpg', looks: ['bannieres/masterclass', 'bannieres/masterclass-2'],
     texte: {
       fr: { phrase: "Les masterclass que j'ai données à l'Université Paris 8 (ATI).", repere: '7 masterclass · 140 questions', bouton: 'Voir les masterclass' },

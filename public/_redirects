@@ -1,7 +1,5 @@
 # Lu par Cloudflare au déploiement.
 # La rubrique s'appelle Ressources (page /ressources/) ; elle s'est appelée Masterclass du 6 au 9 décembre 2026.
-/masterclass /ressources/ 301
-/masterclass/ /ressources/ 301
 # Lecteurs de masterclass : toujours sous /masterclass/<slug>/ (anciennes adresses sous /ressources/).
 /ressources/color-management /masterclass/color-management/ 301
 /ressources/color-management/ /masterclass/color-management/ 301
