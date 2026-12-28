@@ -34,14 +34,16 @@ const list = await Promise.all(bannieres.flatMap((b, theme) => {
   });
 }));
 const style = (b: (typeof list)[number]) => [b.position && `object-position:${b.position}`, b.ajuste === 'contain' && 'object-fit:contain'].filter(Boolean).join(';') || undefined;
+// Un cours interactif a son propre site : il s'ouvre dans un nouvel onglet.
+const externe = (href: string) => href.startsWith('https:');
 const premier = list[0];
 ---
 <div class="banniere wrap">
   <div class="scene" data-bannieres>
     {list.map((b) => (
-      <a class="diapo" data-theme={b.theme} data-sans-portrait={b.sansPortrait ? '' : undefined} href={b.href} aria-hidden="true" tabindex="-1">
+      <a class="diapo" data-theme={b.theme} data-sans-portrait={b.sansPortrait ? '' : undefined} href={b.href} target={externe(b.href) ? '_blank' : undefined} rel={externe(b.href) ? 'noopener' : undefined} aria-hidden="true" tabindex="-1">
         <span class="sr-only"><T en={b.en} fr={b.fr} /></span>
-        <span class="cadre">
+        <span class="cadre" data-texte={b.texte ? '' : undefined}>
           {b.paysage ? (
             <picture>
               {b.portrait && <source media="(orientation: portrait)" data-srcset={b.portrait.srcSet.attribute} data-ratio={b.ratio?.toFixed(3)} data-srcset-court={b.court?.srcSet.attribute} data-ratio-court={b.ratioCourt?.toFixed(3)} sizes="100vw" type="image/webp" />}
@@ -53,6 +55,14 @@ const premier = list[0];
               <span><T en={b.den} fr={b.dfr} /></span>
             </span>
           )}
+          {b.texte && (['fr', 'en'] as const).map((l) => (
+            <span class="mots" data-lang={l} lang={l === 'en' ? 'en' : undefined}>
+              <b>{b.texte![l].titre}</b>
+              <span class="phrase">{b.texte![l].phrase}</span>
+              <span class="repere">{b.texte![l].repere}</span>
+              <span class="bouton">{b.texte![l].bouton} ↗</span>
+            </span>
+          ))}
         </span>
       </a>
     ))}
@@ -84,7 +94,7 @@ const premier = list[0];
         if (s.srcsetCourt && r) {
           const court = ecart(s.ratioCourt) < ecart(s.ratio);
           n.srcset = court ? s.srcsetCourt : s.srcset;
-          if (matchMedia('(orientation: portrait)').matches && ecart(court ? s.ratioCourt : s.ratio) > 0.09) img.style.objectFit = 'contain';
+          if (!cadre.hasAttribute('data-texte') && matchMedia('(orientation: portrait)').matches && ecart(court ? s.ratioCourt : s.ratio) > 0.09) img.style.objectFit = 'contain';
         } else n.srcset = s.srcset;
       });
       img.src = img.dataset.src;
@@ -111,7 +121,7 @@ const premier = list[0];
     <button type="button" data-dir="-1"><span class="sr-only"><T en="Previous" fr="Précédente" /></span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
     <span class="titres" aria-live="polite">
       {bannieres.map((b, i) => (
-        <a class:list={['titre', { on: i === 0 }]} href={b.href} data-passage={b.parPassage} tabindex={i === 0 ? undefined : -1} aria-hidden={i === 0 ? undefined : 'true'}><T en={b.en} fr={b.fr} /></a>
+        <a class:list={['titre', { on: i === 0 }]} href={b.href} target={externe(b.href) ? '_blank' : undefined} rel={externe(b.href) ? 'noopener' : undefined} data-passage={b.parPassage} tabindex={i === 0 ? undefined : -1} aria-hidden={i === 0 ? undefined : 'true'}><T en={b.en} fr={b.fr} /></a>
       ))}
     </span>
     <button type="button" data-dir="1"><span class="sr-only"><T en="Next" fr="Suivante" /></span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
@@ -288,6 +298,27 @@ const premier = list[0];
     background: radial-gradient(120% 140% at 50% 0%, var(--encre-3), var(--encre) 70%); }
   .provisoire b { font: 800 clamp(30px, 6vw, 64px)/1 var(--f-display); letter-spacing: -.01em; }
   .provisoire span { color: var(--sourd); font-size: clamp(15px, 1.8vw, 19px); max-width: 34ch; }
+
+  /* Cours interactifs : titre, phrase et bouton sur l'image, dans la place laissée libre par le visuel.
+     Tailles en unités du cadre (cq), pour garder la même composition sur tous les écrans.
+     Le voile d'encre rend le texte lisible sans toucher au sujet, à droite (en bas sur téléphone). */
+  .cadre[data-texte] { position: relative; container-type: size; }
+  .cadre[data-texte]::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(14 16 32 / .94) 0%, rgb(14 16 32 / .88) 28%, rgb(14 16 32 / .66) 44%, rgb(14 16 32 / .26) 58%, rgb(14 16 32 / 0) 72%); }
+  .mots { position: absolute; z-index: 1; inset: 0 auto 0 0; width: 45cqw; padding-left: 5cqw; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; color: var(--texte); }
+  .mots b { font: 700 clamp(28px, 5.2cqw, 104px)/1.08 var(--f-display); letter-spacing: -.01em; text-wrap: balance; }
+  .phrase { margin-top: .9em; font-size: clamp(14px, 1.65cqw, 32px); line-height: 1.5; text-wrap: pretty; }
+  .repere { margin-top: 1.3em; font: 700 clamp(12px, 1.15cqw, 22px)/1.4 var(--f-mono); letter-spacing: .06em; color: var(--or); }
+  .bouton { margin-top: 1.3em; padding: .7em 1.25em; border-radius: .7em; background: var(--or); color: var(--encre); font: 700 clamp(14px, 1.5cqw, 28px)/1.2 var(--f-mono); transition: filter .15s; }
+  .diapo:hover .bouton { filter: brightness(1.1); }
+  @media (orientation: portrait) {
+    .cadre[data-texte] :global(img) { object-position: 50% 100%; }
+    .cadre[data-texte]::after { background: linear-gradient(180deg, rgb(14 16 32 / .94) 0%, rgb(14 16 32 / .88) 26%, rgb(14 16 32 / .6) 39%, rgb(14 16 32 / .2) 49%, rgb(14 16 32 / 0) 60%); }
+    .mots { inset: 0 0 auto 0; width: auto; padding: 6cqw 6cqw 0; }
+    .mots b { font-size: clamp(26px, min(9cqw, 5.8cqh), 84px); }
+    .phrase { margin-top: .6em; font-size: clamp(14px, min(4.2cqw, 2.8cqh), 34px); line-height: 1.4; }
+    .repere { margin-top: .8em; font-size: clamp(12px, min(3.4cqw, 2.2cqh), 26px); }
+    .bouton { margin-top: .9em; font-size: clamp(14px, min(4cqw, 2.6cqh), 30px); }
+  }
 
   /* Sous l'image : flèches de part et d'autre du nom de la rubrique, comme chez Antoine VIT. */
   .legende { display: grid; grid-template-columns: 44px minmax(0, 22rem) 44px; justify-content: center; align-items: center; gap: 8px; padding-top: 10px; }

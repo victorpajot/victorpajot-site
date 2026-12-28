@@ -1,7 +1,7 @@
-"""Bannières de l'accueil faites de captures de sites : une bannière par élément (Ray tracing côté
-Ressources, Alpha Lyca et Antoine VIT côté Projets), deux looks chacune.
+"""Bannières de l'accueil faites de captures de sites : une bannière par élément (Alpha Lyca
+et Antoine VIT), deux looks chacune.
 Usage : python3 scripts/make_bannieres_captures.py
-Sources : captures 1920 x 1080 de scripts/sources/{cours,projets}/<slug>/N.webp.
+Sources : captures 1920 x 1080 de scripts/sources/projets/<slug>/N.webp.
 Sortie : src/assets/bannieres/<nom>[-2]-{paysage,portrait,portrait-court}.jpg, mêmes formats que make_bannieres.py.
 Bord à bord : quatre captures en 2 x 2 (ou une grande et deux petites), filet fin entre elles.
 Téléphone : les captures empilées (trois dans le format haut, deux dans le format court)."""
@@ -15,9 +15,8 @@ PAYSAGE, HAUT, COURT = (3840, 2288), (1500, 2440), (1500, 2070)
 FILET = 26
 
 # nom de fichier, dossier source, cadrage vertical (0 = haut de la capture, 0.5 = centre), captures par look.
-# Ray tracing : cadré au centre, où se trouve le rendu. Antoine VIT : captures 1 à 3 (la 4, Expositions, est terne).
+# Antoine VIT : captures 1 à 3 (la 4, Expositions, est terne).
 BANNIERES = [
-    ('raytracing', 'cours/raytracing', 0.5, [[1, 2, 3, 4], [3, 4, 2, 1]]),
     ('alphalyca', 'projets/alphalyca', 0.0, [[1, 2, 3, 4], [5, 6, 1, 3]]),
     ('antoine-vit', 'projets/antoine-vit', 0.0, [[1, 2, 3], [3, 1, 2]]),
 ]

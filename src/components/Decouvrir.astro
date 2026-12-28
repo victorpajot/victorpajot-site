@@ -11,14 +11,14 @@ interface Props { current: string }
 const { current } = Astro.props;
 // Les lecteurs de masterclass (/masterclass/<slug>/) font partie de la rubrique Ressources.
 const ici = current.startsWith('/masterclass/') ? '/ressources/' : current;
-const list = bannieres.filter((b) => !ici.startsWith(b.href.split('#')[0])).map((b) => ({ ...b, meta: b.image ? media(b.image) : undefined }));
+const list = bannieres.filter((b) => !ici.startsWith(b.page ?? b.href.split('#')[0])).map((b) => ({ ...b, meta: b.image ? media(b.image) : undefined }));
 ---
 {list.length >= 2 && (
   <aside class="decouvrir wrap" aria-labelledby="decouvrir-titre">
     <h2 id="decouvrir-titre" class="kicker"><T en="Discover more" fr="À découvrir aussi" /></h2>
     <div class="cartes" data-decouvrir>
       {list.map((b, i) => (
-        <a href={b.href} hidden={i > 1}>
+        <a href={b.href} hidden={i > 1} target={b.href.startsWith('https:') ? '_blank' : undefined} rel={b.href.startsWith('https:') ? 'noopener' : undefined}>
           <span class="cadre">
             {b.meta ? (
               <Image src={b.meta} alt="" widths={[480, 720, 1080]} sizes="(max-width: 700px) 100vw, 540px" loading="lazy" style={b.position ? `object-position:${b.position}` : undefined} />
